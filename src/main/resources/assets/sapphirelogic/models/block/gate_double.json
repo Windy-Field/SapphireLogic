@@ -1,0 +1,59 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#surface",
+    "edge": "sapphirelogic:block/gate_edge",
+    "input": "sapphirelogic:block/contact_off",
+    "output": "sapphirelogic:block/contact_off"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 2, 15],
+      "faces": {
+        "up":    { "uv": [0, 0, 16, 16], "texture": "#surface" },
+        "down":  { "uv": [0, 0, 16, 16], "texture": "#edge" },
+        "north": { "uv": [0, 0, 16, 2], "texture": "#edge" },
+        "south": { "uv": [0, 0, 16, 2], "texture": "#edge" },
+        "east":  { "uv": [0, 0, 16, 2], "texture": "#edge" },
+        "west":  { "uv": [0, 0, 16, 2], "texture": "#edge" }
+      }
+    },
+    {
+      "from": [1, 2, 7],
+      "to": [4, 3, 10],
+      "faces": {
+        "up":    { "uv": [0, 0, 4, 4], "texture": "#input" },
+        "north": { "uv": [0, 2, 4, 3], "texture": "#input" },
+        "south": { "uv": [0, 2, 4, 3], "texture": "#input" },
+        "east":  { "uv": [0, 2, 4, 3], "texture": "#input" },
+        "west":  { "uv": [0, 2, 4, 3], "texture": "#input" }
+      }
+    },
+    {
+      "from": [12, 2, 7],
+      "to": [15, 3, 10],
+      "faces": {
+        "up":    { "uv": [0, 0, 4, 4], "texture": "#input" },
+        "north": { "uv": [0, 2, 4, 3], "texture": "#input" },
+        "south": { "uv": [0, 2, 4, 3], "texture": "#input" },
+        "east":  { "uv": [0, 2, 4, 3], "texture": "#input" },
+        "west":  { "uv": [0, 2, 4, 3], "texture": "#input" }
+      }
+    },
+    {
+      "from": [6.5, 2, 1],
+      "to": [9.5, 3, 4],
+      "faces": {
+        "up":    { "uv": [0, 0, 4, 4], "texture": "#output" },
+        "north": { "uv": [0, 2, 4, 3], "texture": "#output" },
+        "south": { "uv": [0, 2, 4, 3], "texture": "#output" },
+        "east":  { "uv": [0, 2, 4, 3], "texture": "#output" },
+        "west":  { "uv": [0, 2, 4, 3], "texture": "#output" }
+      }
+    }
+  ],
+  "display": {
+    "gui": { "rotation": [35, 225, 0], "translation": [0, 4, 0], "scale": [0.84, 0.84, 0.84] }
+  }
+}

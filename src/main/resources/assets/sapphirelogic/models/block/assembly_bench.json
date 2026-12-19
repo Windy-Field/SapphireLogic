@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "sapphirelogic:block/assembly_bench",
+    "down": "sapphirelogic:block/assembly_bench",
+    "up": "sapphirelogic:block/assembly_top",
+    "north": "sapphirelogic:block/assembly_front",
+    "east": "sapphirelogic:block/assembly_bench",
+    "south": "sapphirelogic:block/assembly_front",
+    "west": "sapphirelogic:block/assembly_bench"
+  }
+}

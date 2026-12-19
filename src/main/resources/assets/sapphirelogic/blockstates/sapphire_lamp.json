@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "sapphirelogic:block/sapphire_lamp"
+    },
+    "lit=true": {
+      "model": "sapphirelogic:block/sapphire_lamp_on"
+    }
+  }
+}

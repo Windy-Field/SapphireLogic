@@ -1,23 +1,22 @@
 {
     "schemaVersion": 1,
-    "id": "rubylogic",
+    "id": "sapphirelogic",
     "version": "${modVersion}",
-    "name": "RubyLogic",
-    "description": "Ruby crystals, placeable ruby dust and components for building digital circuits.",
-    "icon": "assets/rubylogic/textures/item/ruby.png",
+    "name": "SapphireLogic",
+    "description": "Sapphires, placeable sapphire dust and components for building digital circuits.",
+    "icon": "assets/sapphirelogic/textures/item/sapphire.png",
     "environment": "*",
     "entrypoints": {
         "main": [
-            "dev.rubylogic.RubyLogic"
+            "dev.sapphirelogic.SapphireLogic"
         ],
         "client": [
-            "dev.rubylogic.RubyLogicClient"
+            "dev.sapphirelogic.SapphireLogicClient"
         ],
         "modmenu": [
-            "dev.rubylogic.compat.modmenu.RubyLogicMenu"
+            "dev.sapphirelogic.compat.modmenu.SapphireLogicMenu"
         ]
     },
-    "mixins": ["rubylogic.mixins.json"],
     "suggests": {
         "modmenu": "*"
     },

@@ -5,7 +5,7 @@ dependencies {
     itemGeneratorImplementation 'com.google.code.gson:gson:2.14.0'
 }
 
-def assetsDir = layout.projectDirectory.dir('src/main/resources/assets/rubylogic')
+def assetsDir = layout.projectDirectory.dir('src/main/resources/assets/sapphirelogic')
 def generatedDir = layout.buildDirectory.dir('generated/itemResources')
 def moduleDir = layout.buildDirectory.dir('generated/contentModules')
 
@@ -14,7 +14,7 @@ def moduleIndex = tasks.register('generateContentIndex', JavaExec) {
     group = 'fabric'
     description = '自动发现 content 下的物品、方块、标签和配方模块'
     classpath = sourceSets.itemGenerator.runtimeClasspath
-    mainClass = 'dev.rubylogic.tools.ModuleIndex'
+    mainClass = 'dev.sapphirelogic.tools.ModuleIndex'
     outputs.dir(moduleDir)
     args sourceSets.main.output.classesDirs.singleFile, moduleDir.get().asFile
 }
@@ -24,14 +24,14 @@ def itemTask = tasks.register('generateItemResources', JavaExec) {
     description = '从内容模块生成游戏资源与配方'
     // 生成器读取物品的放置工厂时需要识别方块类型，实际注册仍只在游戏中执行
     classpath = sourceSets.itemGenerator.runtimeClasspath + files(moduleIndex) + sourceSets.main.compileClasspath
-    mainClass = 'dev.rubylogic.tools.ResourceGenerator'
+    mainClass = 'dev.sapphirelogic.tools.ResourceGenerator'
     inputs.dir(layout.projectDirectory.dir('src/main/resources'))
     outputs.dir(generatedDir)
     args assetsDir.asFile, generatedDir.get().asFile
 }
 
 // 手写翻译由生成器合并，打包时只收录合并后的文件
-sourceSets.main.resources.exclude('assets/rubylogic/lang/zh_cn.json', 'assets/rubylogic/lang/en_us.json')
+sourceSets.main.resources.exclude('assets/sapphirelogic/lang/zh_cn.json', 'assets/sapphirelogic/lang/en_us.json')
 tasks.named('processResources') {
     from(moduleIndex)
     from(itemTask)
@@ -45,10 +45,11 @@ tasks.named('sourcesJar') {
 def clientIndexDir = layout.buildDirectory.dir('generated/clientFeatures')
 def clientIndex = tasks.register('generateClientIndex', JavaExec) {
     group = 'fabric'
-    description = '发现客户端物品提示选项'
+    description = '发现客户端物品提示和工作台界面'
     classpath = sourceSets.itemGenerator.runtimeClasspath + sourceSets.client.output.classesDirs + sourceSets.client.compileClasspath
-    mainClass = 'dev.rubylogic.tools.ModuleIndex'
-    args sourceSets.client.output.classesDirs.singleFile, clientIndexDir.get().asFile, 'dev.rubylogic.tools.config.TooltipFeature'
+    mainClass = 'dev.sapphirelogic.tools.ModuleIndex'
+    args sourceSets.client.output.classesDirs.singleFile, clientIndexDir.get().asFile, 'dev.sapphirelogic.tools.config.TooltipFeature',
+            'dev.sapphirelogic.tools.workbench.WorkbenchView'
     outputs.dir(clientIndexDir)
 }
 

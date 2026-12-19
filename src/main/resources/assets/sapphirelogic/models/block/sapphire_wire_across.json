@@ -1,0 +1,4 @@
+{
+  "parent": "sapphirelogic:block/sapphire_wire_dot",
+  "textures": { "line": { "sprite": "minecraft:block/redstone_dust_line1", "force_translucent": true } }
+}

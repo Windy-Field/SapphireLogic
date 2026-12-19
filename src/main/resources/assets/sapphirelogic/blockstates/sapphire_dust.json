@@ -1,0 +1,31 @@
+{
+  "multipart": [
+    {
+      "when": { "OR": [
+        { "north": "none", "east": "none", "south": "none", "west": "none" },
+        { "north": "side|up", "south": "none" },
+        { "south": "side|up", "north": "none" },
+        { "east": "side|up", "west": "none" },
+        { "west": "side|up", "east": "none" },
+        { "north": "side|up", "south": "side|up", "east": "side|up", "west": "side|up" }
+      ] },
+      "apply": { "model": "sapphirelogic:block/sapphire_wire_dot" }
+    },
+    {
+      "when": { "north": "side|up", "south": "side|up", "east": "none", "west": "none" },
+      "apply": { "model": "sapphirelogic:block/sapphire_wire_middle" }
+    },
+    {
+      "when": { "east": "side|up", "west": "side|up", "north": "none", "south": "none" },
+      "apply": { "model": "sapphirelogic:block/sapphire_wire_across", "y": 270 }
+    },
+    { "when": { "north": "side|up" }, "apply": { "model": "sapphirelogic:block/sapphire_wire_north" } },
+    { "when": { "east":  "side|up" }, "apply": { "model": "sapphirelogic:block/sapphire_wire_east", "y": 270 } },
+    { "when": { "south": "side|up" }, "apply": { "model": "sapphirelogic:block/sapphire_wire_south" } },
+    { "when": { "west":  "side|up" }, "apply": { "model": "sapphirelogic:block/sapphire_wire_west", "y": 270 } },
+    { "when": { "north": "up" }, "apply": { "model": "sapphirelogic:block/sapphire_wire_up" } },
+    { "when": { "east":  "up" }, "apply": { "model": "sapphirelogic:block/sapphire_wire_up", "y": 90 } },
+    { "when": { "south": "up" }, "apply": { "model": "sapphirelogic:block/sapphire_wire_up", "y": 180 } },
+    { "when": { "west":  "up" }, "apply": { "model": "sapphirelogic:block/sapphire_wire_up", "y": 270 } }
+  ]
+}

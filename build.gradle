@@ -3,9 +3,9 @@ plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
-// 工程和菜单使用 RubyLogic，发布文件用小写名称并标明适用的游戏版本
+// 工程和菜单使用 SapphireLogic，发布文件用小写名称并标明适用的游戏版本
 base {
-    archivesName = 'rubylogic'
+    archivesName = 'sapphirelogic'
 }
 
 tasks.withType(Jar).configureEach {
@@ -16,7 +16,7 @@ tasks.withType(Jar).configureEach {
 loom {
     splitEnvironmentSourceSets()
     mods {
-        rubylogic {
+        sapphirelogic {
             sourceSet sourceSets.main
             sourceSet sourceSets.client
         }
@@ -83,21 +83,21 @@ def blockItemCheck = tasks.register('checkBlockItems', JavaExec) {
     group = 'verification'
     description = '检查方块物品的通用属性、配置隔离和冲突提示'
     classpath = sourceSets.verification.runtimeClasspath
-    mainClass = 'dev.rubylogic.tools.item.BlockItemCheck'
+    mainClass = 'dev.sapphirelogic.tools.item.BlockItemCheck'
 }
 
 def recipeCheck = tasks.register('checkRecipes', JavaExec) {
     group = 'verification'
     description = '检查工作台和熔炉配方的输出、分类和错误提示'
     classpath = sourceSets.verification.runtimeClasspath
-    mainClass = 'dev.rubylogic.tools.recipe.RecipeCheck'
+    mainClass = 'dev.sapphirelogic.tools.recipe.RecipeCheck'
 }
 
 // 用独立的测试目录模拟新增模块，生成的测试索引不会进入玩家的模组
 def testIndexDir = layout.buildDirectory.dir('verification/modules')
 def testIndex = tasks.register('indexTestModules', JavaExec) {
     classpath = sourceSets.itemGenerator.runtimeClasspath + sourceSets.verification.output.classesDirs
-    mainClass = 'dev.rubylogic.tools.ModuleIndex'
+    mainClass = 'dev.sapphirelogic.tools.ModuleIndex'
     outputs.dir(testIndexDir)
     args sourceSets.verification.output.classesDirs.singleFile, testIndexDir.get().asFile
 }
@@ -106,12 +106,22 @@ def moduleCheck = tasks.register('checkContentModules', JavaExec) {
     group = 'verification'
     description = '验证新增的物品、方块、标签和配方模块能自动加载'
     classpath = sourceSets.verification.runtimeClasspath + files(testIndex)
-    mainClass = 'dev.rubylogic.tools.ContentCheck'
+    mainClass = 'dev.sapphirelogic.tools.ContentCheck'
+}
+
+// 验证装配清单和二值逻辑，测试代码不进入发布包
+def workbenchCheck = tasks.register('checkWorkbenches', JavaExec) {
+    group = 'verification'
+    description = '检查工作台材料和逻辑门真值表'
+    dependsOn tasks.named('generateContentIndex')
+    classpath = sourceSets.verification.runtimeClasspath + files(layout.buildDirectory.dir('generated/contentModules'))
+    mainClass = 'dev.sapphirelogic.tools.workbench.WorkbenchCheck'
 }
 
 tasks.named('check') {
     dependsOn(blockItemCheck)
     dependsOn(recipeCheck)
+    dependsOn(workbenchCheck)
     dependsOn(moduleCheck)
 }
 

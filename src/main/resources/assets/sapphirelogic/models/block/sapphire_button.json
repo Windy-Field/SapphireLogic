@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "sapphirelogic:block/sapphire_button",
+    "tile": "sapphirelogic:block/sapphire_button"
+  },
+  "elements": [
+    {
+      "from": [5, 0, 6],
+      "to": [11, 2, 10],
+      "faces": {
+        "up": { "uv": [0, 0, 6, 4], "texture": "#tile" },
+        "north": { "uv": [0, 4, 6, 6], "texture": "#tile" },
+        "east": { "uv": [0, 4, 6, 6], "texture": "#tile" },
+        "south": { "uv": [0, 4, 6, 6], "texture": "#tile" },
+        "west": { "uv": [0, 4, 6, 6], "texture": "#tile" },
+        "down": { "uv": [0, 4, 6, 6], "texture": "#tile" }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [30, 225, 0],
+      "translation": [0, 7.58, 0],
+      "scale": [0.625, 1.25, 0.625]
+    }
+  }
+}

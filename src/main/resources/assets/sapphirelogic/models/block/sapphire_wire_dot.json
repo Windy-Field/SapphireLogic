@@ -1,0 +1,18 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "minecraft:block/redstone_dust_dot",
+    "line": { "sprite": "minecraft:block/redstone_dust_dot", "force_translucent": true }
+  },
+  "elements": [
+    {
+      "from": [5, 0.25, 5],
+      "to": [11, 0.25, 11],
+      "shade_direction_override": "up",
+      "faces": {
+        "up": { "uv": [5, 5, 11, 11], "texture": "#line", "tintindex": 0 },
+        "down": { "uv": [5, 11, 11, 5], "texture": "#line", "tintindex": 0 }
+      }
+    }
+  ]
+}

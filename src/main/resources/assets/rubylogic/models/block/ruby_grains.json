@@ -1,9 +1,0 @@
-{
-  "parent": "minecraft:block/redstone_dust_dot",
-  "textures": {
-    "overlay": {
-      "sprite": "rubylogic:block/ruby_grains",
-      "force_translucent": true
-    }
-  }
-}
