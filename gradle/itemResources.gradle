@@ -1,0 +1,57 @@
+// 生成器只在构建时运行，和游戏共用编译后的物品定义类
+sourceSets.create('itemGenerator')
+dependencies {
+    itemGeneratorImplementation sourceSets.main.output.classesDirs
+    itemGeneratorImplementation 'com.google.code.gson:gson:2.14.0'
+}
+
+def assetsDir = layout.projectDirectory.dir('src/main/resources/assets/rubylogic')
+def generatedDir = layout.buildDirectory.dir('generated/itemResources')
+def moduleDir = layout.buildDirectory.dir('generated/contentModules')
+
+// 编译完成后自动发现模块，资源生成器与实际游戏共用同一份索引
+def moduleIndex = tasks.register('generateContentIndex', JavaExec) {
+    group = 'fabric'
+    description = '自动发现 content 下的物品、方块、标签和配方模块'
+    classpath = sourceSets.itemGenerator.runtimeClasspath
+    mainClass = 'dev.rubylogic.tools.ModuleIndex'
+    outputs.dir(moduleDir)
+    args sourceSets.main.output.classesDirs.singleFile, moduleDir.get().asFile
+}
+
+def itemTask = tasks.register('generateItemResources', JavaExec) {
+    group = 'fabric'
+    description = '从内容模块生成游戏资源与配方'
+    // 生成器读取物品的放置工厂时需要识别方块类型，实际注册仍只在游戏中执行
+    classpath = sourceSets.itemGenerator.runtimeClasspath + files(moduleIndex) + sourceSets.main.compileClasspath
+    mainClass = 'dev.rubylogic.tools.ResourceGenerator'
+    inputs.dir(layout.projectDirectory.dir('src/main/resources'))
+    outputs.dir(generatedDir)
+    args assetsDir.asFile, generatedDir.get().asFile
+}
+
+// 手写翻译由生成器合并，打包时只收录合并后的文件
+sourceSets.main.resources.exclude('assets/rubylogic/lang/zh_cn.json', 'assets/rubylogic/lang/en_us.json')
+tasks.named('processResources') {
+    from(moduleIndex)
+    from(itemTask)
+}
+
+tasks.named('sourcesJar') {
+    from(itemTask)
+}
+
+// 单独生成客户端功能索引，让新增提示选项无需修改配置页和旧模块
+def clientIndexDir = layout.buildDirectory.dir('generated/clientFeatures')
+def clientIndex = tasks.register('generateClientIndex', JavaExec) {
+    group = 'fabric'
+    description = '发现客户端物品提示选项'
+    classpath = sourceSets.itemGenerator.runtimeClasspath + sourceSets.client.output.classesDirs + sourceSets.client.compileClasspath
+    mainClass = 'dev.rubylogic.tools.ModuleIndex'
+    args sourceSets.client.output.classesDirs.singleFile, clientIndexDir.get().asFile, 'dev.rubylogic.tools.config.TooltipFeature'
+    outputs.dir(clientIndexDir)
+}
+
+tasks.named('processClientResources') {
+    from(clientIndex)
+}

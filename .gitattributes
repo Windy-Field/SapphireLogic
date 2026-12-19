@@ -1,0 +1,6 @@
+# 跨平台使用 Gradle Wrapper 时保留各自的脚本换行格式
+* text=auto
+gradlew text eol=lf
+gradlew.bat text eol=crlf
+*.jar binary
+*.png binary

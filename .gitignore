@@ -1,0 +1,11 @@
+# 只管理自己的模组代码，原版资料和本机工具留在本地
+/vanilla/
+/.tools/
+/.gradle/
+/build/
+/run/
+/out/
+/.idea/
+*.iml
+/.vscode/
+/bin/

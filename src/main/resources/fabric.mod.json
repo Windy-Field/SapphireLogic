@@ -1,0 +1,30 @@
+{
+    "schemaVersion": 1,
+    "id": "rubylogic",
+    "version": "${modVersion}",
+    "name": "RubyLogic",
+    "description": "Ruby crystals, placeable ruby dust and components for building digital circuits.",
+    "icon": "assets/rubylogic/textures/item/ruby.png",
+    "environment": "*",
+    "entrypoints": {
+        "main": [
+            "dev.rubylogic.RubyLogic"
+        ],
+        "client": [
+            "dev.rubylogic.RubyLogicClient"
+        ],
+        "modmenu": [
+            "dev.rubylogic.compat.modmenu.RubyLogicMenu"
+        ]
+    },
+    "mixins": ["rubylogic.mixins.json"],
+    "suggests": {
+        "modmenu": "*"
+    },
+    "depends": {
+        "fabricloader": ">=${loaderVersion}",
+        "minecraft": "${minecraftVersion}",
+        "java": ">=25",
+        "fabric-api": "*"
+    }
+}

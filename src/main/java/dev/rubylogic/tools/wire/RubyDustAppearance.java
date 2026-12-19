@@ -1,0 +1,42 @@
+package dev.rubylogic.tools.wire;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.RedstoneWireBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RedstoneSide;
+
+/** 红晶线的两种外观，关闭时保持暗红，激活后才有晶粒扬起 */
+public final class RubyDustAppearance {
+    public static final int OFF_COLOR = 0xFF88113F;
+    public static final int ON_COLOR = 0xFFFF365C;
+    private static final float CHANCE = 0.18F;
+    private static final double SURFACE_HEIGHT = 0.05;
+    private static final double HALF_LINE = 0.42;
+    private static final DustParticleOptions GRAIN = new DustParticleOptions(0xFF4962, 0.55F);
+
+    /** 只在激活的线路上偶尔生成一粒原版细粉 */
+    public static void showGrain(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(RubyWireBlock.POWERED)) {
+            return;
+        }
+        if (random.nextFloat() >= CHANCE) {
+            return;
+        }
+
+        // 沿已有的线路挑一个位置，选到空白方向时留在中央
+        Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        RedstoneSide connection = state.getValue(RedstoneWireBlock.PROPERTY_BY_DIRECTION.get(side));
+        double distance = 0;
+        if (connection.isConnected()) {
+            distance = random.nextDouble() * HALF_LINE;
+        }
+        double x = pos.getX() + 0.5 + side.getStepX() * distance;
+        double y = pos.getY() + SURFACE_HEIGHT;
+        double z = pos.getZ() + 0.5 + side.getStepZ() * distance;
+        level.addParticle(GRAIN, x, y, z, 0, 0, 0);
+    }
+}

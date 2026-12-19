@@ -1,0 +1,137 @@
+package dev.rubylogic.tools.recipe;
+
+import dev.rubylogic.tools.recipe.cooking.SmeltingRecipe;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** 用测试材料检查新旧配方能否共存，样品不会打进模组 */
+public final class RecipeCheck {
+    /** 覆盖工作台、熔炉、自动拆装和错误输入 */
+    public static void main(String[] args) {
+        checkExtension();
+        checkStorage();
+        checkTags();
+        checkInvalidInputs();
+    }
+
+    /** 用同一方块作为产物，验证不同设备都能选择正确的分类 */
+    private static void checkExtension() {
+        RecipeBook book = createBook();
+        ShapedRecipe pack = book.shaped("pack", "gem_block", 1);
+        pack.row("GG");
+        pack.row("GG");
+        pack.key("G", "gem");
+
+        SmeltingRecipe smelt = new SmeltingRecipe("smelt", "gem_block", 1);
+        smelt.ingredient("minecraft:stone");
+        smelt.cookingTime(120);
+        smelt.experience(0.5F);
+        book.add(smelt);
+
+        List<RecipeData> results = book.getAll();
+        RecipeData crafting = results.get(0);
+        RecipeData furnace = results.get(1);
+        check("building".equals(crafting.fields.get("category")), "工作台分类");
+        check("sample:gem".equals(crafting.unlockItem), "本地物品 ID");
+        check("blocks".equals(furnace.fields.get("category")), "熔炉分类");
+        check("minecraft:smelting".equals(furnace.fields.get("type")), "烧炼类型");
+        check("minecraft:stone".equals(furnace.fields.get("ingredient")), "烧炼材料");
+        check(Integer.valueOf(120).equals(furnace.fields.get("cookingtime")), "烧炼时间");
+        check(Float.valueOf(0.5F).equals(furnace.fields.get("experience")), "烧炼经验");
+    }
+
+    /** 验证旧的九合一和无序拆解仍然生成原来的数量和材料 */
+    private static void checkStorage() {
+        RecipeBook book = createBook();
+        book.storage("gem_block", "gem");
+        List<RecipeData> results = book.getAll();
+        RecipeData pack = results.getFirst();
+        RecipeData unpack = results.getLast();
+        List<String> rows = List.of("###", "###", "###");
+        check(rows.equals(pack.fields.get("pattern")), "压缩图案");
+        check("minecraft:crafting_shapeless".equals(unpack.fields.get("type")), "拆解类型");
+        Map<String, Object> output = Map.of("id", "sample:gem", "count", 9);
+        check(output.equals(unpack.fields.get("result")), "拆解数量");
+        check(!unpack.fields.containsKey("category"), "非方块产物分类");
+    }
+
+    /** 标签可以作为三种配方的原料和解锁条件，不能作为产物 */
+    private static void checkTags() {
+        String tag = "#c:gems/ruby";
+        RecipeBook book = createBook();
+        ShapedRecipe shaped = book.shaped("tag_shape", "gem", 1);
+        shaped.row("R");
+        shaped.key("R", tag);
+        ShapelessRecipe mixed = book.shapeless("tag_mix", "gem", 1);
+        mixed.add(tag);
+        SmeltingRecipe smelt = new SmeltingRecipe("tag_smelt", "gem", 1);
+        smelt.ingredient(tag);
+        book.add(smelt);
+
+        List<RecipeData> results = book.getAll();
+        for (RecipeData recipe : results) {
+            check(tag.equals(recipe.unlockItem), "标签解锁条件");
+        }
+        check(Map.of("R", tag).equals(results.get(0).fields.get("key")), "有序标签");
+        check(List.of(tag).equals(results.get(1).fields.get("ingredients")), "无序标签");
+        check(tag.equals(results.get(2).fields.get("ingredient")), "烧炼标签");
+
+        RecipeBook badOutput = createBook();
+        badOutput.shapeless("bad_output", tag, 1).add("gem");
+        expectFailure(badOutput, "bad_output");
+        RecipeBook badTag = createBook();
+        badTag.shapeless("bad_tag", "gem", 1).add("#c:../ruby");
+        expectFailure(badTag, "标签格式");
+    }
+
+    /** 确认新类型也不能占用同名配方、遗漏原料或引用未登记的物品 */
+    private static void checkInvalidInputs() {
+        RecipeBook book = createBook();
+        ShapelessRecipe original = book.shapeless("repeated", "gem", 1);
+        original.add("gem_block");
+        try {
+            book.add(new SmeltingRecipe("repeated", "gem", 1));
+            throw new AssertionError("没有拦截重复配方名");
+        } catch (IllegalArgumentException error) {
+            check(error.getMessage().contains("repeated"), "重复名称提示");
+        }
+
+        RecipeBook missing = createBook();
+        SmeltingRecipe furnace = new SmeltingRecipe("missing", "gem", 1);
+        missing.add(furnace);
+        expectFailure(missing, "ingredient");
+        furnace.ingredient("unknown");
+        expectFailure(missing, "unknown");
+
+        RecipeBook invalidPattern = createBook();
+        ShapedRecipe shape = invalidPattern.shaped("bad_pattern", "gem", 1);
+        shape.row("A");
+        expectFailure(invalidPattern, "bad_pattern");
+    }
+
+    /** 创建独立的测试配方书，测试不依赖玩家实际添加的物品 */
+    private static RecipeBook createBook() {
+        Set<String> items = Set.of("gem", "gem_block");
+        RecipeItems lookup = new RecipeItems("sample", items, Set.of("gem_block"));
+        return new RecipeBook(lookup);
+    }
+
+    /** 检查生成前能拦截错误并给出包含关键词的提示 */
+    private static void expectFailure(RecipeBook book, String keyword) {
+        try {
+            book.getAll();
+            throw new AssertionError("没有拦截错误：" + keyword);
+        } catch (IllegalArgumentException error) {
+            check(error.getMessage().contains(keyword), "错误提示缺少 " + keyword);
+        }
+    }
+
+    /** 如果测试结果不符，报告具体失败项 */
+    private static void check(boolean success, String description) {
+        if (!success) {
+            throw new AssertionError(description);
+        }
+    }
+}

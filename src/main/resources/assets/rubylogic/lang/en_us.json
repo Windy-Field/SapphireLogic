@@ -1,0 +1,22 @@
+{
+  "tag.item.c.dusts.ruby": "Ruby Dust",
+  "tag.item.c.wires": "Wires",
+  "tag.item.c.wires.copper": "Copper Wires",
+  "modmenu.nameTranslation.rubylogic": "RubyLogic",
+  "modmenu.descriptionTranslation.rubylogic": "Start with a ruby crystal, craft circuit components and lay independent lines of ruby dust.",
+  "rubylogic.config.title": "RubyLogic  /  Item Tooltips",
+  "rubylogic.config.subtitle": "Client only. Applies on save.",
+  "rubylogic.config.reset": "Defaults",
+  "rubylogic.config.save": "Save",
+  "rubylogic.config.error": "Save failed. Check file permissions.",
+  "rubylogic.config.block_stats": "Block properties",
+  "rubylogic.config.block_stats.hint": "Show hardness, blast resistance and light",
+  "rubylogic.config.item_id": "Item ID",
+  "rubylogic.config.item_id.hint": "Show the full ID, such as rubylogic:ruby",
+  "rubylogic.config.material_tags": "Common tags",
+  "rubylogic.config.material_tags.hint": "Show shared tags in the c namespace",
+  "rubylogic.config.stack_limit": "Stack limit",
+  "rubylogic.config.stack_limit.hint": "Show the maximum count per slot",
+  "rubylogic.info.block": "Hardness %s  ·  Resistance %s  ·  Light %s",
+  "rubylogic.info.stack": "Stack limit %s"
+}
