@@ -72,6 +72,20 @@ final class BenchStyle {
         graphics.pose().popMatrix();
     }
 
+    /** 按成品 ID 读取说明，新增装配页无需修改绘图代码 */
+    static void drawDevice(GuiGraphicsExtractor graphics, Font font, WorkbenchMenu menu, int left, int top) {
+        String key = "sapphirelogic.bench." + menu.plan().result;
+        Component description = Component.translatable(key);
+        Component hint = Component.translatable(key + ".hint");
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(left + 38, top + 5);
+        graphics.pose().scale(2.0F, 2.0F);
+        graphics.fakeItem(menu.preview(), 0, 0);
+        graphics.pose().popMatrix();
+        label(graphics, font, description, left + 54, top + 40, 100, NOTE);
+        label(graphics, font, hint, left + 54, top + 54, 100, READY);
+    }
+
     /** 在预览区展示每个槽位所需的数量，绿色表示材料已备齐 */
     static void drawCosts(GuiGraphicsExtractor graphics, Font font, WorkbenchMenu menu, int left, int top) {
         for (int index = 0; index < menu.inputCount(); index = index + 1) {

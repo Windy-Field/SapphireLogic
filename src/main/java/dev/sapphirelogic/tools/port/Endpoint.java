@@ -1,0 +1,47 @@
+package dev.sapphirelogic.tools.port;
+
+import dev.sapphirelogic.tools.wire.SapphireSignal;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** 接线只保存方块坐标、设备 ID 和插口名，不保存瞬时电平 */
+public final class Endpoint {
+    public final BlockPos pos;
+    public final Identifier device;
+    public final String name;
+
+    /** 从命中的方块确定设备身份 */
+    public Endpoint(BlockPos pos, BlockState state, String name) {
+        this.pos = pos.immutable();
+        this.device = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        this.name = name;
+    }
+
+    /** 从本模组写出的记录还原端口 */
+    public Endpoint(String saved) {
+        String[] fields = saved.split(",", 3);
+        pos = BlockPos.of(Long.parseLong(fields[0]));
+        device = Identifier.parse(fields[1]);
+        name = fields[2];
+    }
+
+    /** 将端口编码成存档和网络都能使用的字符串 */
+    public String save() {
+        return pos.asLong() + "," + device + "," + name;
+    }
+
+    /** 卸载的区块不强制加载，同位置换了设备也不继承之前的连接 */
+    public Socket resolve(Level level) {
+        if (!SapphireSignal.loaded(level, pos)) {
+            return null;
+        }
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(BuiltInRegistries.BLOCK.getValue(device))) {
+            return null;
+        }
+        return SocketDevice.find(state, name);
+    }
+}

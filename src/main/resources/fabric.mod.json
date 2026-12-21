@@ -17,6 +17,7 @@
             "dev.sapphirelogic.compat.modmenu.SapphireLogicMenu"
         ]
     },
+    "mixins": ["sapphirelogic.ports.json"],
     "suggests": {
         "modmenu": "*"
     },

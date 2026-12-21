@@ -62,6 +62,11 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
         return selected.get();
     }
 
+    /** 翻页范围由本次装配台实际加载的配方决定 */
+    public int planCount() {
+        return bench.plans.size();
+    }
+
     /** 供预览读取正在制作的配方 */
     public WorkbenchPlan plan() {
         return bench.plans.get(selection());

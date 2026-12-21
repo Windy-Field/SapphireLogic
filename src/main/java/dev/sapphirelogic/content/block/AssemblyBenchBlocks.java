@@ -6,6 +6,7 @@ import dev.sapphirelogic.tools.block.BlockDefinition;
 import dev.sapphirelogic.tools.block.BlockModule;
 import dev.sapphirelogic.tools.item.ItemTab;
 import dev.sapphirelogic.tools.workbench.WorkbenchFactory;
+import dev.sapphirelogic.tools.workbench.AssemblyRecipe;
 
 /** 蓝晶装配台的外观、放置属性和装配清单 */
 public final class AssemblyBenchBlocks implements BlockModule {
@@ -20,6 +21,6 @@ public final class AssemblyBenchBlocks implements BlockModule {
         bench.strength(2.5F, 6.0F);
         bench.metalSound();
         bench.pistonProof();
-        bench.createWith(new WorkbenchFactory(bench.id, GatePrograms.load(), GatePrograms.DEFAULT));
+        bench.createWith(new WorkbenchFactory(bench.id, AssemblyRecipe.load(), GatePrograms.DEFAULT));
     }
 }

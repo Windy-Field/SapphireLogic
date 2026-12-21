@@ -13,7 +13,8 @@ def moduleDir = layout.buildDirectory.dir('generated/contentModules')
 def moduleIndex = tasks.register('generateContentIndex', JavaExec) {
     group = 'fabric'
     description = '自动发现 content 下的物品、方块、标签和配方模块'
-    classpath = sourceSets.itemGenerator.runtimeClasspath
+    // 扫描自定义方块类时，Java 也要能找到它继承的原版方块
+    classpath = sourceSets.itemGenerator.runtimeClasspath + sourceSets.main.compileClasspath
     mainClass = 'dev.sapphirelogic.tools.ModuleIndex'
     outputs.dir(moduleDir)
     args sourceSets.main.output.classesDirs.singleFile, moduleDir.get().asFile

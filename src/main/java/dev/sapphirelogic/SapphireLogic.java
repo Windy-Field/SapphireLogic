@@ -4,6 +4,7 @@ import dev.sapphirelogic.tools.block.ModBlocks;
 import dev.sapphirelogic.tools.item.CreativeTabOrder;
 import dev.sapphirelogic.tools.item.ModItems;
 import dev.sapphirelogic.tools.wire.WireNetwork;
+import dev.sapphirelogic.tools.port.CableActions;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +24,7 @@ public class SapphireLogic implements ModInitializer {
         ModBlocks.initialize(tabs);
         tabs.register();
         WireNetwork.initialize();
+        CableActions.initialize();
         LOGGER.info("SapphireLogic loaded!");
     }
 }

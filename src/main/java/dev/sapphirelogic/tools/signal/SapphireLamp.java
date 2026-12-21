@@ -2,6 +2,9 @@ package dev.sapphirelogic.tools.signal;
 
 import dev.sapphirelogic.tools.item.PlacedBlockFactory;
 import dev.sapphirelogic.tools.wire.SapphireSignal;
+import dev.sapphirelogic.tools.port.Socket;
+import dev.sapphirelogic.tools.port.SocketDevice;
+import java.util.List;
 import dev.sapphirelogic.tools.wire.WirePort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,7 +23,7 @@ import net.minecraft.world.level.redstone.Orientation;
 import java.util.function.ToIntFunction;
 
 /** 六面都可接收蓝晶信号的灯，通电即亮，断电稍后熄灭 */
-public final class SapphireLamp extends Block implements WirePort {
+public final class SapphireLamp extends Block implements WirePort, SocketDevice {
     private static final int OFF_DELAY = 4;
     private static final int LIGHT = 15;
     private static final BooleanProperty LIT = BlockStateProperties.LIT;
@@ -35,6 +38,12 @@ public final class SapphireLamp extends Block implements WirePort {
     @Override
     public boolean outputs(BlockState state, Direction face) {
         return false;
+    }
+
+    /** 顶面中心是单比特接线口，四周保留普通交互空间 */
+    @Override
+    public List<Socket> sockets(BlockState state) {
+        return List.of(Socket.bit("IN", true, state.getValue(LIT), null, Socket.top(Direction.NORTH, 8, 16, 8)));
     }
 
     /** 直接放在已有电源旁时也要亮起 */

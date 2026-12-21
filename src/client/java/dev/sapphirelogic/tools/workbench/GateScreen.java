@@ -16,6 +16,8 @@ public final class GateScreen extends WorkbenchScreen {
     private static final Component HEADING = Component.translatable("sapphirelogic.bench.preview");
     private static final Component LOCKED = Component.translatable("sapphirelogic.bench.locked");
     private static final int OUTPUT = 2;
+    private static final int FIRST_DEVICE = GatePrograms.INVERTER + 1;
+    private int lastGate = GatePrograms.DEFAULT;
     private int requested = GatePrograms.DEFAULT;
     private boolean inverterInput;
     private int displayed = -1;
@@ -30,7 +32,7 @@ public final class GateScreen extends WorkbenchScreen {
     @Override
     protected void containerTick() {
         super.containerTick();
-        if (!menu.canSelect() && !single()) {
+        if (!menu.canSelect() && !single() && menu.plan() instanceof GatePlan) {
             requested = menu.selection();
         }
         if (displayed != menu.selection() || editable != menu.canSelect()) {
@@ -43,6 +45,10 @@ public final class GateScreen extends WorkbenchScreen {
     /** 非门单独使用一进一出的布局，两个模式都有输出拉杆 */
     @Override
     protected void addPreviewControls(int left, int top) {
+        if (!(menu.plan() instanceof GatePlan)) {
+            addPages();
+            return;
+        }
         Component label = Component.translatable("sapphirelogic.bench.to_not");
         if (single()) {
             label = Component.translatable("sapphirelogic.bench.to_double");
@@ -61,11 +67,16 @@ public final class GateScreen extends WorkbenchScreen {
             addRenderableWidget(new SwitchButton(1, left + GateStyle.INPUT_LEFT, top + GateStyle.LOWER));
         }
         addRenderableWidget(new SwitchButton(OUTPUT, left + GateStyle.OUTPUT_LEFT, top + GateStyle.CENTER));
+        addPages();
     }
 
     /** 双输入显示选门编码，非门显示反相前后的信号 */
     @Override
     protected void drawPreview(GuiGraphicsExtractor graphics, int left, int top) {
+        if (!(menu.plan() instanceof GatePlan)) {
+            BenchStyle.drawDevice(graphics, font, menu, left, top);
+            return;
+        }
         GatePlan plan = (GatePlan) menu.plan();
         GateStyle.drawCircuit(graphics, font, plan, left, top, positions());
     }
@@ -87,6 +98,53 @@ public final class GateScreen extends WorkbenchScreen {
     private void select(int program) {
         if (menu.canSelect() && minecraft.gameMode != null) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, WorkbenchMenu.SELECT + program);
+        }
+    }
+
+    /** 箭头放在标题两侧，不占用原有的拉杆位置 */
+    private void addPages() {
+        if (menu.planCount() > FIRST_DEVICE) {
+            arrow(46, "<", -1, "previous");
+            arrow(138, ">", 1, "next");
+        }
+    }
+
+    /** 成品未取走时暂停翻页，避免更换成品名称 */
+    private void arrow(int offset, String sign, int step, String key) {
+        Button.Builder<?> builder = Button.builder(Component.literal(sign), new ChangePage(step));
+        builder.bounds(leftPos + offset, topPos + 27, 16, 13);
+        Component hint = Component.translatable("sapphirelogic.bench." + key);
+        if (!menu.canSelect()) {
+            hint = LOCKED;
+        }
+        builder.tooltip(hint);
+        Button arrow = addRenderableWidget(builder.build());
+        arrow.active = menu.canSelect();
+    }
+
+    /** 所有逻辑门共用第一页，额外配方自动排到后面 */
+    private final class ChangePage implements Button.OnPress {
+        private final int step;
+
+        /** 正数向后翻，负数向前翻 */
+        private ChangePage(int step) {
+            this.step = step;
+        }
+
+        /** 首尾相接，返回选门页时恢复之前的开关组合 */
+        @Override
+        public void onPress(Button button) {
+            int next = menu.selection() + step;
+            if (menu.plan() instanceof GatePlan) {
+                lastGate = menu.selection();
+                next = FIRST_DEVICE;
+                if (step < 0) {
+                    next = menu.planCount() - 1;
+                }
+            } else if (next < FIRST_DEVICE || next >= menu.planCount()) {
+                next = lastGate;
+            }
+            select(next);
         }
     }
 

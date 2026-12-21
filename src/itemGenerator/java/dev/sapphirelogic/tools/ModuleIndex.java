@@ -5,6 +5,7 @@ import dev.sapphirelogic.tools.logic.GateModule;
 import dev.sapphirelogic.tools.item.ItemModule;
 import dev.sapphirelogic.tools.recipe.RecipeModule;
 import dev.sapphirelogic.tools.tag.TagModule;
+import dev.sapphirelogic.tools.workbench.AssemblyRecipe;
 
 import java.io.IOException;
 import java.lang.reflect.Modifier;
@@ -36,6 +37,7 @@ public final class ModuleIndex {
         writeIndex(services, ItemModule.class, candidates);
         writeIndex(services, BlockModule.class, candidates);
         writeIndex(services, GateModule.class, candidates);
+        writeIndex(services, AssemblyRecipe.class, candidates);
         writeIndex(services, RecipeModule.class, candidates);
         writeIndex(services, TagModule.class, candidates);
     }

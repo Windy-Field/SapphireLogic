@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "#up",
+    "down": "sapphirelogic:block/codec_red"
+  }
+}

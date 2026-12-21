@@ -38,9 +38,9 @@ public abstract class GateModule implements BlockModule {
         BlockDefinition gate = blocks.add(plan.result + ".png", chinese, english);
         gate.item.afterItem(ItemTab.REDSTONE_BLOCKS, "minecraft:repeater");
         if (plan.logic.inputCount() == 1) {
-            gate.item.lore("后方输入，正前方的单个触点输出", "Rear input, single front output");
+            gate.item.lore("后方输入，前方输出，直接铺蓝晶粉", "Dust only: rear input, front output.");
         } else {
-            gate.item.lore("左右输入，正前方的单个触点输出", "Side inputs, single front output");
+            gate.item.lore("左右输入可接线，前方直接接蓝晶粉", "Wire the side inputs. Place dust in front for output.");
         }
         gate.strength(0.2F, 0.5F);
         gate.noOcclusion();

@@ -1,6 +1,10 @@
 package dev.sapphirelogic.tools.logic;
 
 import dev.sapphirelogic.tools.wire.SapphireSignal;
+import dev.sapphirelogic.tools.port.Socket;
+import dev.sapphirelogic.tools.port.SocketDevice;
+import java.util.ArrayList;
+import java.util.List;
 import dev.sapphirelogic.tools.wire.WirePort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,10 +30,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** 一格内的逻辑门，从输入触点读取相邻蓝晶线或上一个门的输出 */
-final class GateBlock extends Block implements WirePort {
+public final class GateBlock extends Block implements WirePort, SocketDevice {
     private static final EnumProperty<Direction> FRONT = BlockStateProperties.HORIZONTAL_FACING;
     private static final BooleanProperty ON = BlockStateProperties.POWERED;
-    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 3, 15);
+    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 2.25, 15);
     private static final int DELAY = 1;
     private final GateLogic logic;
 
@@ -39,6 +43,32 @@ final class GateBlock extends Block implements WirePort {
         this.logic = logic;
         BlockState state = defaultBlockState().setValue(FRONT, Direction.NORTH);
         registerDefaultState(state.setValue(ON, false));
+    }
+
+    /** 只有需要区分左右输入的门才显示接线插口 */
+    @Override
+    public List<Socket> sockets(BlockState state) {
+        if (logic.inputCount() == 1) {
+            return List.of();
+        }
+        Direction front = state.getValue(FRONT);
+        Socket left = Socket.bit("A", true, false, front.getCounterClockWise(), Socket.top(front, 2.5, 2.125, 8));
+        Socket right = Socket.bit("B", true, false, front.getClockWise(), Socket.top(front, 13.5, 2.125, 8));
+        return List.of(left, right);
+    }
+
+    /** 旧线可以继续传输和拆除，粉末选点时不会读到这些旧触点 */
+    @Override
+    public List<Socket> existingSockets(BlockState state) {
+        Direction front = state.getValue(FRONT);
+        Socket output = Socket.bit("Y", false, state.getValue(ON), front, Socket.top(front, 8, 2.25, 2.5));
+        if (logic.inputCount() == 1) {
+            Socket rear = Socket.bit("A", true, false, front.getOpposite(), Socket.top(front, 8, 2, 13.5));
+            return List.of(rear, output);
+        }
+        List<Socket> existing = new ArrayList<>(sockets(state));
+        existing.add(output);
+        return existing;
     }
 
     /** 单输入门沿前后方向接线，双输入门接左右两侧和正面 */
@@ -90,7 +120,7 @@ final class GateBlock extends Block implements WirePort {
         builder.add(FRONT, ON);
     }
 
-    /** 选框和碰撞高度与最高的触点对齐 */
+    /** 薄板的选框与输出指示灯等高 */
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;

@@ -1,5 +1,6 @@
 package dev.sapphirelogic.tools.wire;
 
+import dev.sapphirelogic.tools.port.CableBook;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -12,6 +13,10 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class SapphireSignal {
     /** 读取相邻一格朝向自己的输出，供指示灯和逻辑门使用 */
     public static boolean read(Level level, BlockPos pos, Direction side) {
+        int input = CableBook.input(level, pos, side);
+        if (input >= 0) {
+            return input != 0;
+        }
         BlockPos next = pos.relative(side);
         if (!loaded(level, next)) {
             return false;
@@ -20,12 +25,16 @@ public final class SapphireSignal {
         if (state.getBlock() instanceof SapphireWireBlock) {
             return state.getValue(SapphireWireBlock.POWERED);
         }
-        return emits(state, side.getOpposite());
+        return emits(level, next, side.getOpposite());
     }
 
     /** 只有真正的输出端口才是电源，旧的线段亮灭状态不参与供电判断 */
-    static boolean emits(BlockState state, Direction face) {
+    static boolean emits(Level level, BlockPos pos, Direction face) {
+        BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof WirePort)) {
+            return false;
+        }
+        if (level instanceof ServerLevel && CableBook.isolated((ServerLevel) level, pos, face)) {
             return false;
         }
         WirePort port = (WirePort) state.getBlock();
@@ -33,7 +42,7 @@ public final class SapphireSignal {
     }
 
     /** 线路到区块边缘时停止搜索，不能因为通电而强制加载远处的地图 */
-    static boolean loaded(LevelReader level, BlockPos pos) {
+    public static boolean loaded(LevelReader level, BlockPos pos) {
         if (!(level instanceof ServerLevel)) {
             return true;
         }

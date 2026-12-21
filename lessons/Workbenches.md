@@ -14,6 +14,12 @@
 3. 以新 ID 命名三张 PNG，分别放在 `textures/block`、`textures/item`、`textures/gui/workbench`。现有逻辑门前两张为 64×64，最后一张为 40×40。背包图标的图案宽 48 像素，显示时仍占原来 16 格中的 12 格。
 4. 重新构建。服务索引自动发现新的 `GateModule`，资源生成器负责四个方向及亮灭模型。装配台按三个拉杆的当前位置识别新门。
 
+## 在现有装配台加一页
+
+新增普通装配成品时，参考 [SignalBridgeRecipes.java](../src/main/java/dev/sapphirelogic/content/recipe/SignalBridgeRecipes.java)。新增实现 `AssemblyRecipe` 的公开顶层类，为成品返回一张 `WorkbenchPlan`，按蓝晶粉、精铜丝、蓝晶触点的固定顺序填写数量。加入中英文 `sapphirelogic.bench.<成品 ID>` 说明和 `sapphirelogic.bench.<成品 ID>.hint` 操作提示。构建生成服务索引，选门页保持原位，其余配方按完整类名排序。
+
+转换器的方向与更新逻辑在 `tools.converter.ConverterBlock`。不同设备在 `content.converter` 下分别定义红石端、蓝晶端和换算方式。模型生成器在独立的 `src/itemGenerator` 中，新增生成器通过该目录的 `META-INF/services` 登记。
+
 ## 增加另一台设备
 
 1. 在 `content.block` 新建公开的 `BlockModule` 类，给方块使用独立的 ID 和贴图。复用 `createWith(new WorkbenchFactory(...))` 连接设备的注册名和装配清单。
@@ -35,7 +41,7 @@
 | `switch_on.png` 和 `switch_off.png` | 两种拉杆状态 | 18 × 18 |
 | `lamp_on.png` 和 `lamp_off.png` | 输出灯 | 18 × 18 |
 
-电路图从左向右读。与门呈 D 形，或门有弧形输入边，异或门在输入侧再加一条弧线。输出端的小空心圆表示取反。非门是带取反圆圈的三角形。方块顶面将符号转向正前方的输出触点。
+电路图从左向右读。与门呈 D 形，或门有弧形输入边，异或门在输入侧再加一条弧线。输出端的小空心圆表示取反。非门是带取反圆圈的三角形。方块顶面的符号朝向正前方的输出指示灯。双输入门只为 A、B 提供可选插口，非门两端都直接接粉。
 
 ## 验证
 

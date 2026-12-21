@@ -4,6 +4,7 @@ import dev.sapphirelogic.tools.config.ClientPreferences;
 import dev.sapphirelogic.tools.config.ConfigCommand;
 import dev.sapphirelogic.tools.config.ConfigScreen;
 import dev.sapphirelogic.tools.config.TooltipFeature;
+import dev.sapphirelogic.tools.port.PortView;
 import dev.sapphirelogic.tools.wire.SapphireDustTint;
 import dev.sapphirelogic.tools.wire.SapphireWireBlock;
 import dev.sapphirelogic.tools.workbench.WorkbenchView;
@@ -12,7 +13,9 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
+import dev.sapphirelogic.tools.logic.GateBlock;
 import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,6 +41,7 @@ public final class SapphireLogicClient implements ClientModInitializer, ItemTool
     public void onInitializeClient() {
         WorkbenchView.registerAll();
         registerDustColor();
+        PortView.initialize();
         ItemTooltipCallback.EVENT.register(this);
         ClientCommandRegistrationCallback.EVENT.register(new ConfigCommand());
     }
@@ -68,12 +72,15 @@ public final class SapphireLogicClient implements ClientModInitializer, ItemTool
         }
     }
 
-    /** 只给蓝晶线的原版粉末模型着色，原版红石仍然按信号强度变色 */
+    /** 蓝晶线和逻辑门输入都沿用粉末贴图，原版红石保持自己的配色 */
     private static void registerDustColor() {
         BlockTintSource tint = new SapphireDustTint();
+        BlockTintSource contact = BlockTintSources.constant(0xFF548CF0);
         for (Block block : BuiltInRegistries.BLOCK) {
             if (block instanceof SapphireWireBlock) {
                 BlockColorRegistry.register(List.of(tint), block);
+            } else if (block instanceof GateBlock) {
+                BlockColorRegistry.register(List.of(contact), block);
             }
         }
     }

@@ -42,7 +42,7 @@ public final class WireNetwork implements ServerTickEvents.EndLevelTick {
     }
 
     /** 拆线或改变台阶时，两侧可能变成彼此独立的网络，需要分别检查 */
-    static void markAround(LevelReader level, BlockPos pos) {
+    public static void markAround(LevelReader level, BlockPos pos) {
         mark(level, pos);
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos next = pos.relative(side);
@@ -109,7 +109,7 @@ public final class WireNetwork implements ServerTickEvents.EndLevelTick {
     private boolean hasSource(ServerLevel level, BlockPos pos) {
         for (Direction side : Direction.values()) {
             BlockPos next = pos.relative(side);
-            if (SapphireSignal.loaded(level, next) && SapphireSignal.emits(level.getBlockState(next), side.getOpposite())) {
+            if (SapphireSignal.loaded(level, next) && SapphireSignal.emits(level, next, side.getOpposite())) {
                 return true;
             }
         }

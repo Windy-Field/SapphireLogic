@@ -3,6 +3,7 @@ package dev.sapphirelogic.tools.workbench;
 import dev.sapphirelogic.content.logic.AndGate;
 import dev.sapphirelogic.content.recipe.AndGateRecipes;
 import dev.sapphirelogic.tools.logic.BinaryGate;
+import dev.sapphirelogic.tools.converter.SignalBits;
 import dev.sapphirelogic.tools.logic.GatePlan;
 import dev.sapphirelogic.tools.logic.GatePrograms;
 
@@ -15,6 +16,7 @@ public final class WorkbenchCheck {
         checkTruthTable();
         checkAssembly();
         checkPrograms();
+        checkConverters();
         checkOtherBench();
     }
 
@@ -81,6 +83,41 @@ public final class WorkbenchCheck {
             int next = GatePrograms.toggle(code, index);
             require(!name.equals(plans.get(next).result), "拨动拉杆未更换成品");
             require(GatePrograms.toggle(next, index) == code, "重新拨回后位置不一致");
+        }
+    }
+
+    /** 对照真实服务索引校验扩展配方和四位数值的往返转换 */
+    private static void checkConverters() {
+        List<WorkbenchPlan> plans = AssemblyRecipe.load();
+        boolean bridge = false;
+        boolean codec = false;
+        for (WorkbenchPlan plan : plans) {
+            List<WorkbenchPlan.Material> costs = plan.materials();
+            if (plan.result.equals("signal_bridge")) {
+                bridge = true;
+                checkMaterial(costs.get(0), "sapphire_dust", 2);
+                checkMaterial(costs.get(1), "copper_wire", 2);
+                checkMaterial(costs.get(2), "sapphire_contact", 2);
+            }
+            if (plan.result.equals("sapphire_codec")) {
+                codec = true;
+                checkMaterial(costs.get(0), "sapphire_dust", 4);
+                checkMaterial(costs.get(1), "copper_wire", 4);
+                checkMaterial(costs.get(2), "sapphire_contact", 5);
+            }
+        }
+        require(bridge && codec, "装配索引缺少转换器");
+        int[] expected = {8, 1, 2, 4};
+        for (int value = 0; value <= 15; value = value + 1) {
+            int combined = 0;
+            for (int index = 0; index < expected.length; index = index + 1) {
+                int weight = SignalBits.weight(index);
+                require(weight == expected[index], "端口位权错误");
+                if (SignalBits.active(value, weight)) {
+                    combined = combined + weight;
+                }
+            }
+            require(combined == value, "编译码结果不一致 " + value);
         }
     }
 
