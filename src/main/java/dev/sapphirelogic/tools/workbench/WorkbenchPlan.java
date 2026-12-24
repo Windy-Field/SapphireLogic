@@ -9,12 +9,19 @@ import java.util.Map;
 public class WorkbenchPlan {
     public static final int MAX_INPUTS = 3;
     public final String result;
+    public final SignalTable table;
     private final Map<String, String> blockProperties = new LinkedHashMap<>();
     private final List<Material> inputs = new ArrayList<>();
 
     /** 记录成品的注册名，构建资源时无需启动游戏 */
     public WorkbenchPlan(String result) {
+        this(result, null);
+    }
+
+    /** 有信号关系的产物可以附带一张表，普通配方保留原来的预览 */
+    public WorkbenchPlan(String result, SignalTable table) {
         this.result = result;
+        this.table = table;
     }
 
     /** 添加一个原料槽，数量表示装配一次需要消耗的物品数 */

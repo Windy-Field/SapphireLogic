@@ -13,7 +13,7 @@
 | 蓝晶拉杆 | [SapphireLeverRecipes.java](SapphireLeverRecipes.java) | 原版拉杆和蓝晶触点无序合成 |
 | 蓝晶按钮 | [SapphireButtonRecipes.java](SapphireButtonRecipes.java) | 原版石按钮和蓝晶触点无序合成 |
 | 蓝晶指示灯 | [SapphireLampRecipes.java](SapphireLampRecipes.java) | 荧石块居中，四周放蓝晶粉 |
-| 红石接线端子 | [RedstoneJackRecipes.java](RedstoneJackRecipes.java) | 红石粉、精铜丝、金粒各一份，无序合成 |
+| 信号接线端子 | [RedstoneJackRecipes.java](RedstoneJackRecipes.java) | 红石粉、精铜丝、金粒各一份，无序合成 |
 | 红蓝转换器 | [SignalBridgeRecipes.java](SignalBridgeRecipes.java) | 装配台，蓝晶粉 ×2、精铜丝 ×2、蓝晶触点 ×2 |
 | 蓝晶编译码器 | [SapphireCodecRecipes.java](SapphireCodecRecipes.java) | 装配台，蓝晶粉 ×4、精铜丝 ×4、蓝晶触点 ×5 |
 | 与门 | [AndGateRecipes.java](AndGateRecipes.java) | 编码 `000` 或 `110` |

@@ -63,7 +63,7 @@ public final class CablePacket implements CustomPacketPayload {
             for (int index = 0; index < count; index = index + 1) {
                 Endpoint source = new Endpoint(buffer.readUtf());
                 Endpoint target = new Endpoint(buffer.readUtf());
-                cables.add(new Cable(source, target, false));
+                cables.add(new Cable(source, target, CableMaterial.NONE));
             }
             return new CablePacket(reset, cables, start);
         }

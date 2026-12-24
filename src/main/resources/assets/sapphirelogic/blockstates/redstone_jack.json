@@ -1,122 +1,242 @@
 {
   "variants": {
-    "face=floor,facing=north,encoding=false": {
+    "face=floor,facing=north,encoding=false,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack",
       "x": 0,
       "y": 0
     },
-    "face=floor,facing=north,encoding=true": {
+    "face=floor,facing=north,encoding=false,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack",
+      "x": 0,
+      "y": 0
+    },
+    "face=floor,facing=north,encoding=true,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack_encode",
       "x": 0,
       "y": 0
     },
-    "face=floor,facing=east,encoding=false": {
+    "face=floor,facing=north,encoding=true,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack_encode",
+      "x": 0,
+      "y": 0
+    },
+    "face=floor,facing=east,encoding=false,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack",
       "x": 0,
       "y": 90
     },
-    "face=floor,facing=east,encoding=true": {
+    "face=floor,facing=east,encoding=false,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack",
+      "x": 0,
+      "y": 90
+    },
+    "face=floor,facing=east,encoding=true,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack_encode",
       "x": 0,
       "y": 90
     },
-    "face=floor,facing=south,encoding=false": {
+    "face=floor,facing=east,encoding=true,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack_encode",
+      "x": 0,
+      "y": 90
+    },
+    "face=floor,facing=south,encoding=false,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack",
       "x": 0,
       "y": 180
     },
-    "face=floor,facing=south,encoding=true": {
+    "face=floor,facing=south,encoding=false,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack",
+      "x": 0,
+      "y": 180
+    },
+    "face=floor,facing=south,encoding=true,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack_encode",
       "x": 0,
       "y": 180
     },
-    "face=floor,facing=west,encoding=false": {
+    "face=floor,facing=south,encoding=true,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack_encode",
+      "x": 0,
+      "y": 180
+    },
+    "face=floor,facing=west,encoding=false,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack",
       "x": 0,
       "y": 270
     },
-    "face=floor,facing=west,encoding=true": {
+    "face=floor,facing=west,encoding=false,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack",
+      "x": 0,
+      "y": 270
+    },
+    "face=floor,facing=west,encoding=true,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack_encode",
       "x": 0,
       "y": 270
     },
-    "face=wall,facing=north,encoding=false": {
+    "face=floor,facing=west,encoding=true,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack_encode",
+      "x": 0,
+      "y": 270
+    },
+    "face=wall,facing=north,encoding=false,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack",
       "x": 90,
       "y": 0
     },
-    "face=wall,facing=north,encoding=true": {
+    "face=wall,facing=north,encoding=false,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack",
+      "x": 90,
+      "y": 0
+    },
+    "face=wall,facing=north,encoding=true,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack_encode",
       "x": 90,
       "y": 0
     },
-    "face=wall,facing=east,encoding=false": {
+    "face=wall,facing=north,encoding=true,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack_encode",
+      "x": 90,
+      "y": 0
+    },
+    "face=wall,facing=east,encoding=false,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack",
       "x": 90,
       "y": 90
     },
-    "face=wall,facing=east,encoding=true": {
+    "face=wall,facing=east,encoding=false,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack",
+      "x": 90,
+      "y": 90
+    },
+    "face=wall,facing=east,encoding=true,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack_encode",
       "x": 90,
       "y": 90
     },
-    "face=wall,facing=south,encoding=false": {
+    "face=wall,facing=east,encoding=true,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack_encode",
+      "x": 90,
+      "y": 90
+    },
+    "face=wall,facing=south,encoding=false,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack",
       "x": 90,
       "y": 180
     },
-    "face=wall,facing=south,encoding=true": {
+    "face=wall,facing=south,encoding=false,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack",
+      "x": 90,
+      "y": 180
+    },
+    "face=wall,facing=south,encoding=true,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack_encode",
       "x": 90,
       "y": 180
     },
-    "face=wall,facing=west,encoding=false": {
+    "face=wall,facing=south,encoding=true,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack_encode",
+      "x": 90,
+      "y": 180
+    },
+    "face=wall,facing=west,encoding=false,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack",
       "x": 90,
       "y": 270
     },
-    "face=wall,facing=west,encoding=true": {
+    "face=wall,facing=west,encoding=false,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack",
+      "x": 90,
+      "y": 270
+    },
+    "face=wall,facing=west,encoding=true,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack_encode",
       "x": 90,
       "y": 270
     },
-    "face=ceiling,facing=north,encoding=false": {
+    "face=wall,facing=west,encoding=true,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack_encode",
+      "x": 90,
+      "y": 270
+    },
+    "face=ceiling,facing=north,encoding=false,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack",
       "x": 180,
       "y": 0
     },
-    "face=ceiling,facing=north,encoding=true": {
+    "face=ceiling,facing=north,encoding=false,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack",
+      "x": 180,
+      "y": 0
+    },
+    "face=ceiling,facing=north,encoding=true,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack_encode",
       "x": 180,
       "y": 0
     },
-    "face=ceiling,facing=east,encoding=false": {
+    "face=ceiling,facing=north,encoding=true,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack_encode",
+      "x": 180,
+      "y": 0
+    },
+    "face=ceiling,facing=east,encoding=false,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack",
       "x": 180,
       "y": 90
     },
-    "face=ceiling,facing=east,encoding=true": {
+    "face=ceiling,facing=east,encoding=false,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack",
+      "x": 180,
+      "y": 90
+    },
+    "face=ceiling,facing=east,encoding=true,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack_encode",
       "x": 180,
       "y": 90
     },
-    "face=ceiling,facing=south,encoding=false": {
+    "face=ceiling,facing=east,encoding=true,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack_encode",
+      "x": 180,
+      "y": 90
+    },
+    "face=ceiling,facing=south,encoding=false,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack",
       "x": 180,
       "y": 180
     },
-    "face=ceiling,facing=south,encoding=true": {
+    "face=ceiling,facing=south,encoding=false,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack",
+      "x": 180,
+      "y": 180
+    },
+    "face=ceiling,facing=south,encoding=true,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack_encode",
       "x": 180,
       "y": 180
     },
-    "face=ceiling,facing=west,encoding=false": {
+    "face=ceiling,facing=south,encoding=true,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack_encode",
+      "x": 180,
+      "y": 180
+    },
+    "face=ceiling,facing=west,encoding=false,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack",
       "x": 180,
       "y": 270
     },
-    "face=ceiling,facing=west,encoding=true": {
+    "face=ceiling,facing=west,encoding=false,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack",
+      "x": 180,
+      "y": 270
+    },
+    "face=ceiling,facing=west,encoding=true,sapphire=false": {
       "model": "sapphirelogic:block/redstone_jack_encode",
+      "x": 180,
+      "y": 270
+    },
+    "face=ceiling,facing=west,encoding=true,sapphire=true": {
+      "model": "sapphirelogic:block/sapphire_jack_encode",
       "x": 180,
       "y": 270
     }

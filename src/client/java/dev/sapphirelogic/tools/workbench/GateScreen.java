@@ -54,7 +54,7 @@ public final class GateScreen extends WorkbenchScreen {
             label = Component.translatable("sapphirelogic.bench.to_double");
         }
         Button.Builder<?> builder = Button.builder(label, new ChangeMode());
-        builder.bounds(leftPos + 114, topPos + 5, 65, 18);
+        builder.bounds(leftPos + 96, topPos + 5, 65, 18);
         if (!menu.canSelect()) {
             builder.tooltip(LOCKED);
         }

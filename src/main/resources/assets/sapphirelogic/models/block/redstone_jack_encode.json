@@ -1,4 +1,4 @@
 {
   "parent": "sapphirelogic:block/redstone_jack",
-  "textures": {"top": "sapphirelogic:block/redstone_jack_encode"}
+  "textures": {"top": "sapphirelogic:block/redstone_jack"}
 }

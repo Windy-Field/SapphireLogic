@@ -8,6 +8,11 @@ public interface SocketDevice {
     /** 返回当前状态下的端口位置、方向和可输出的数值 */
     List<Socket> sockets(BlockState state);
 
+    /** 有独立面板的器件可以显示插口提示，普通建筑方块可关闭 */
+    default boolean showSocketHint() {
+        return true;
+    }
+
     /** 默认所有插口都能新接和拆除，设备可以额外保留已经接好的旧线 */
     default List<Socket> existingSockets(BlockState state) {
         return sockets(state);

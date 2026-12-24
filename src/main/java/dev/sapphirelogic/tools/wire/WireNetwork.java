@@ -17,13 +17,17 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-/** 服务端只重算发生变化的蓝晶线，同一段连通线路在一刻中只计算一次 */
+/** 服务端只重算发生变化的蓝晶线，同一轮更新中每段连通线路只计算一次 */
 public final class WireNetwork implements ServerTickEvents.EndLevelTick {
+    // 单轮会算完整条粉线，仅在外部设备持续反复触发时把剩余通知留给下一刻
+    public static final int MAX_UPDATE_ROUNDS = 128;
+    private static final WireNetwork INSTANCE = new WireNetwork();
+    private static final Set<ServerLevel> updating = new HashSet<>();
     private static final Map<ServerLevel, Set<BlockPos>> pending = new WeakHashMap<>();
 
     /** 所有维度共用事件入口，待处理的坐标按世界分开保存 */
     public static void initialize() {
-        ServerTickEvents.END_LEVEL_TICK.register(new WireNetwork());
+        ServerTickEvents.END_LEVEL_TICK.register(INSTANCE);
         WireChunks.initialize();
     }
 
@@ -52,13 +56,47 @@ public final class WireNetwork implements ServerTickEvents.EndLevelTick {
         }
     }
 
-    /** 先取走本轮队列，通知逻辑门时产生的新变化会留到下一刻 */
-    @Override
-    public void onEndTick(ServerLevel level) {
-        Set<BlockPos> changes = pending.remove(level);
-        if (changes == null) {
+    /** 拉杆变化和新铺粉末立即沿整条线路传播 */
+    static void updateNow(LevelReader level, BlockPos pos) {
+        mark(level, pos);
+        flush(level);
+    }
+
+    /** 断线或切换接线方式时，同时更新分离出来的各个分支 */
+    public static void updateAround(LevelReader level, BlockPos pos) {
+        markAround(level, pos);
+        flush(level);
+    }
+
+    /** 通知接收端可能带来新的变化，排队处理可以避免递归调用 */
+    private static void flush(LevelReader level) {
+        if (!(level instanceof ServerLevel)) {
             return;
         }
+        ServerLevel server = (ServerLevel) level;
+        if (!updating.add(server)) {
+            return;
+        }
+        try {
+            int rounds = 0;
+            while (pending.containsKey(server) && rounds < MAX_UPDATE_ROUNDS) {
+                rounds = rounds + 1;
+                Set<BlockPos> changes = pending.remove(server);
+                INSTANCE.update(server, changes);
+            }
+        } finally {
+            updating.remove(server);
+        }
+    }
+
+    /** 区块加载以及形状计算过程中暂存的变化，等方块写入完成再统一处理 */
+    @Override
+    public void onEndTick(ServerLevel level) {
+        flush(level);
+    }
+
+    /** 每个分支先计算电平，再通知周围的设备 */
+    private void update(ServerLevel level, Set<BlockPos> changes) {
         Set<BlockPos> visited = new HashSet<>();
         Set<BlockPos> receivers = new HashSet<>();
         for (BlockPos pos : changes) {

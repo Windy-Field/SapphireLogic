@@ -23,6 +23,12 @@ public final class SapphireSource extends Block implements WirePort, SocketDevic
         return true;
     }
 
+    /** 保留接线功能，瞄准蓝宝石块时不显示白框和电平提示 */
+    @Override
+    public boolean showSocketHint() {
+        return false;
+    }
+
     /** 顶面中心是单比特接线口，四周保留普通交互空间 */
     @Override
     public List<Socket> sockets(BlockState state) {

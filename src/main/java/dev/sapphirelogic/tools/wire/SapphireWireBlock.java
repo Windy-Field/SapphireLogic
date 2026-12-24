@@ -64,22 +64,30 @@ public final class SapphireWireBlock extends Block {
     /** 新放下的线可能接通原先断开的两段 */
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
-        if (!old.is(this)) {
-            WireNetwork.mark(level, pos);
+        if (old.is(this) || level.isClientSide()) {
+            return;
+        }
+        WireNetwork.updateNow(level, pos);
+
+        // 新粉末立即通电时，原版发现状态被改过就会跳过邻居的外形更新
+        BlockState placed = level.getBlockState(pos);
+        if (placed.is(this) && placed != state) {
+            placed.updateNeighbourShapes(level, pos, Block.UPDATE_CLIENTS);
+            placed.updateIndirectNeighbourShapes(level, pos, Block.UPDATE_CLIENTS);
         }
     }
 
-    /** 开关、电源或逻辑门变化时安排一次网络计算 */
+    /** 开关、电源或逻辑门变化时，立即计算整条粉线的电平 */
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block source,
                                    Orientation orientation, boolean moved) {
-        WireNetwork.mark(level, pos);
+        WireNetwork.updateNow(level, pos);
     }
 
     /** 拆除后分别更新各个分支，包括斜上方和斜下方 */
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
-        WireNetwork.markAround(level, pos);
+        WireNetwork.updateAround(level, pos);
     }
 
     /** 邻居变化时重新接线，失去支撑时由游戏处理拆除和掉落 */

@@ -21,11 +21,22 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
     private static final Component ASSEMBLE = Component.translatable("sapphirelogic.bench.assemble");
     private static final Component HINT = Component.translatable("sapphirelogic.bench.hint");
     private static final Component PREVIEW_HINT = Component.translatable("sapphirelogic.bench.preview_hint");
+    private static final Component TABLE = Component.translatable("sapphirelogic.bench.table");
+    private static final Component BACK = Component.translatable("sapphirelogic.bench.back");
+    private static final int BOOK_X = 5;
+    private static final int TABLE_X = 164;
+    private static final int TABLE_WIDTH = 40;
     private static final ItemStack BOOK = new ItemStack(Items.BOOK);
     private final Component previewTitle;
     private final ItemStack icon;
     private Button assemble;
-    private boolean showCosts;
+    private View view = View.PREVIEW;
+    private int page;
+
+    /** 三种视图共用材料槽和成品槽，只有预览页可以拨动拉杆 */
+    private enum View {
+        PREVIEW, COSTS, TABLE
+    }
 
     /** 标题图标和预览区标题由每种设备自己选择 */
     protected WorkbenchScreen(WorkbenchMenu menu, Inventory inventory, Component title,
@@ -47,12 +58,27 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(new BookButton(leftPos + 182, topPos + 5));
+        int bookX = 182;
+        if (menu.plan().table != null) {
+            bookX = BOOK_X;
+        } else if (view == View.TABLE) {
+            view = View.PREVIEW;
+        }
+        addRenderableWidget(new BookButton(leftPos + bookX, topPos + 5));
         Button.Builder<?> builder = Button.builder(ASSEMBLE, new Assemble());
         builder.bounds(leftPos + 161, topPos + 91, 44, 19);
         assemble = addRenderableWidget(builder.build());
         assemble.active = menu.canAssemble();
-        if (!showCosts) {
+        if (menu.plan().table != null) {
+            addTableButton();
+        }
+        if (view == View.TABLE) {
+            page = Math.min(page, pageCount() - 1);
+            if (pageCount() > 1) {
+                addPageButton(46, "<", -1, "previous");
+                addPageButton(138, ">", 1, "next");
+            }
+        } else if (view == View.PREVIEW) {
             addPreviewControls(leftPos + BenchStyle.PAD_X, topPos + BenchStyle.PAD_Y);
         }
     }
@@ -82,8 +108,13 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
     public void extractBackground(GuiGraphicsExtractor graphics) {
         super.extractBackground(graphics);
         BenchStyle.drawPanel(graphics, menu, leftPos, topPos);
-        graphics.fakeItem(icon, leftPos + 8, topPos + 6);
-        if (showCosts) {
+        if (menu.plan().table == null) {
+            graphics.fakeItem(icon, leftPos + 8, topPos + 6);
+        }
+        if (view == View.TABLE && menu.plan().table != null) {
+            SignalTableStyle.draw(graphics, font, menu.plan().table, page,
+                    leftPos + BenchStyle.PAD_X, topPos + BenchStyle.PAD_Y);
+        } else if (view == View.COSTS) {
             BenchStyle.drawCosts(graphics, font, menu, leftPos, topPos);
         } else {
             drawPreview(graphics, leftPos + BenchStyle.PAD_X, topPos + BenchStyle.PAD_Y);
@@ -93,16 +124,97 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
     /** 原版调用这个方法时已经把坐标原点移到了面板左上角 */
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
-        graphics.text(font, title, 27, 10, BenchStyle.INK, false);
+        if (menu.plan().table != null) {
+            BenchStyle.label(graphics, font, title, 60, 10, 62, BenchStyle.INK);
+        } else {
+            graphics.text(font, title, 27, 10, BenchStyle.INK, false);
+        }
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, BenchStyle.INK, false);
         BenchStyle.label(graphics, font, MATERIALS, 24, 29, 30, BenchStyle.INK);
         BenchStyle.label(graphics, font, RESULT, 183, 29, 39, BenchStyle.INK);
         BenchStyle.label(graphics, font, menu.preview().getHoverName(), 183, 76, 45, BenchStyle.INK);
         Component heading = previewTitle;
-        if (showCosts) {
+        int width = 72;
+        if (view == View.COSTS) {
             heading = COSTS;
+        } else if (view == View.TABLE && menu.plan().table != null) {
+            heading = tableTitle();
+            if (pageCount() == 1) {
+                width = 102;
+            }
         }
-        BenchStyle.label(graphics, font, heading, 100, 29, 102, BenchStyle.INK);
+        BenchStyle.label(graphics, font, heading, 100, 29, width, BenchStyle.INK);
+    }
+
+    /** 右上角按钮只切换本地视图，装配后的成品也可以查看真值表 */
+    private void addTableButton() {
+        Component text = TABLE;
+        Component hint = Component.translatable("sapphirelogic.bench.table_title", menu.preview().getHoverName());
+        if (view == View.TABLE) {
+            text = BACK;
+            hint = Component.translatable("sapphirelogic.bench.back_hint");
+        }
+        Button.Builder<?> builder = Button.builder(text, new ToggleTable());
+        builder.bounds(leftPos + TABLE_X, topPos + 5, TABLE_WIDTH, 18);
+        builder.tooltip(hint);
+        addRenderableWidget(builder.build());
+    }
+
+    /** 单页显示成品名，多页显示当前页码 */
+    private Component tableTitle() {
+        if (pageCount() > 1) {
+            return Component.translatable("sapphirelogic.bench.table_page", page + 1, pageCount());
+        }
+        return Component.translatable("sapphirelogic.bench.table_title", menu.preview().getHoverName());
+    }
+
+    /** 用行数计算页数，最后不足四行的部分也单独显示 */
+    private int pageCount() {
+        int rows = menu.plan().table.rowCount();
+        int limit = SignalTableStyle.ROWS_PER_PAGE;
+        return Math.max(1, (rows + limit - 1) / limit);
+    }
+
+    /** 真值表的翻页只改变行号，不向服务器发送切换配方的消息 */
+    private void addPageButton(int offset, String sign, int step, String key) {
+        Button.Builder<?> builder = Button.builder(Component.literal(sign), new TurnPage(step));
+        builder.bounds(leftPos + offset, topPos + 27, 16, 13);
+        builder.tooltip(Component.translatable("sapphirelogic.bench." + key));
+        Button button = addRenderableWidget(builder.build());
+        int target = page + step;
+        button.active = target >= 0 && target < pageCount();
+    }
+
+    /** 每次重新打开真值表都从第一行开始 */
+    private final class ToggleTable implements Button.OnPress {
+        /** 返回预览后恢复原来的拉杆和配方翻页按钮 */
+        @Override
+        public void onPress(Button button) {
+            page = 0;
+            if (view == View.TABLE) {
+                view = View.PREVIEW;
+            } else {
+                view = View.TABLE;
+            }
+            rebuildWidgets();
+        }
+    }
+
+    /** 控制多页转换表的位置 */
+    private final class TurnPage implements Button.OnPress {
+        private final int step;
+
+        /** 负数向前，正数向后 */
+        private TurnPage(int step) {
+            this.step = step;
+        }
+
+        /** 翻页后重新检查前后两个按钮是否可用 */
+        @Override
+        public void onPress(Button button) {
+            page = page + step;
+            rebuildWidgets();
+        }
     }
 
     /** 书本按钮切换预览和材料清单，不改动任何物品 */
@@ -116,7 +228,11 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
         /** 切换后重建控件，避免在清单页误触预览开关 */
         @Override
         public void onPress(InputWithModifiers input) {
-            showCosts = !showCosts;
+            if (view == View.COSTS) {
+                view = View.PREVIEW;
+            } else {
+                view = View.COSTS;
+            }
             rebuildWidgets();
         }
 

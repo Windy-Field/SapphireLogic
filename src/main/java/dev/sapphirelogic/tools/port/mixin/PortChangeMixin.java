@@ -13,13 +13,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** 统一监听服务端已完成的方块变更，开关和逻辑门无需各自扫描连线 */
 @Mixin(ServerLevel.class)
 abstract class PortChangeMixin {
-    /** 只把有端口的方块加入待处理队列，保留原版更新流程 */
+    /** 端口变动需要更新电平，沿线方块形状改变还要复查能否通行 */
     @Inject(method = "sendBlockUpdated", at = @At("HEAD"))
     private void sapphirelogicMarkPorts(BlockPos pos, BlockState before, BlockState after,
                                         int flags, CallbackInfo callback) {
+        ServerLevel level = (ServerLevel) (Object) this;
+        CableBook book = CableBook.get(level);
         if (before.getBlock() instanceof SocketDevice) {
-            ServerLevel level = (ServerLevel) (Object) this;
-            CableBook.get(level).mark(pos, before.getBlock() != after.getBlock());
+            book.mark(level, pos, before.getBlock() != after.getBlock());
+        }
+        if (before != after) {
+            book.terrainChanged(level, pos, before, after);
         }
     }
 }

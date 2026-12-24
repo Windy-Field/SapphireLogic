@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.sapphirelogic.tools.wire.SapphireDustAppearance;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -45,16 +46,58 @@ final class CableMesh implements SubmitNodeCollector.CustomGeometryRenderer {
         return BLUE;
     }
 
-    /** 仅给当前准星命中的触点画出亮色方框 */
-    void focus(Vec3 point, int color) {
-        Vec3 center = point.add(0, 0.068, 0);
-        double size = 0.105;
-        for (double side : new double[]{-size, size}) {
-            segment(center.add(side, 0, -size), center.add(side, 0, size), 0.012, color);
-            segment(center.add(-size, 0, side), center.add(size, 0, side), 0.012, color);
+    /** 接地段使用原版粉末贴图，只有没有支撑面的部分使用立体线 */
+    void draw(CablePath path, int width, int color) {
+        List<CablePath.Part> parts = path.parts;
+        List<Vec3> bends = path.bends;
+        for (int index = 0; index < parts.size(); index = index + 1) {
+            CablePath.Part part = parts.get(index);
+            if (part.normal == null) {
+                boolean first = index == 0 || parts.get(index - 1).normal != null;
+                boolean last = index == parts.size() - 1 || parts.get(index + 1).normal != null;
+                braid.draw(part.from, part.to, width, color, first, last);
+            } else {
+                dust.trace(part.from, part.to, part.normal, color, width);
+            }
+        }
+        for (Vec3 point : bends) {
+            dust.node(point, Direction.UP, color, 0.19);
         }
     }
 
+    /** 用一条细亮线标出即将剪断的分支 */
+    void highlight(CablePath path, int color) {
+        for (CablePath.Part part : path.parts) {
+            Direction normal = part.normal;
+            if (normal == null) {
+                normal = Direction.UP;
+            }
+            Vec3 from = part.from.relative(normal, 0.035);
+            Vec3 to = part.to.relative(normal, 0.035);
+            segment(from, to, 0.016, color);
+        }
+    }
+
+    /** 选框贴着实际安装面，墙上和天花板上的插口也能对齐 */
+    void focus(Vec3 point, Direction normal, int color) {
+        Vec3 center = point.relative(normal, 0.04);
+        double size = 0.105;
+        Vec3 right = new Vec3(size, 0, 0);
+        Vec3 down = new Vec3(0, 0, size);
+        if (normal.getAxis().isHorizontal()) {
+            Direction side = normal.getClockWise();
+            right = new Vec3(side.getStepX() * size, 0, side.getStepZ() * size);
+            down = new Vec3(0, size, 0);
+        }
+        Vec3 leftEdge = center.subtract(right);
+        Vec3 rightEdge = center.add(right);
+        Vec3 topEdge = center.subtract(down);
+        Vec3 bottomEdge = center.add(down);
+        segment(leftEdge.subtract(down), leftEdge.add(down), 0.012, color);
+        segment(rightEdge.subtract(down), rightEdge.add(down), 0.012, color);
+        segment(topEdge.subtract(right), topEdge.add(right), 0.012, color);
+        segment(bottomEdge.subtract(right), bottomEdge.add(right), 0.012, color);
+    }
 
     /** 渲染阶段只读取已准备好的几何，不再访问世界 */
     @Override

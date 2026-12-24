@@ -1,6 +1,5 @@
 package dev.sapphirelogic.tools.port;
 
-import dev.sapphirelogic.SapphireLogic;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -8,15 +7,12 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
@@ -30,11 +26,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** 蓝晶粉只在命中插口时接线，其他点击继续交给原版和设备处理 */
+/** 两种粉末只在命中插口时接线，其他点击继续交给原版和设备处理 */
 public final class CableActions implements UseBlockCallback, UseItemCallback, ServerTickEvents.EndLevelTick,
         ServerChunkEvents.Load, ServerChunkEvents.Unload {
     private static final int RADIUS = 5;
-    private static final Identifier DUST = Identifier.fromNamespaceAndPath(SapphireLogic.MOD_ID, "sapphire_dust");
     private final Map<ServerPlayer, Session> sessions = new WeakHashMap<>();
 
     /** 复用原版右键数据包，服务端依据真实物品和命中点复核操作 */
@@ -48,26 +43,30 @@ public final class CableActions implements UseBlockCallback, UseItemCallback, Se
         ServerChunkEvents.CHUNK_UNLOAD.register(actions);
     }
 
-    /** 取出已注册的蓝晶粉，客户端悬停和服务端扣料共用 */
-    public static Item dust() {
-        return BuiltInRegistries.ITEM.getValue(DUST);
-    }
-
-    /** 准星偏离触点时返回 PASS，工作台、拉杆和换向操作都照常响应 */
+    /** 点击端子时先处理换材料，其他器件仍只响应插口上的点击 */
     @Override
     public InteractionResult interact(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        if (player.isSpectator()) {
+            return InteractionResult.PASS;
+        }
         ItemStack held = player.getItemInHand(hand);
-        boolean wiring = held.is(dust());
-        if (player.isSpectator() || (!wiring && !held.is(Items.SHEARS))) {
+        boolean wiring = CableMaterial.held(held) != CableMaterial.NONE;
+        boolean cutting = held.is(Items.SHEARS);
+        boolean switching = player.isShiftKeyDown() && (held.isEmpty() || wiring);
+        if (!wiring && !cutting && !switching) {
             return InteractionResult.PASS;
         }
         BlockPos pos = hit.getBlockPos();
         BlockState state = level.getBlockState(pos);
-        Socket pin = Socket.hit(state, hit, held.is(Items.SHEARS));
-        if (pin == null) {
+        switching = switching && state.getBlock() instanceof SwitchableSocket;
+        Socket pin = Socket.hit(state, hit, cutting);
+        if (!switching && pin == null) {
+            if (cutting) {
+                return cutLine(player);
+            }
             return InteractionResult.PASS;
         }
-        if (wiring && player.isShiftKeyDown()) {
+        if (!switching && wiring && player.isShiftKeyDown()) {
             return cancel(player);
         }
         if (!player.mayBuild() || !level.mayInteract(player, pos)) {
@@ -79,19 +78,56 @@ public final class CableActions implements UseBlockCallback, UseItemCallback, Se
             if (!user.isWithinBlockInteractionRange(pos, 0.5)) {
                 return InteractionResult.FAIL;
             }
-            Endpoint point = new Endpoint(pos, state, pin.name);
-            handle(server, user, held, point, pin);
+            if (switching) {
+                SwitchableSocket device = (SwitchableSocket) state.getBlock();
+                sessionFor(user).clear();
+                device.switchMaterial(server, pos, state, user);
+            } else {
+                Endpoint point = new Endpoint(pos, state, pin.name);
+                handle(server, user, held, point, pin);
+            }
         }
         return InteractionResult.SUCCESS;
     }
 
-    /** 潜行对空气右键也能取消，不要求找到原来的插口 */
+    /** 悬空线后方可能没有方块，右键空气也要检查准星 */
     @Override
     public InteractionResult interact(Player player, Level level, InteractionHand hand) {
-        if (player.isShiftKeyDown() && player.getItemInHand(hand).is(dust())) {
+        if (player.isSpectator()) {
+            return InteractionResult.PASS;
+        }
+        ItemStack held = player.getItemInHand(hand);
+        if (held.is(Items.SHEARS)) {
+            return cutLine(player);
+        }
+        if (player.isShiftKeyDown() && CableMaterial.held(held) != CableMaterial.NONE) {
             return cancel(player);
         }
         return InteractionResult.PASS;
+    }
+
+    /** 客户端由悬停高亮处理，服务端独立检查距离、遮挡和操作权限 */
+    private InteractionResult cutLine(Player player) {
+        if (!(player instanceof ServerPlayer)) {
+            return InteractionResult.PASS;
+        }
+        ServerPlayer user = (ServerPlayer) player;
+        ServerLevel level = user.level();
+        CableBook book = CableBook.get(level);
+        CablePick hit = CablePick.find(player, book);
+        Cable cable = hit.cable();
+        if (cable == null) {
+            return InteractionResult.PASS;
+        }
+        if (!user.mayBuild() || !level.mayInteract(user, hit.position())
+                || !level.mayInteract(user, cable.source.pos) || !level.mayInteract(user, cable.target.pos)) {
+            return InteractionResult.FAIL;
+        }
+        book.cutLine(level, hit);
+        book.flush(level);
+        sessionFor(user).clear();
+        feedback(user, "cut");
+        return InteractionResult.SUCCESS;
     }
 
     /** 处理完变动再同步附近的连接，站在原地时不重复发包 */
@@ -101,9 +137,11 @@ public final class CableActions implements UseBlockCallback, UseItemCallback, Se
         book.flush(level);
         for (ServerPlayer player : level.players()) {
             Session session = sessionFor(player);
-            if (session.start != null && !player.getMainHandItem().is(dust()) && !player.getOffhandItem().is(dust())) {
-                session.start = null;
-                session.revision = -1;
+            if (session.start != null) {
+                Socket first = session.start.resolve(level);
+                if (first == null || !session.hasMaterial(player, first)) {
+                    session.clear();
+                }
             }
             session.sync(player, book);
         }
@@ -132,6 +170,8 @@ public final class CableActions implements UseBlockCallback, UseItemCallback, Se
             } else {
                 feedback(player, "empty");
             }
+        } else if (CableMaterial.held(held) != CableMaterial.required(pin)) {
+            feedback(player, CableMaterial.required(pin).hint);
         } else if (session.start == null) {
             if (pin.input && book.occupied(point)) {
                 feedback(player, "occupied");
@@ -142,6 +182,7 @@ public final class CableActions implements UseBlockCallback, UseItemCallback, Se
         } else {
             finish(level, player, session, held, point, pin);
         }
+        book.flush(level);
         session.revision = -1;
         session.sync(player, book);
     }
@@ -172,9 +213,18 @@ public final class CableActions implements UseBlockCallback, UseItemCallback, Se
             feedback(player, "occupied");
             return;
         }
-        boolean paid = !player.hasInfiniteMaterials();
-        book.connect(new Cable(source, target, paid));
-        if (paid) {
+        CableMaterial payment = CableMaterial.NONE;
+        if (!player.hasInfiniteMaterials()) {
+            payment = CableMaterial.required(pin);
+        }
+        Cable cable = new Cable(source, target, payment);
+        String problem = CablePath.check(level, cable);
+        if (problem != null) {
+            feedback(player, problem);
+            return;
+        }
+        book.connect(cable);
+        if (payment != CableMaterial.NONE) {
             held.shrink(1);
         }
         session.start = null;
@@ -185,9 +235,7 @@ public final class CableActions implements UseBlockCallback, UseItemCallback, Se
     private InteractionResult cancel(Player player) {
         if (player instanceof ServerPlayer) {
             ServerPlayer user = (ServerPlayer) player;
-            Session session = sessionFor(user);
-            session.start = null;
-            session.revision = -1;
+            sessionFor(user).clear();
             feedback(user, "cancel");
         }
         return InteractionResult.SUCCESS;
@@ -218,6 +266,19 @@ public final class CableActions implements UseBlockCallback, UseItemCallback, Se
         /** 将接线限定在玩家所在维度 */
         private Session(ServerLevel level) {
             this.level = level;
+        }
+
+        /** 手上换成另一种材料时结束原来的接线 */
+        private boolean hasMaterial(ServerPlayer player, Socket first) {
+            CableMaterial material = CableMaterial.required(first);
+            return CableMaterial.held(player.getMainHandItem()) == material
+                    || CableMaterial.held(player.getOffhandItem()) == material;
+        }
+
+        /** 清除起点并让客户端在下一次同步时撤掉预览 */
+        private void clear() {
+            start = null;
+            revision = -1;
         }
 
         /** 玩家跨区块或拓扑变化时分批发送周围的线缆 */

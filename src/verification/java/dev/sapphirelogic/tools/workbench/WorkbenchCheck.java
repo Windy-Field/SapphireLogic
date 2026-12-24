@@ -57,6 +57,10 @@ public final class WorkbenchCheck {
         require(inverter.result.equals("not_gate"), "单输入底板应当制作非门");
         require(inverter.logic.evaluate(new boolean[]{false}), "非门输入 0 时应亮");
         require(!inverter.logic.evaluate(new boolean[]{true}), "非门输入 1 时应灭");
+        require(inverter.table.columns.equals(List.of("A", "Y")), "非门不应显示 B 列");
+        require(inverter.table.rowCount() == 2, "非门应当有两行");
+        require(inverter.table.row(0).equals(List.of("0", "1")), "非门第一行错误");
+        require(inverter.table.row(1).equals(List.of("1", "0")), "非门第二行错误");
         checkMaterial(inverter.materials().get(2), "sapphire_contact", 2);
 
     }
@@ -66,11 +70,17 @@ public final class WorkbenchCheck {
         int code = Integer.parseInt(switches, 2);
         GatePlan plan = plans.get(code);
         require(name.equals(plan.result), "选门错误 " + switches);
+        require(plan.table.columns.equals(List.of("A", "B", "Y")), "双输入门表头错误");
+        require(plan.table.rowCount() == 4, "双输入门需要四行");
         // 依次验证 00、01、10 和 11，选门编号与实际运算分开检查
         for (int row = 0; row < outputs.length(); row = row + 1) {
             boolean[] inputs = {row >= 2, row % 2 == 1};
             boolean expected = outputs.charAt(row) == '1';
             require(plan.logic.evaluate(inputs) == expected, "运算错误 " + name);
+            List<String> cells = plan.table.row(row);
+            require(cells.get(0).equals(Integer.toString(row / 2)), "输入 A 错误");
+            require(cells.get(1).equals(Integer.toString(row % 2)), "输入 B 错误");
+            require(cells.get(2).equals(SignalTable.bit(expected)), "真值表输出错误 " + name);
         }
         checkMaterial(plan.materials().get(0), "sapphire_dust", 2);
         checkMaterial(plan.materials().get(1), "copper_wire", 1);
@@ -95,12 +105,25 @@ public final class WorkbenchCheck {
             List<WorkbenchPlan.Material> costs = plan.materials();
             if (plan.result.equals("signal_bridge")) {
                 bridge = true;
+                require(plan.table.rowCount() == 4, "红蓝转换器应显示两个方向");
+                require(plan.table.row(1).equals(List.of("1–15", "→", "1")), "红石转蓝晶错误");
+                require(plan.table.row(3).equals(List.of("15", "←", "1")), "蓝晶转红石错误");
                 checkMaterial(costs.get(0), "sapphire_dust", 2);
                 checkMaterial(costs.get(1), "copper_wire", 2);
                 checkMaterial(costs.get(2), "sapphire_contact", 2);
             }
             if (plan.result.equals("sapphire_codec")) {
                 codec = true;
+                require(plan.table.rowCount() == 16, "编译码器应显示所有强度");
+                for (int value = 0; value <= 15; value = value + 1) {
+                    List<String> cells = plan.table.row(value);
+                    int decoded = 0;
+                    for (int column = 1; column <= 4; column = column + 1) {
+                        int weight = Integer.parseInt(plan.table.columns.get(column));
+                        decoded = decoded + weight * Integer.parseInt(cells.get(column));
+                    }
+                    require(decoded == value && value == Integer.parseInt(cells.get(0)), "编译码表错误");
+                }
                 checkMaterial(costs.get(0), "sapphire_dust", 4);
                 checkMaterial(costs.get(1), "copper_wire", 4);
                 checkMaterial(costs.get(2), "sapphire_contact", 5);
@@ -124,6 +147,7 @@ public final class WorkbenchCheck {
     /** 用另一张单槽清单检查居中布局、数量校验和不同工作台的隔离 */
     private static void checkOtherBench() {
         WorkbenchPlan other = new WorkbenchPlan("sample");
+        require(other.table == null, "普通工作台不应自动附加真值表");
         expectRejection(other, "wire", 0);
         other.require("wire", 2);
         expectRejection(other, "wire", 1);

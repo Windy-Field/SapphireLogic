@@ -5,7 +5,7 @@ import dev.sapphirelogic.tools.recipe.RecipeBook;
 import dev.sapphirelogic.tools.recipe.RecipeModule;
 import dev.sapphirelogic.tools.recipe.ShapelessRecipe;
 
-/** 在普通工作台或背包内制作红石接线端子 */
+/** 在普通工作台或背包内制作信号接线端子 */
 public final class RedstoneJackRecipes implements RecipeModule {
     /** 红石粉、精铜丝和金粒各一份 */
     @Override

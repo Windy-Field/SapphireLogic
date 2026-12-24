@@ -3,6 +3,10 @@ package dev.sapphirelogic.tools.port;
 import dev.sapphirelogic.SapphireLogic;
 import dev.sapphirelogic.tools.wire.SapphireSignal;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -14,14 +18,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -34,17 +35,21 @@ import java.util.List;
 
 /** 根据服务器确认的接线绘制实体线、预览线和原版字体的端口提示 */
 public final class PortView implements ClientPlayNetworking.PlayPayloadHandler<CablePacket>,
-        LevelRenderEvents.CollectSubmits, HudElement, ClientPlayConnectionEvents.Disconnect {
+        LevelRenderEvents.CollectSubmits, HudElement, ClientPlayConnectionEvents.Disconnect,
+        UseBlockCallback, UseItemCallback {
     private final List<Cable> cables = new ArrayList<>();
     private final Map<Cable, CablePath> paths = new HashMap<>();
     private Level world;
     private Endpoint start;
+    private CablePick pick;
     private Component hint;
     private int hintColor;
 
     /** 只在客户端注册，独立服务器不加载渲染类 */
     public static void initialize() {
         PortView view = new PortView();
+        UseBlockCallback.EVENT.register(view);
+        UseItemCallback.EVENT.register(view);
         ClientPlayNetworking.registerGlobalReceiver(CablePacket.TYPE, view);
         ClientPlayConnectionEvents.DISCONNECT.register(view);
         LevelRenderEvents.COLLECT_SUBMITS.register(view);
@@ -55,6 +60,7 @@ public final class PortView implements ClientPlayNetworking.PlayPayloadHandler<C
     @Override
     public void onPlayDisconnect(ClientPacketListener listener, Minecraft client) {
         world = null;
+        pick = null;
         start = null;
         hint = null;
         cables.clear();
@@ -66,6 +72,7 @@ public final class PortView implements ClientPlayNetworking.PlayPayloadHandler<C
     public void receive(CablePacket packet, ClientPlayNetworking.Context context) {
         world = context.player().level();
         if (packet.reset) {
+            pick = null;
             cables.clear();
             paths.clear();
         }
@@ -83,16 +90,57 @@ public final class PortView implements ClientPlayNetworking.PlayPayloadHandler<C
         }
         Vec3 camera = context.levelState().cameraRenderState.pos;
         CableMesh mesh = new CableMesh(camera);
+        pick = null;
         if (game.level == world) {
+            if (game.gui.screen() == null && holdingShears(game.player)) {
+                pick = new CablePick(game.player);
+            }
             for (Cable cable : cables) {
                 drawCable(mesh, cable, camera);
             }
         }
         if (game.gui.screen() == null && game.hitResult instanceof BlockHitResult) {
-            inspect(game, mesh, (BlockHitResult) game.hitResult);
+            BlockHitResult hit = (BlockHitResult) game.hitResult;
+            if (pick != null && pick.cable() != null && !onSocket(hit)) {
+                hintColor = CableMesh.DENIED;
+                hint = Component.translatable("sapphirelogic.port.shear");
+                mesh.highlight(paths.get(pick.cable()), hintColor);
+            } else {
+                inspect(game, mesh, hit);
+            }
         }
         mesh.dust.submit(context);
         context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.debugQuads(), mesh);
+    }
+
+    /** 剪刀指向悬空线时让原版发送使用物品的数据包 */
+    @Override
+    public InteractionResult interact(Player player, Level level, InteractionHand hand) {
+        if (level == world && !player.isSpectator() && player.getItemInHand(hand).is(Items.SHEARS)
+                && pick != null && pick.cable() != null) {
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS;
+    }
+
+    /** 贴地线后面是方块，和悬空线使用相同的选取结果 */
+    @Override
+    public InteractionResult interact(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        return interact(player, level, hand);
+    }
+
+    /** 瞄准插口时保留原来的整组拆线操作 */
+    private boolean onSocket(BlockHitResult hit) {
+        if (hit.getType() != HitResult.Type.BLOCK) {
+            return false;
+        }
+        BlockState state = world.getBlockState(hit.getBlockPos());
+        return Socket.hit(state, hit, true) != null;
+    }
+
+    /** 任意一只手都能拿剪刀 */
+    private boolean holdingShears(Player player) {
+        return player.getMainHandItem().is(Items.SHEARS) || player.getOffhandItem().is(Items.SHEARS);
     }
 
     /** 端口信息跟随准星，移到外壳时立即消失 */
@@ -121,61 +169,76 @@ public final class PortView implements ClientPlayNetworking.PlayPayloadHandler<C
         if (output == null || input == null) {
             return;
         }
-        Vec3 from = contact(world, cable.source.pos, output);
-        Vec3 to = contact(world, cable.target.pos, input);
+        Vec3 from = CablePath.contact(world, cable.source.pos, output);
+        Vec3 to = CablePath.contact(world, cable.target.pos, input);
         int color = CableMesh.color(output.width, output.value);
         CablePath path = paths.get(cable);
         if (path == null || !path.valid(world, from, to)) {
             path = new CablePath(world, from, to);
             paths.put(cable, path);
         }
-        path.draw(mesh, output.width, color);
-        mesh.dust.node(from, normal(world.getBlockState(cable.source.pos)), color, 0.195);
-        mesh.dust.node(to, normal(world.getBlockState(cable.target.pos)), color, 0.195);
-    }
-
-    /** 点击仍按拉杆选框判定，粉末只铺到金属底座，避免飘在手柄上 */
-    private Vec3 contact(Level level, BlockPos pos, Socket socket) {
-        BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof LeverBlock) {
-            Direction support = normal(state).getOpposite();
-            return Vec3.atCenterOf(pos).relative(support, 5.0 / 16);
-        }
-        return socket.anchor(pos);
-    }
-
-    /** 墙面和天花板上的端点也沿着实际安装面铺粉 */
-    private Direction normal(BlockState state) {
-        if (state.hasProperty(BlockStateProperties.ATTACH_FACE)) {
-            AttachFace face = state.getValue(BlockStateProperties.ATTACH_FACE);
-            if (face == AttachFace.WALL) {
-                return state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-            }
-            if (face == AttachFace.CEILING) {
-                return Direction.DOWN;
+        if (path.problem() != null) {
+            color = CableMesh.color(output.width, 0);
+        } else {
+            mesh.draw(path, output.width, color);
+            if (pick != null) {
+                pick.test(cable, path);
             }
         }
-        return Direction.UP;
+        drawContact(mesh, from, world.getBlockState(cable.source.pos), color);
+        drawContact(mesh, to, world.getBlockState(cable.target.pos), color);
+    }
+
+    /** 端子只在中心画小接点，为四边的收发箭头留出位置 */
+    private void drawContact(CableMesh mesh, Vec3 point, BlockState state, int color) {
+        double size = 0.195;
+        if (state.getBlock() instanceof SwitchableSocket) {
+            size = 0.09;
+        }
+        mesh.dust.node(point, CablePath.normal(state), color, size);
+    }
+
+    /** 路径无效时不画穿过障碍物的预览线 */
+    private void blockedHint(String problem) {
+        hintColor = CableMesh.DENIED;
+        hint = Component.translatable("sapphirelogic.port." + problem);
+    }
+
+    /** 存档保留端口编号，玩家看到的是当前语言的端口名称 */
+    private Component socketName(Socket socket) {
+        if (socket.name.equals("BIT")) {
+            return Component.translatable("sapphirelogic.port.bit_name");
+        }
+        if (socket.name.equals("BUS")) {
+            return Component.translatable("sapphirelogic.port.bus_name");
+        }
+        return Component.literal(socket.name);
     }
 
     /** 持粉末或剪刀时显示当前器件的全部可选端口 */
     private void inspect(Minecraft game, CableMesh mesh, BlockHitResult hit) {
         Player player = game.player;
-        boolean dust = player.getMainHandItem().is(CableActions.dust());
-        if (!dust) {
-            dust = player.getOffhandItem().is(CableActions.dust());
+        CableMaterial material = CableMaterial.held(player.getMainHandItem());
+        if (material == CableMaterial.NONE) {
+            material = CableMaterial.held(player.getOffhandItem());
         }
-        boolean cutting = player.getMainHandItem().is(Items.SHEARS) || player.getOffhandItem().is(Items.SHEARS);
+        boolean dust = material != CableMaterial.NONE;
+        boolean cutting = holdingShears(player);
+        if (!dust && !cutting) {
+            return;
+        }
+        boolean showHint = true;
         BlockPos pos = hit.getBlockPos();
         BlockState state = game.level.getBlockState(pos);
         Socket selected = null;
         if (hit.getType() == HitResult.Type.BLOCK && state.getBlock() instanceof SocketDevice) {
             SocketDevice device = (SocketDevice) state.getBlock();
-            selected = Socket.hit(state, hit, false);
-            if (dust || cutting) {
+            selected = Socket.hit(state, hit, cutting);
+            showHint = device.showSocketHint();
+            if (showHint) {
                 for (Socket socket : device.sockets(state)) {
                     int color = CableMesh.color(socket.width, socket.value);
-                    mesh.dust.node(contact(game.level, pos, socket), normal(state), color, 0.17);
+                    drawContact(mesh, CablePath.contact(game.level, pos, socket), state, color);
                 }
             }
         }
@@ -185,11 +248,19 @@ public final class PortView implements ClientPlayNetworking.PlayPayloadHandler<C
         }
         if (selected == null) {
             if (first != null) {
-                Vec3 from = contact(world, start.pos, first);
-                mesh.focus(from, CableMesh.READY);
+                Vec3 from = CablePath.contact(world, start.pos, first);
+                BlockState source = world.getBlockState(start.pos);
+                SocketDevice device = (SocketDevice) source.getBlock();
+                if (device.showSocketHint()) {
+                    mesh.focus(from, CablePath.normal(source), CableMesh.READY);
+                }
                 if (from.distanceTo(hit.getLocation()) <= Cable.RANGE) {
                     CablePath preview = new CablePath(world, from, hit.getLocation());
-                    preview.draw(mesh, first.width, 0xA07FAFCD);
+                    if (preview.problem() == null) {
+                        mesh.draw(preview, first.width, 0xFF7FAFCD);
+                    } else {
+                        blockedHint(preview.problem());
+                    }
                 }
             }
             return;
@@ -198,12 +269,17 @@ public final class PortView implements ClientPlayNetworking.PlayPayloadHandler<C
         Endpoint point = new Endpoint(pos, state, selected.name);
         int value = selected.value;
         boolean occupied = false;
+        String interruption = null;
         if (selected.input && world == game.level) {
             for (Cable cable : cables) {
                 if (cable.target.pos.equals(pos) && cable.target.name.equals(selected.name)) {
                     occupied = true;
+                    CablePath active = paths.get(cable);
+                    if (active != null) {
+                        interruption = active.problem();
+                    }
                     Socket source = cable.source.resolve(world);
-                    if (source != null) {
+                    if (source != null && interruption == null) {
                         value = source.value;
                     }
                     break;
@@ -220,8 +296,17 @@ public final class PortView implements ClientPlayNetworking.PlayPayloadHandler<C
         if (selected.input) {
             type = "in";
         }
-        hint = Component.translatable("sapphirelogic.port." + type, selected.name, selected.width, value);
-        Vec3 anchor = contact(game.level, pos, selected);
+        hint = Component.translatable("sapphirelogic.port." + type, socketName(selected), selected.width, value);
+        if (interruption != null) {
+            blockedHint(interruption);
+        }
+        Vec3 anchor = CablePath.contact(game.level, pos, selected);
+        CableMaterial needed = CableMaterial.required(selected);
+        if (showHint && dust && !cutting && needed != material) {
+            blockedHint(needed.hint);
+            mesh.focus(anchor, CablePath.normal(state), hintColor);
+            return;
+        }
         if (first != null) {
             String error = Cable.error(start, first, point, selected);
             if (occupied) {
@@ -232,7 +317,7 @@ public final class PortView implements ClientPlayNetworking.PlayPayloadHandler<C
                 hintColor = CableMesh.DENIED;
                 hint = Component.translatable("sapphirelogic.port." + error);
             }
-            Vec3 from = contact(world, start.pos, first);
+            Vec3 from = CablePath.contact(world, start.pos, first);
             if (from.distanceTo(anchor) <= Cable.RANGE + 2) {
                 CablePath preview;
                 if (first.input) {
@@ -240,9 +325,17 @@ public final class PortView implements ClientPlayNetworking.PlayPayloadHandler<C
                 } else {
                     preview = new CablePath(world, from, anchor);
                 }
-                preview.draw(mesh, first.width, hintColor);
+                if (preview.problem() == null) {
+                    mesh.draw(preview, first.width, hintColor);
+                } else if (error == null) {
+                    blockedHint(preview.problem());
+                }
             }
         }
-        mesh.focus(anchor, hintColor);
+        if (showHint) {
+            mesh.focus(anchor, CablePath.normal(state), hintColor);
+        } else {
+            hint = null;
+        }
     }
 }

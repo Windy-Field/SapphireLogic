@@ -17,6 +17,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 
 /** 使用玩家当前资源包的红石粉图集，沿支撑面绘制单层彩色粉末 */
@@ -28,6 +30,11 @@ final class DustMesh implements SubmitNodeCollector.CustomGeometryRenderer {
     private static final float LEFT = 5.0F / 16;
     private static final float RIGHT = 11.0F / 16;
     private static final int FULL_LIGHT = 0xF000F0;
+    // 不同方向和位宽各占一层，避免交叉时两个面争用同一深度
+    private static final double LINE_HEIGHT = 0.018;
+    private static final double LAYER_STEP = 0.003;
+    private static final double NODE_HEIGHT = 0.031;
+    private final Set<Vec3> nodes = new HashSet<>();
     private final List<Face> faces = new ArrayList<>();
     private final Vec3 camera;
     private final TextureAtlasSprite dot;
@@ -46,7 +53,11 @@ final class DustMesh implements SubmitNodeCollector.CustomGeometryRenderer {
 
     /** 用粉末结点标记端点和弯角，贴着墙时将结点转到墙面 */
     void node(Vec3 point, Direction normal, int color, double size) {
-        Vec3 center = point.subtract(camera).relative(normal, 0.036);
+        // 分支共享的端点和悬停提示只绘制一次
+        if (!nodes.add(point)) {
+            return;
+        }
+        Vec3 center = point.subtract(camera).relative(normal, NODE_HEIGHT);
         Vec3 right = new Vec3(size, 0, 0);
         Vec3 down = new Vec3(0, 0, size);
         if (normal.getAxis().isHorizontal()) {
@@ -67,7 +78,7 @@ final class DustMesh implements SubmitNodeCollector.CustomGeometryRenderer {
         double end = to.z;
         TextureAtlasSprite sprite = line;
         Vec3 sideways = new Vec3(HALF_WIDTH, 0, 0);
-        double lift = 0.016;
+        double lift = LINE_HEIGHT;
         if (vertical) {
             begin = -from.y;
             end = -to.y;
@@ -80,14 +91,23 @@ final class DustMesh implements SubmitNodeCollector.CustomGeometryRenderer {
             end = to.x;
             sprite = across;
             sideways = new Vec3(0, 0, HALF_WIDTH);
-            lift = 0.021;
+            lift = lift + LAYER_STEP;
         }
         if (width == Socket.BUS) {
-            lift = lift + 0.008;
+            lift = lift + 2 * LAYER_STEP;
         }
         Vec3 startPoint = from.subtract(camera).relative(normal, lift);
         Vec3 endPoint = to.subtract(camera).relative(normal, lift);
-        double base = Math.floor(Math.min(begin, end));
+        // 固定沿世界坐标取样，交换起点和终点不会把纹理左右翻转
+        if (begin > end) {
+            double previous = begin;
+            begin = end;
+            end = previous;
+            Vec3 previousPoint = startPoint;
+            startPoint = endPoint;
+            endPoint = previousPoint;
+        }
+        double base = Math.floor(begin);
         float top = (float) (begin - base);
         float bottom = (float) (end - base);
         faces.add(new Face(startPoint, endPoint, sideways, normal, color, sprite, LEFT, RIGHT, top, bottom));
@@ -108,7 +128,8 @@ final class DustMesh implements SubmitNodeCollector.CustomGeometryRenderer {
     /** 所有带贴图的面片一次提交 */
     void submit(LevelSubmitContext context) {
         if (!faces.isEmpty()) {
-            RenderType type = RenderTypes.entityTranslucentEmissive(dot.atlasLocation());
+            // 像素贴图只需透明裁切，写入深度后不再随视角重新排序
+            RenderType type = RenderTypes.entityCutout(dot.atlasLocation(), false);
             context.submitNodeCollector().submitCustomGeometry(context.poseStack(), type, this);
         }
     }
