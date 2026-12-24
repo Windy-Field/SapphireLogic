@@ -87,10 +87,10 @@ public final class RedstoneJack extends ConverterBlock implements SwitchableSock
         return onBoard(state, face) || state.getValue(BlockStateProperties.ATTACH_FACE) == AttachFace.WALL;
     }
 
-    /** 收线端把单比特信号送到相邻的蓝晶粉或指示灯 */
+    /** 端子在接收线缆信号时向周围输出，材料由连接面判断 */
     @Override
-    public boolean outputs(BlockState state, Direction face) {
-        return connects(state, face) && state.getValue(ENCODING) && state.getValue(POWER) > 0;
+    protected boolean sendsBlue(BlockState state) {
+        return state.getValue(ENCODING);
     }
 
     /** 发线端从对应的地面线路读取数值，红石强度原样保留 */
@@ -141,12 +141,6 @@ public final class RedstoneJack extends ConverterBlock implements SwitchableSock
     protected int encode(Level level, BlockPos pos, BlockState state) {
         int value = CableBook.input(level, pos, Direction.UP);
         return Math.max(0, value);
-    }
-
-    /** 端子只传递同种信号，不做红蓝转换 */
-    @Override
-    protected boolean decode(BlockState state, Direction face, int strength) {
-        return false;
     }
 
     /** 根据点击的支撑面确定安装方向 */

@@ -101,25 +101,12 @@ public final class GateScreen extends WorkbenchScreen {
         }
     }
 
-    /** 箭头放在标题两侧，不占用原有的拉杆位置 */
+    /** 有其他装配配方时才显示翻页按钮，成品未取走时锁定 */
     private void addPages() {
         if (menu.planCount() > FIRST_DEVICE) {
-            arrow(46, "<", -1, "previous");
-            arrow(138, ">", 1, "next");
+            addPageButton(-1, new ChangePage(-1), menu.canSelect(), LOCKED);
+            addPageButton(1, new ChangePage(1), menu.canSelect(), LOCKED);
         }
-    }
-
-    /** 成品未取走时暂停翻页，避免更换成品名称 */
-    private void arrow(int offset, String sign, int step, String key) {
-        Button.Builder<?> builder = Button.builder(Component.literal(sign), new ChangePage(step));
-        builder.bounds(leftPos + offset, topPos + 27, 16, 13);
-        Component hint = Component.translatable("sapphirelogic.bench." + key);
-        if (!menu.canSelect()) {
-            hint = LOCKED;
-        }
-        builder.tooltip(hint);
-        Button arrow = addRenderableWidget(builder.build());
-        arrow.active = menu.canSelect();
     }
 
     /** 所有逻辑门共用第一页，额外配方自动排到后面 */

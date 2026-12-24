@@ -28,6 +28,11 @@ public final class Endpoint {
         name = fields[2];
     }
 
+    /** 同一方块可能有多个端口，坐标和端口名都相同才算同一个接点 */
+    public boolean matches(Endpoint other) {
+        return pos.equals(other.pos) && name.equals(other.name);
+    }
+
     /** 将端口编码成存档和网络都能使用的字符串 */
     public String save() {
         return pos.asLong() + "," + device + "," + name;

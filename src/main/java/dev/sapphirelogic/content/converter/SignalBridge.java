@@ -62,12 +62,6 @@ public final class SignalBridge extends ConverterBlock implements SocketDevice {
         return 0;
     }
 
-    /** 红石只要有强度就接通蓝晶线 */
-    @Override
-    protected boolean decode(BlockState state, Direction face, int strength) {
-        return strength > 0;
-    }
-
     /** 选框覆盖底板和两个触点 */
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {

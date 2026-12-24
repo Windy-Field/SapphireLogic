@@ -13,6 +13,9 @@ final class BenchStyle {
     static final int PAD_Y = 42;
     static final int PAD_WIDTH = 108;
     static final int PAD_HEIGHT = 70;
+    static final int ARROW_WIDTH = 16;
+    static final int PREVIOUS_X = PAD_X;
+    static final int NEXT_X = PAD_X + PAD_WIDTH - ARROW_WIDTH;
     static final int INK = 0xFF353338;
     private static final float PREVIEW_SCALE = 1.5F;
     static final int NOTE = 0xFFF4EDDA;

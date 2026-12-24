@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.sapphirelogic.tools.wire.SapphireDustAppearance;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -12,6 +13,9 @@ import java.util.List;
 
 /** 高亮框与带贴图的线路使用不同的渲染方式 */
 final class CableMesh implements SubmitNodeCollector.CustomGeometryRenderer {
+    static final int PREVIEW = 0xFF7FAFCD;
+    private static final double CONTACT_SIZE = 0.195;
+    private static final double TERMINAL_SIZE = 0.09;
     static final int READY = 0xFF64FFC4;
     static final int DENIED = 0xFFFF605D;
     static final int FOCUS = 0xFFFFFCE0;
@@ -44,6 +48,15 @@ final class CableMesh implements SubmitNodeCollector.CustomGeometryRenderer {
             return LIVE;
         }
         return BLUE;
+    }
+
+    /** 端子只在中心画小接点，为四边的收发箭头留出位置 */
+    void contact(Vec3 point, BlockState state, int color) {
+        double size = CONTACT_SIZE;
+        if (state.getBlock() instanceof SwitchableSocket) {
+            size = TERMINAL_SIZE;
+        }
+        dust.node(point, CablePath.normal(state), color, size);
     }
 
     /** 接地段使用原版粉末贴图，只有没有支撑面的部分使用立体线 */

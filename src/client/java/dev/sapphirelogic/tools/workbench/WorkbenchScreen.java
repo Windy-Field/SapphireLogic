@@ -75,8 +75,8 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
         if (view == View.TABLE) {
             page = Math.min(page, pageCount() - 1);
             if (pageCount() > 1) {
-                addPageButton(46, "<", -1, "previous");
-                addPageButton(138, ">", 1, "next");
+                addPageButton(-1, new TurnPage(-1), page > 0, null);
+                addPageButton(1, new TurnPage(1), page + 1 < pageCount(), null);
             }
         } else if (view == View.PREVIEW) {
             addPreviewControls(leftPos + BenchStyle.PAD_X, topPos + BenchStyle.PAD_Y);
@@ -175,14 +175,24 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
         return Math.max(1, (rows + limit - 1) / limit);
     }
 
-    /** 真值表的翻页只改变行号，不向服务器发送切换配方的消息 */
-    private void addPageButton(int offset, String sign, int step, String key) {
-        Button.Builder<?> builder = Button.builder(Component.literal(sign), new TurnPage(step));
-        builder.bounds(leftPos + offset, topPos + 27, 16, 13);
-        builder.tooltip(Component.translatable("sapphirelogic.bench." + key));
+    /** 配方和真值表共用翻页按钮，具体翻页操作由各页面提供 */
+    protected void addPageButton(int step, Button.OnPress action, boolean enabled, Component disabledHint) {
+        int offset = BenchStyle.NEXT_X;
+        String arrow = ">";
+        Component hint = Component.translatable("sapphirelogic.bench.next");
+        if (step < 0) {
+            offset = BenchStyle.PREVIOUS_X;
+            arrow = "<";
+            hint = Component.translatable("sapphirelogic.bench.previous");
+        }
+        if (!enabled && disabledHint != null) {
+            hint = disabledHint;
+        }
+        Button.Builder<?> builder = Button.builder(Component.literal(arrow), action);
+        builder.bounds(leftPos + offset, topPos + 27, BenchStyle.ARROW_WIDTH, 13);
+        builder.tooltip(hint);
         Button button = addRenderableWidget(builder.build());
-        int target = page + step;
-        button.active = target >= 0 && target < pageCount();
+        button.active = enabled;
     }
 
     /** 每次重新打开真值表都从第一行开始 */

@@ -10,7 +10,6 @@ public final class CopperWireItems implements ItemModule {
     /** 设置贴图、创造栏位置和背包属性 */
     @Override
     public void define(ItemCatalog items) {
-        // 【精铜丝】四块铜锭和一份蓝晶粉可以加工成六卷
         ItemDefinition wire = items.add("copper_wire.png", "精铜丝", "Fine Copper Wire");
         wire.afterItem(ItemTab.REDSTONE_BLOCKS, "minecraft:string");
         wire.stacksTo(64);

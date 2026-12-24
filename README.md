@@ -2,6 +2,8 @@
 
 从一颗蓝宝石开始，合成电路零件，铺设独立的蓝晶线路。
 
+[开发指南](lessons/Development.md) · [配方速查](src/main/java/dev/sapphirelogic/content/recipe/Recipes.md) · [工作台扩展](lessons/Workbenches.md)
+
 ## 快速开始
 
 准备 JDK 25，将 `JAVA_HOME` 指向 JDK 根目录。在仓库根目录执行以下命令，首次构建需要联网下载依赖。
@@ -11,7 +13,7 @@
 | 检查并打包 | `.\gradlew.bat check build` | `./gradlew check build` |
 | 启动开发客户端 | `.\gradlew.bat runClient` | `./gradlew runClient` |
 
-生成的模组在 `build/libs/sapphirelogic-0.1.0+26.4.jar`。在普通游戏实例中安装对应版本的 Fabric Loader 和 Fabric API，再将模组放进 `mods` 目录。Mod Menu 可选。
+生成的模组在 `build/libs/sapphirelogic-0.1.1+26.4.jar`。在普通游戏实例中安装对应版本的 Fabric Loader 和 Fabric API，再将模组放进 `mods` 目录。Mod Menu 可选。
 
 ## 新命名空间
 
@@ -30,23 +32,56 @@
 
 这些开关只改变本机物品提示，服务器上的配方、挖掘条件和堆叠数量保持原样。发布包不内置 Mod Menu，玩家可自行选装。开发时可以用 `.\gradlew.bat runClient -PwithModMenu=false` 测试无菜单环境。
 
-### 新增提示开关
+## 蓝晶电路的基础材料
 
-在客户端的 [content/config](src/client/java/dev/sapphirelogic/content/config) 目录复制 [StackLimit.java](src/client/java/dev/sapphirelogic/content/config/StackLimit.java)，改文件名和类名，保留 `implements TooltipFeature`。修改以下三个方法。
+在创造模式的「红石方块」栏中，每件模组物品都紧跟下表里的原版物品。
 
-| 方法 | 要填的内容 |
+| 原版物品 | 紧随其后的模组物品 | 其他创造栏的位置 |
+| --- | --- | --- |
+| 红石粉 | 蓝晶粉 | |
+| 红石块 | 蓝宝石块 | 建筑方块栏，钻石块之后 |
+| 中继器 | 七种标准逻辑门 | |
+| 比较器 | 红蓝转换器、蓝晶编译码器、信号接线端子 | |
+| 拉杆 | 蓝晶拉杆 | |
+| 石按钮 | 蓝晶按钮 | |
+| 绊线钩 | 蓝晶触点 | |
+| 线 | 精铜丝 | |
+| 合成器 | 蓝晶装配台 | 功能方块栏，工作台之后 |
+| 红石灯 | 蓝晶指示灯 | |
+| 红石矿石 | 蓝宝石 | 原材料栏，钻石之后 |
+
+蓝晶粉可以右键铺在地上，精铜丝用于合成蓝晶触点。非门用两个触点，双输入门用三个。
+
+| 产物 | 合成摆法 |
 | --- | --- |
-| `key()` | 唯一且稳定的英文设置名，例如 `stack_limit` |
-| `defaultEnabled()` | 首次运行时是否开启 |
-| `append(...)` | 开启时追加到物品上的文字 |
+| 蓝晶粉 ×4 | 一颗蓝宝石放在任意一格 |
+| 蓝晶粉 ×2 | 紫水晶碎片和红石粉各一份，任意摆放 |
+| 精铜丝 ×4 | 在背包或工作台的同一行，紧挨着放两个铜锭 |
+| 蓝晶触点 ×1 | 背包 2×2，任选一列，上方放蓝晶粉，下方放精铜丝 |
 
-在 [语言文件](src/main/resources/assets/sapphirelogic/lang) 中为新键补上中英文标题和说明，例如 `sapphirelogic.config.stack_limit` 和 `sapphirelogic.config.stack_limit.hint`。重新构建后按类名排序，每页四项，超出自动分页。复用的界面和存储工具位于 `src/client/java/dev/sapphirelogic/tools/config`，Mod Menu 的接口单独放在 `compat/modmenu`。
+### 蓝晶线只有 0 和 1
 
-## 创造栏的类型与位置
+[蓝晶线方块](src/main/java/dev/sapphirelogic/tools/wire/SapphireWireBlock.java) 用 `powered` 保存一位逻辑值。新铺的蓝晶线默认为 0。连接方向和开关分开保存，改变朝向时保留原来的开关。
 
-每个栏写一行。用 `inTab(栏)` 放到栏尾，或用 `beforeItem(栏, 物品ID)`、`afterItem(栏, 物品ID)` 指定位置。例如 [SapphireDustItems.java](src/main/java/dev/sapphirelogic/content/item/SapphireDustItems.java) 的 `dust.afterItem(ItemTab.REDSTONE_BLOCKS, "minecraft:redstone");` 把蓝晶粉排在红石粉后面。多栏示例见[物品属性速查表](src/main/java/dev/sapphirelogic/content/item/ItemProperties.md)。
+| 值 | 方块状态 | 外观 |
+| --- | --- | --- |
+| 0 | `powered=false` | 深靛蓝，亮度为 0，不产生粒子 |
+| 1 | `powered=true` | 亮蓝色，自发光并提供 7 级方块光照，偶尔扬起蓝色细粉 |
 
-注册表负责保存物品 ID。[CreativeTabOrder.java](src/main/java/dev/sapphirelogic/tools/item/CreativeTabOrder.java) 单独对创造栏排序。默认先按模块完整类名排序，再按每个模块调用 `items.add(...)` 的顺序排列。显式指定位置时，以指定位置为准。
+### 怎样点亮第一条蓝晶线
+
+在平地上依次摆放蓝晶拉杆、几格蓝晶粉和一盏蓝晶指示灯，元件之间不要留空格。右键拉杆切换亮灭。把拉杆换成蓝宝石块就能保持常亮，换成蓝晶按钮则会发出短脉冲。
+
+| 元件 | 制作方法 | 效果 |
+| --- | --- | --- |
+| 蓝宝石块 `sapphire_block` | 九颗蓝宝石铺满工作台 | 复用已有方块，六面持续输出 1 |
+| 蓝晶拉杆 `sapphire_lever` | 一个原版拉杆和一个蓝晶触点，无序 | 右键开关，可装在地面、墙壁或天花板 |
+| 蓝晶按钮 `sapphire_button` | 一个原版石按钮和一个蓝晶触点，无序 | 接通 20 个游戏刻，按正常游戏速度约一秒 |
+| 蓝晶指示灯 `sapphire_lamp` | 工作台中心放荧石块，上下左右各放一份蓝晶粉 | 任意面收到 1 即亮，照明等级 15，断电后延迟 4 个游戏刻熄灭 |
+
+要测试与门，让两个蓝晶拉杆分别沿独立的蓝晶线接到左右触点，再从正前方沿地面铺蓝晶粉到蓝晶指示灯。不要让两条输入线碰在一起，否则它们会合并，只要任意一个开关打开，两侧就都能读到 1。
+
+蓝晶粉只在已加载的区块内传递信号，拉杆变化会立即更新整段粉线，没有逐格延时或距离衰减。逻辑门和指示灯保留自身延时。灯不会充当电源。跨颜色转换信号请使用红蓝转换器或编译码器。存档里原有的蓝宝石块会自动成为电源，手动写入粉末的 `powered` 值会在重算时被真实供电状态覆盖。
 
 ## 蓝晶装配台
 
@@ -128,174 +163,10 @@
 
 **试接 13**　先在下层从红石块连续铺三格红石粉，再把编译码器放在第三格粉的正上方。可以借旁边的方块侧面放置。四侧各放一盏蓝晶指示灯，8、4、1 亮，顶面显示 D。反向测试时拆掉原来的红石电源，保留底部粉末，把 8、4、1 三面换成蓝宝石块，空手右键切到编码，底部第一格粉末应为 13。引出更远的红石线仍会按原版规则衰减。
 
-## 蓝晶电路的基础材料
+## 开发与学习
 
-在创造模式的「红石方块」栏中，每件模组物品都紧跟下表里的原版物品。
+1. [第一课 · 启动、验证和打包](lessons/GettingStarted.md)
+2. [第二课 · 添加蓝宝石](lessons/Sapphire.md)
+3. [第三课 · 蓝宝石块](lessons/SapphireBlock.md)
 
-| 原版物品 | 紧随其后的模组物品 | 其他创造栏的位置 |
-| --- | --- | --- |
-| 红石粉 | 蓝晶粉 | |
-| 红石块 | 蓝宝石块 | 建筑方块栏，钻石块之后 |
-| 中继器 | 七种标准逻辑门 | |
-| 比较器 | 红蓝转换器、蓝晶编译码器、信号接线端子 | |
-| 拉杆 | 蓝晶拉杆 | |
-| 石按钮 | 蓝晶按钮 | |
-| 绊线钩 | 蓝晶触点 | |
-| 线 | 精铜丝 | |
-| 合成器 | 蓝晶装配台 | 功能方块栏，工作台之后 |
-| 红石灯 | 蓝晶指示灯 | |
-| 红石矿石 | 蓝宝石 | 原材料栏，钻石之后 |
-
-蓝晶粉可以右键铺在地上，精铜丝用于合成蓝晶触点。非门用两个触点，双输入门用三个。
-
-| 产物 | 合成摆法 |
-| --- | --- |
-| 蓝晶粉 ×4 | 一颗蓝宝石放在任意一格 |
-| 蓝晶粉 ×2 | 紫水晶碎片和红石粉各一份，任意摆放 |
-| 精铜丝 ×6 | 使用 3×3 工作台，中心放蓝晶粉，上下左右各放一块铜锭 |
-| 蓝晶触点 ×1 | 蓝晶粉在上，精铜丝在同一列的下方 |
-
-修改物品属性时，分别打开 [SapphireDustItems.java](src/main/java/dev/sapphirelogic/content/item/SapphireDustItems.java)、[CopperWireItems.java](src/main/java/dev/sapphirelogic/content/item/CopperWireItems.java) 或 [SapphireContactItems.java](src/main/java/dev/sapphirelogic/content/item/SapphireContactItems.java)。改材料数量和摆法时，在[配方目录](src/main/java/dev/sapphirelogic/content/recipe)按产物找到对应的文件。通用材料标签在 [SapphireLogicTags.java](src/main/java/dev/sapphirelogic/content/tag/SapphireLogicTags.java) 中设置。
-
-### 蓝晶粉如何复用原版红石线
-
-1. 在 [SapphireDustItems.java](src/main/java/dev/sapphirelogic/content/item/SapphireDustItems.java) 里看 `dust.placeAs(new SapphireWireFactory());`。它为原有物品指定放置方式，物品和地面线路分别登记在各自的注册表，沿用同一个 ID `sapphirelogic:sapphire_dust`。
-2. [SapphireWireBlock.java](src/main/java/dev/sapphirelogic/tools/wire/SapphireWireBlock.java) 使用 `Blocks.REDSTONE_WIRE` 判断底面能否支撑粉末。计算选框、旋转和镜像时，把四个连接方向临时交给原版红石线计算，世界里的线路仍然属于本模组。
-3. [WireLayout.java](src/main/java/dev/sapphirelogic/tools/wire/WireLayout.java) 负责同类连线。试着在地面摆一个十字，拆掉一边，再沿一级台阶铺上去。拆掉支撑后粉末会脱落。
-
-### 蓝晶线只有 0 和 1
-
-[蓝晶线方块](src/main/java/dev/sapphirelogic/tools/wire/SapphireWireBlock.java) 用 `powered` 保存一位逻辑值。新铺的蓝晶线默认为 0。连接方向和开关分开保存，改变朝向时保留原来的开关。
-
-| 值 | 方块状态 | 外观 |
-| --- | --- | --- |
-| 0 | `powered=false` | 深靛蓝，亮度为 0，不产生粒子 |
-| 1 | `powered=true` | 亮蓝色，自发光并提供 7 级方块光照，偶尔扬起蓝色细粉 |
-
-### 怎样点亮第一条蓝晶线
-
-在平地上依次摆放蓝晶拉杆、几格蓝晶粉和一盏蓝晶指示灯，元件之间不要留空格。右键拉杆切换亮灭。把拉杆换成蓝宝石块就能保持常亮，换成蓝晶按钮则会发出短脉冲。
-
-| 元件 | 制作方法 | 效果 |
-| --- | --- | --- |
-| 蓝宝石块 `sapphire_block` | 九颗蓝宝石铺满工作台 | 复用已有方块，六面持续输出 1 |
-| 蓝晶拉杆 `sapphire_lever` | 一个原版拉杆和一个蓝晶触点，无序 | 右键开关，可装在地面、墙壁或天花板 |
-| 蓝晶按钮 `sapphire_button` | 一个原版石按钮和一个蓝晶触点，无序 | 接通 20 个游戏刻，按正常游戏速度约一秒 |
-| 蓝晶指示灯 `sapphire_lamp` | 工作台中心放荧石块，上下左右各放一份蓝晶粉 | 任意面收到 1 即亮，照明等级 15，断电后延迟 4 个游戏刻熄灭 |
-
-要测试与门，让两个蓝晶拉杆分别沿独立的蓝晶线接到左右触点，再从正前方沿地面铺蓝晶粉到蓝晶指示灯。不要让两条输入线碰在一起，否则它们会合并，只要任意一个开关打开，两侧就都能读到 1。
-
-蓝晶粉只在已加载的区块内传递信号，拉杆变化会立即更新整段粉线，没有逐格延时或距离衰减。逻辑门和指示灯保留自身延时。灯不会充当电源。跨颜色转换信号请使用红蓝转换器或编译码器。存档里原有的蓝宝石块会自动成为电源，手动写入粉末的 `powered` 值会在重算时被真实供电状态覆盖。
-
-在 [SapphireDustAppearance.java](src/main/java/dev/sapphirelogic/tools/wire/SapphireDustAppearance.java) 中调整 `OFF_COLOR` 和 `ON_COLOR` 两种颜色。`CHANCE` 控制客户端随机选中已激活线路后扬起细粉的概率。[SapphireDustTint.java](src/client/java/dev/sapphirelogic/tools/wire/SapphireDustTint.java) 根据开关选择颜色。
-
-## 新增一个系列
-
-在 `src/main/java/dev/sapphirelogic/content/` 下新建实现对应接口的 Java 类，Gradle 会在构建时自动登记。完整示例见[不改旧清单添加黄玉](lessons/Modules.md)。现有蓝晶系列的属性、贴图和配方仍在各自的文件中维护。
-
-## 第三课 · 蓝宝石块
-
-打开 [SapphireBlocks.java](src/main/java/dev/sapphirelogic/content/block/SapphireBlocks.java) 设置方块。背包堆叠用 `sapphireBlock.item.stacksTo(16);`，放置后发光用 `sapphireBlock.lightLevel(12);`。把贴图放进 `src/main/resources/assets/sapphirelogic/textures/block/`，同一个方块不用再到物品清单登记。见[第三课讲义](lessons/SapphireBlock.md)。
-
-背包默认显示方块的立体模型。需要平面图标时，在 `src/main/resources/assets/sapphirelogic/textures/item/` 下放一张以方块 ID 命名的 PNG，例如 `sapphire_lever.png`。重新构建后，手持和背包使用这张图，放到地上仍使用原来的方块模型。
-
-查看[方块属性速查表](src/main/java/dev/sapphirelogic/content/block/BlockProperties.md)，可以设置弹跳、滑动、下落、活塞反应、采集等级等属性。
-
-## 自定义工作台和熔炉配方
-
-每个产物单独一个文件。合成蓝宝石块看 [SapphireBlockRecipes.java](src/main/java/dev/sapphirelogic/content/recipe/SapphireBlockRecipes.java)，拆回蓝宝石看 [SapphireRecipes.java](src/main/java/dev/sapphirelogic/content/recipe/SapphireRecipes.java)。两种蓝晶粉配方都在 [SapphireDustRecipes.java](src/main/java/dev/sapphirelogic/content/recipe/SapphireDustRecipes.java)。每条配方先用 `new` 创建，填好材料，最后用 `book.add(...)` 登记。详见[配方教程](src/main/java/dev/sapphirelogic/content/recipe/Recipes.md)。
-
-运行开发客户端后，用 `/give @s sapphirelogic:sapphire_block 1` 获取方块，或者在工作台放满九颗蓝宝石。生存模式用铁镐或更高级的镐采集。
-
-## 在一个地方设置物品的贴图、名称和属性
-
-查看 [物品属性速查表](src/main/java/dev/sapphirelogic/content/item/ItemProperties.md)，可以直接复制闪光、说明、食物、耐久和攻击等设置。
-
-普通物品图标使用 16×16 画布，先对照同类原版物品的轮廓大小，再画细节。蓝晶粉的图案占 12×11 像素，蓝晶拉杆占 2×10，蓝宝石占 12×13，其余区域留透明。最后在创造栏里把它们和参照物并排看一遍。
-
-1. 把 PNG 放进 `src/main/resources/assets/sapphirelogic/textures/item/`，例如 `topaz.png`。
-2. 参考 [SapphireItems.java](src/main/java/dev/sapphirelogic/content/item/SapphireItems.java) 新建 TopazItems.java。保留包名和接口，在 define 方法里写 `items.add("topaz.png", "黄玉", "Topaz");`。不要复制蓝宝石的登记语句。
-3. 保存后重新运行 **SapphireLogic - Client** 或执行 `.\gradlew.bat build`。进入创造模式「原材料」栏，或用 `/give @s sapphirelogic:topaz 1` 验证。
-
-不同模块按完整类名排序，模块内按 `add` 顺序排列。蓝宝石的上限由 `sapphire.stacksTo(64);` 设置。普通材料的注册、模型和翻译都会自动完成，不用再改 ModItems。详见[第二课讲义](lessons/Sapphire.md)。
-
-## 在 IDEA 里找代码
-
-在 `src/main/java/dev/sapphirelogic/` 下，日常添加内容进 `content`，查看工具实现进 `tools`。两个目录都按功能分类。
-
-| 想做的事 | 打开哪个文件 |
-| --- | --- |
-| 按产物查找或新增配方 | [content/recipe/Recipes.md](src/main/java/dev/sapphirelogic/content/recipe/Recipes.md) |
-| 添加方块、改硬度和亮度、设置压缩材料 | [content/block/SapphireBlocks.java](src/main/java/dev/sapphirelogic/content/block/SapphireBlocks.java) |
-| 看方块属性的可选范围 | [tools/block/BlockDefinition.java](src/main/java/dev/sapphirelogic/tools/block/BlockDefinition.java) |
-| 看世界方块与背包物品的注册过程 | [tools/block/ModBlocks.java](src/main/java/dev/sapphirelogic/tools/block/ModBlocks.java) |
-| 添加材料、改贴图或属性、调整创造栏顺序 | [content/item/SapphireItems.java](src/main/java/dev/sapphirelogic/content/item/SapphireItems.java) |
-| 查有哪些属性可以设置，数值有什么限制 | [tools/item/ItemDefinition.java](src/main/java/dev/sapphirelogic/tools/item/ItemDefinition.java) |
-| 查看游戏怎么注册物品 | [tools/item/ModItems.java](src/main/java/dev/sapphirelogic/tools/item/ModItems.java) |
-| 查模组启动时调用了哪些模块 | [SapphireLogic.java](src/main/java/dev/sapphirelogic/SapphireLogic.java) |
-
-[ResourceGenerator.java](src/itemGenerator/java/dev/sapphirelogic/tools/ResourceGenerator.java) 负责模型和翻译，[BlockDataGenerator.java](src/itemGenerator/java/dev/sapphirelogic/tools/block/BlockDataGenerator.java) 负责掉落和挖掘要求，[TagGenerator.java](src/itemGenerator/java/dev/sapphirelogic/tools/tag/TagGenerator.java) 统一写出物品和方块标签，[RecipeGenerator.java](src/itemGenerator/java/dev/sapphirelogic/tools/recipe/RecipeGenerator.java) 负责配方和解锁条件。它们只在构建时运行。
-
-## 第二课 · 添加蓝宝石
-
-工程已经包含第二课的示例。在 [蓝宝石讲义](lessons/Sapphire.md) 里，从原版钻石开始读，跟着注册过程找到物品栏、名称和贴图。用创造模式测试后，再尝试修改堆叠上限。第一课的启动和打包步骤仍然适用。
-
-## 第一课 · 让自己的模组跑起来
-
-今天只做一件事，亲自改一条日志，再让 Minecraft 把它打印出来。完成后，你就走通了编辑、编译、加载和验证这四步。
-
-### 1　打开工程
-
-在 IntelliJ IDEA 中选择「文件 → 打开」，选中包含 `settings.gradle` 的仓库根目录。看到 Gradle 导入提示时，选用项目自带的 Gradle Wrapper。等右下角的同步任务结束。若仅以普通文件夹打开，右键根目录的 build.gradle，选择「关联 Gradle 项目」或「导入 Gradle 项目」。
-
-在「文件 → 项目结构 → 项目 → SDK」中选择 JDK 25，并将「设置 → 构建、执行、部署 → 构建工具 → Gradle → Gradle JVM」设为同一个 JDK。Windows 用户也可以把 JDK 25 放进项目下的 `.tools/jdk-25`，`gradlew.bat` 会优先使用它。
-
-### 2　认识两个文件
-
-先打开 [fabric.mod.json](src/main/resources/fabric.mod.json)。在 entrypoints 的 main 下找到 dev.sapphirelogic.SapphireLogic。Fabric 通过这个名字找到我们的类。
-
-再打开 [SapphireLogic.java](src/main/java/dev/sapphirelogic/SapphireLogic.java)。类名后面的 implements ModInitializer 表示这个类遵守 Fabric 的初始化接口。游戏加载模组时会调用 onInitialize 方法。里面的 LOGGER.info 会把双引号中的文字写到控制台和日志文件中。
-
-### 3　运行与验证
-
-如果上一次测试的游戏还在运行，先正常退出那个窗口。以下两种方法选一种即可。
-
-- 在 IDEA 顶部选择「SapphireLogic - Client」并点击绿色运行按钮。也可以在右侧 Gradle 面板中展开 Tasks → fabric → runClient，双击运行。
-- 在项目根目录打开 PowerShell，运行下面这一行命令。
-
-```powershell
-.\gradlew.bat runClient
-```
-
-进入主菜单后，在 IDEA 运行窗口或 本地日志 `run/logs/latest.log` 搜索 SapphireLogic loaded!。这是我们自己的模组打印的文字。在游戏聊天框里看不到它。客户端运行时，Gradle 会持续等待，正常退出游戏后任务才结束。
-
-第一次练习：把 SapphireLogic loaded! 改成 Hello Minecraft!，保留双引号和行末的分号。按 Ctrl + S，重新启动开发客户端。在最新日志中找到 Hello Minecraft! 即完成练习。
-
-开发实例使用单独的 run 目录。使用单人模式就能测试。在线账号服务可能返回 401，开发启动不会自动登录你的正式账号。客户端专用代码和资源还没有添加时，也可能看到关于 build/classes/java/client 和 build/resources/client 目录不存在的警告。
-
-### 4　生成自己的模组文件
-
-在项目根目录打开 PowerShell 并执行下面的命令。
-
-```powershell
-.\gradlew.bat build
-```
-
-看到 BUILD SUCCESSFUL 后，在 build\libs 里找 sapphirelogic-0.1.0+26.4.jar。带 -sources 的是源码包。调试时工程会自动加载模组，不要把生成的 JAR 再复制进 run\mods。正式游戏里测试时，选用 26.4 的 Fabric 实例，并在其 mods 目录放入模组和兼容的 Fabric API。
-
-### 5　以后在哪里改东西
-
-| 位置 | 用途 |
-| --- | --- |
-| src/main/java | 生物行为、物品注册、游戏规则等公共代码 |
-| src/client/java | 渲染、按键、界面等客户端代码 |
-| src/main/resources | 模组说明、贴图、语言文件、合成配方 |
-| gradle.properties | 游戏、模组和依赖版本，以及 Gradle 参数 |
-| build.gradle | 编译、依赖和打包规则 |
-| run | 开发实例的设置、测试世界和日志 |
-| vanilla | 本机可选的原版资料目录，未随仓库上传 |
-| .tools | 本机可选的工具目录，未随仓库上传 |
-
-工程固定使用 Minecraft 26.4、Fabric Loader 0.20.1、Fabric API 0.169.3+26.4、Loom 1.19.7 和 Gradle 9.8.0。首次联网构建完成后，如果只改了本地 Java 代码又遇到网络问题，可以在构建命令后加 --offline，使用已有的依赖缓存。
-
-参考 [Fabric 26.4 开发说明](https://fabricmc.net/2026/12/08/264.html)、[官方示例工程](https://github.com/FabricMC/fabric-example-mod/tree/26.4) 和 [Fabric 中文打包指南](https://docs.fabricmc.net/zh_cn/develop/getting-started/building-a-mod)。
+日常新增内容放在 `content`，共用工具放在 `tools`。按任务找代码请看[开发指南](lessons/Development.md)，新增物品、方块和配方可参考[黄玉示例](lessons/Modules.md)。

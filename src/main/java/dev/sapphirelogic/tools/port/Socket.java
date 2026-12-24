@@ -29,6 +29,11 @@ public final class Socket {
         this.local = local;
     }
 
+    /** 没有指定方向的插口由整个设备共用 */
+    boolean acceptsSide(Direction face) {
+        return side == null || side == face;
+    }
+
     /** 单比特插口遵循设备自己的信号状态 */
     public static Socket bit(String name, boolean input, boolean high, Direction side, Vec3 local) {
         int value = 0;

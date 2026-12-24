@@ -33,8 +33,7 @@ public final class CableBook extends SavedData {
     private static final Codec<CableBook> CODEC = ENTRIES.xmap(new Load(), new Save());
     private static final SavedDataType<CableBook> TYPE = new SavedDataType<>(ID, new Empty(), CODEC,
             DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
-    private final Map<BlockPos, Set<Cable>> blocks = new HashMap<>();
-    private final Map<ChunkPos, Set<Cable>> chunks = new HashMap<>();
+    private final CableIndex index = new CableIndex();
     private final Set<Cable> links = new LinkedHashSet<>();
     private final Set<Cable> dirty = new LinkedHashSet<>();
     private final Set<Cable> blocked = new HashSet<>();
@@ -55,12 +54,12 @@ public final class CableBook extends SavedData {
             return -1;
         }
         CableBook book = get((ServerLevel) level);
-        for (Cable cable : book.at(pos)) {
+        for (Cable cable : book.index.at(pos)) {
             if (!cable.target.pos.equals(pos)) {
                 continue;
             }
             Socket input = cable.target.resolve(level);
-            if (input != null && input.input && (input.side == null || input.side == side)) {
+            if (input != null && input.input && input.acceptsSide(side)) {
                 if (book.blocked.contains(cable)) {
                     return 0;
                 }
@@ -76,10 +75,10 @@ public final class CableBook extends SavedData {
 
     /** 已插线的输出端只驱动线缆，避免旁边的粉末被意外点亮 */
     public static boolean isolated(ServerLevel level, BlockPos pos, Direction face) {
-        for (Cable cable : get(level).at(pos)) {
+        for (Cable cable : get(level).index.at(pos)) {
             if (cable.source.pos.equals(pos)) {
                 Socket pin = cable.source.resolve(level);
-                if (pin != null && (pin.side == null || pin.side == face)) {
+                if (pin != null && pin.acceptsSide(face)) {
                     return true;
                 }
             }
@@ -89,8 +88,8 @@ public final class CableBook extends SavedData {
 
     /** 一个输入只能有一条线，输出可以分给多个设备 */
     boolean occupied(Endpoint target) {
-        for (Cable cable : at(target.pos)) {
-            if (cable.target.pos.equals(target.pos) && cable.target.name.equals(target.name)) {
+        for (Cable cable : index.at(target.pos)) {
+            if (cable.target.matches(target)) {
                 return true;
             }
         }
@@ -106,19 +105,16 @@ public final class CableBook extends SavedData {
 
     /** 注册两个端点，并安排第一次信号更新 */
     void connect(Cable cable) {
-        index(cable);
-        changed.add(cable.source.pos);
-        changed.add(cable.target.pos);
-        setDirty();
-        revision = revision + 1;
+        register(cable);
+        connectionChanged(cable);
     }
 
     /** 剪输入只拆一根，剪输出拆掉该触点的所有分支 */
     boolean cut(ServerLevel level, Endpoint point) {
         boolean found = false;
         Socket socket = point.resolve(level);
-        for (Cable cable : new ArrayList<>(at(point.pos))) {
-            if (matches(point, cable.source) || matches(point, cable.target)) {
+        for (Cable cable : new ArrayList<>(index.at(point.pos))) {
+            if (point.matches(cable.source) || point.matches(cable.target)) {
                 disconnect(level, cable, point.pos, socket);
                 found = true;
             }
@@ -128,7 +124,7 @@ public final class CableBook extends SavedData {
 
     /** 换模式前先读取旧插口，创造模式的线也能按原类型掉落粉末 */
     public void releaseChanged(ServerLevel level, BlockPos pos, BlockState previous, BlockState next) {
-        for (Cable cable : new ArrayList<>(at(pos))) {
+        for (Cable cable : new ArrayList<>(index.at(pos))) {
             Endpoint point = cable.source;
             if (cable.target.pos.equals(pos)) {
                 point = cable.target;
@@ -146,11 +142,9 @@ public final class CableBook extends SavedData {
 
     /** 区块进入或离开加载范围时，另一端要重新读取信号 */
     void refresh(ChunkPos chunk) {
-        Set<Cable> connected = chunks.get(chunk);
-        if (connected != null) {
-            dirty.addAll(connected);
-            terrain.addAll(connected);
-        }
+        Set<Cable> connected = index.inChunk(chunk);
+        dirty.addAll(connected);
+        terrain.addAll(connected);
     }
 
     /** 地形变化时，只复查当前区块内可能经过这个位置的连线 */
@@ -158,8 +152,8 @@ public final class CableBook extends SavedData {
         if (links.isEmpty()) {
             return;
         }
-        Set<Cable> nearby = chunks.get(ChunkPos.containing(pos));
-        if (nearby == null) {
+        Set<Cable> nearby = index.inChunk(ChunkPos.containing(pos));
+        if (nearby.isEmpty()) {
             return;
         }
         // 只在有线的区块比较形状，避免每次信号亮灭都重走整条线路
@@ -177,8 +171,9 @@ public final class CableBook extends SavedData {
 
     /** 插口电平变化时立即更新，递归产生的变化由外层循环继续处理 */
     public void mark(ServerLevel level, BlockPos pos, boolean replaced) {
-        if (blocks.containsKey(pos)) {
-            dirty.addAll(at(pos));
+        Set<Cable> connected = index.at(pos);
+        if (!connected.isEmpty()) {
+            dirty.addAll(connected);
             if (replaced) {
                 removed.add(pos.immutable());
             }
@@ -226,6 +221,11 @@ public final class CableBook extends SavedData {
                 receivers.add(cable.target.pos);
             }
         }
+        notifyDevices(level, receivers);
+    }
+
+    /** 先让两端的普通粉线恢复到新状态，再通知接收设备读取结果 */
+    private void notifyDevices(ServerLevel level, Set<BlockPos> receivers) {
         Set<BlockPos> endpoints = new HashSet<>(changed);
         changed.clear();
         for (BlockPos pos : endpoints) {
@@ -250,18 +250,9 @@ public final class CableBook extends SavedData {
         return revision;
     }
 
-    /** 只取玩家附近区块的连线，跨区块的线只发送一次 */
+    /** 同步和剪刀选取共用附近线路的查询范围 */
     Set<Cable> nearby(ChunkPos center, int radius) {
-        Set<Cable> visible = new LinkedHashSet<>();
-        for (int x = center.x() - radius; x <= center.x() + radius; x = x + 1) {
-            for (int z = center.z() - radius; z <= center.z() + radius; z = z + 1) {
-                Set<Cable> group = chunks.get(new ChunkPos(x, z));
-                if (group != null) {
-                    visible.addAll(group);
-                }
-            }
-        }
-        return visible;
+        return index.nearby(center, radius);
     }
 
     /** 后来筑墙只暂停输送，保留原线，拆墙后自动恢复 */
@@ -295,18 +286,11 @@ public final class CableBook extends SavedData {
         if (!links.remove(cable)) {
             return;
         }
-        for (BlockPos pos : Set.of(cable.source.pos, cable.target.pos)) {
-            remove(blocks, pos, cable);
-            changed.add(pos);
-        }
-        for (ChunkPos chunk : cable.coveredChunks()) {
-            remove(chunks, chunk, cable);
-        }
+        index.remove(cable);
         dirty.remove(cable);
         blocked.remove(cable);
         terrain.remove(cable);
-        revision = revision + 1;
-        setDirty();
+        connectionChanged(cable);
         CableMaterial material = cable.payment;
         if (socket != null && material == CableMaterial.NONE) {
             material = CableMaterial.required(socket);
@@ -316,46 +300,20 @@ public final class CableBook extends SavedData {
         }
     }
 
-    /** 端口名和方块坐标必须同时一致 */
-    private boolean matches(Endpoint point, Endpoint other) {
-        return point.pos.equals(other.pos) && point.name.equals(other.name);
-    }
-
-    /** 没接线的设备不创建空集合 */
-    private Set<Cable> at(BlockPos pos) {
-        return blocks.getOrDefault(pos, Set.of());
-    }
-
-    /** 建立位置和区块索引，读档与新接线共用 */
-    private void index(Cable cable) {
+    /** 加载旧存档和新建连线时都要检查路径，只有玩家修改才需要重新保存 */
+    private void register(Cable cable) {
         links.add(cable);
-        for (BlockPos pos : Set.of(cable.source.pos, cable.target.pos)) {
-            add(blocks, pos, cable);
-        }
-        for (ChunkPos chunk : cable.coveredChunks()) {
-            add(chunks, chunk, cable);
-        }
+        index.add(cable);
         terrain.add(cable);
         dirty.add(cable);
     }
 
-    /** 将一根线加入对应的索引分组 */
-    private <K> void add(Map<K, Set<Cable>> groups, K key, Cable cable) {
-        if (!groups.containsKey(key)) {
-            groups.put(key, new LinkedHashSet<>());
-        }
-        groups.get(key).add(cable);
-    }
-
-    /** 两端可能处于同一区块，移除时跳过已清空的分组 */
-    private <K> void remove(Map<K, Set<Cable>> groups, K key, Cable cable) {
-        Set<Cable> group = groups.get(key);
-        if (group != null) {
-            group.remove(cable);
-            if (group.isEmpty()) {
-                groups.remove(key);
-            }
-        }
+    /** 连接和拆线都需要通知两端、更新存档并让客户端重新同步 */
+    private void connectionChanged(Cable cable) {
+        changed.add(cable.source.pos);
+        changed.add(cable.target.pos);
+        revision = revision + 1;
+        setDirty();
     }
 
     /** 新维度从空接线表开始 */
@@ -390,7 +348,7 @@ public final class CableBook extends SavedData {
                 String[] fields = saved.get(key).split(";", 2);
                 Endpoint target = new Endpoint(key);
                 Endpoint source = new Endpoint(fields[0]);
-                book.index(new Cable(source, target, CableMaterial.load(fields[1])));
+                book.register(new Cable(source, target, CableMaterial.load(fields[1])));
             }
             return book;
         }

@@ -1,5 +1,7 @@
 package dev.sapphirelogic.tools.recipe;
 
+import dev.sapphirelogic.content.recipe.CopperWireRecipes;
+import dev.sapphirelogic.content.recipe.SapphireContactRecipes;
 import dev.sapphirelogic.tools.recipe.cooking.SmeltingRecipe;
 
 import java.util.List;
@@ -10,10 +12,32 @@ import java.util.Set;
 public final class RecipeCheck {
     /** 覆盖工作台、熔炉、自动拆装和错误输入 */
     public static void main(String[] args) {
+        checkCircuitParts();
         checkExtension();
         checkStorage();
         checkTags();
         checkInvalidInputs();
+    }
+
+    /** 精铜丝只允许横放两块铜锭，触点仍用原来的竖向配方 */
+    private static void checkCircuitParts() {
+        Set<String> parts = Set.of("sapphire_dust", "copper_wire", "sapphire_contact");
+        RecipeBook book = new RecipeBook("sapphirelogic", parts);
+        new CopperWireRecipes().define(book);
+        new SapphireContactRecipes().define(book);
+        List<RecipeData> recipes = book.getAll();
+        check(recipes.size() == 2, "两种零件应各有一条配方");
+
+        RecipeData wire = recipes.getFirst();
+        check("copper_wire".equals(wire.name), "保留精铜丝配方 ID");
+        check(List.of("CC").equals(wire.fields.get("pattern")), "两块铜锭必须横向相邻");
+        check(Map.of("C", "minecraft:copper_ingot").equals(wire.fields.get("key")), "精铜丝只用铜锭");
+        Map<String, Object> output = Map.of("id", "sapphirelogic:copper_wire", "count", 4);
+        check(output.equals(wire.fields.get("result")), "每次制作四卷精铜丝");
+        check("minecraft:copper_ingot".equals(wire.unlockItem), "拿到铜锭后解锁配方");
+
+        RecipeData contact = recipes.getLast();
+        check(List.of("D", "W").equals(contact.fields.get("pattern")), "触点应只占背包一列");
     }
 
     /** 用同一方块作为产物，验证不同设备都能选择正确的分类 */

@@ -55,13 +55,20 @@ public abstract class ConverterBlock extends Block implements WirePort {
     /** 读取所有蓝晶输入，返回要送出的红石强度 */
     protected abstract int encode(Level level, BlockPos pos, BlockState state);
 
-    /** 按指定蓝晶端口解释红石强度 */
-    protected abstract boolean decode(BlockState state, Direction face, int strength);
+    /** 单比特线路只区分有无信号，四位编译码器按端口取出对应的一位 */
+    protected boolean decode(BlockState state, Direction face, int strength) {
+        return strength > 0;
+    }
 
-    /** 只有译码时才允许从蓝晶端口向外供电 */
+    /** 红蓝转换设备在译码时向蓝晶线路输出 */
+    protected boolean sendsBlue(BlockState state) {
+        return !state.getValue(ENCODING);
+    }
+
+    /** 先检查收发方向和连接面，再计算这一面的信号 */
     @Override
-    public boolean outputs(BlockState state, Direction face) {
-        if (state.getValue(ENCODING) || !connects(state, face)) {
+    public final boolean outputs(BlockState state, Direction face) {
+        if (!sendsBlue(state) || !connects(state, face)) {
             return false;
         }
         return decode(state, face, state.getValue(POWER));
