@@ -31,6 +31,7 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
     private Button assemble;
     private View view = View.PREVIEW;
     private int page;
+    private int lastFill;
 
     /** 三种视图共用材料槽和成品槽，只有预览页可以拨动拉杆 */
     private enum View {
@@ -47,6 +48,17 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
         this.previewTitle = previewTitle;
         inventoryLabelX = BenchLayout.INVENTORY_X - 1;
         inventoryLabelY = 118;
+    }
+
+    /** 服务端确认补料后离开材料清单和真值表，让玩家看到当前成品 */
+    protected boolean receivedFill() {
+        if (menu.fillRevision() == lastFill) {
+            return false;
+        }
+        lastFill = menu.fillRevision();
+        view = View.PREVIEW;
+        page = 0;
+        return true;
     }
 
     /** 在深色工作区创建设备专用的交互控件 */

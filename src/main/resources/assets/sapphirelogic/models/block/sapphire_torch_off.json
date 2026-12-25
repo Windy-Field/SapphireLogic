@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_torch",
+  "textures": {
+    "torch": "sapphirelogic:block/sapphire_torch_off"
+  }
+}

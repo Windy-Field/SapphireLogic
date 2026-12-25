@@ -11,6 +11,7 @@
 | 蓝晶触点 | [SapphireContactRecipes.java](SapphireContactRecipes.java) | 背包任意一列，上面放蓝晶粉，下面放精铜丝 |
 | 蓝晶装配台 | [AssemblyBenchRecipes.java](AssemblyBenchRecipes.java) | 在原版工作台合成 |
 | 蓝晶拉杆 | [SapphireLeverRecipes.java](SapphireLeverRecipes.java) | 原版拉杆和蓝晶触点无序合成 |
+| 蓝晶火把 | [SapphireTorchRecipes.java](SapphireTorchRecipes.java) | 同一列上方放蓝晶粉，下方放木棍 |
 | 蓝晶按钮 | [SapphireButtonRecipes.java](SapphireButtonRecipes.java) | 原版石按钮和蓝晶触点无序合成 |
 | 蓝晶指示灯 | [SapphireLampRecipes.java](SapphireLampRecipes.java) | 荧石块居中，四周放蓝晶粉 |
 | 信号接线端子 | [RedstoneJackRecipes.java](RedstoneJackRecipes.java) | 红石粉、精铜丝、金粒各一份，无序合成 |

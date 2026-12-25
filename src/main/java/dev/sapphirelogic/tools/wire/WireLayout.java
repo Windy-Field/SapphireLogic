@@ -72,11 +72,8 @@ final class WireLayout {
             }
             return RedstoneSide.SIDE;
         }
-        if (neighbor.getBlock() instanceof WirePort) {
-            WirePort port = (WirePort) neighbor.getBlock();
-            if (port.connects(neighbor, side.getOpposite())) {
-                return RedstoneSide.SIDE;
-            }
+        if (SwitchSignals.connects(neighbor, side.getOpposite())) {
+            return RedstoneSide.SIDE;
         }
         return RedstoneSide.NONE;
     }

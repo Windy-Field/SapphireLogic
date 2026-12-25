@@ -9,6 +9,7 @@ import dev.sapphirelogic.tools.recipe.RecipeCatalog;
 import dev.sapphirelogic.tools.block.BlockDataGenerator;
 import dev.sapphirelogic.tools.block.BlockDefinition;
 import dev.sapphirelogic.tools.item.ItemDefinition;
+import dev.sapphirelogic.tools.recipe.CircuitRecipes;
 import dev.sapphirelogic.tools.recipe.RecipeGenerator;
 import dev.sapphirelogic.tools.recipe.RecipeBook;
 import dev.sapphirelogic.tools.recipe.RecipeItems;
@@ -37,6 +38,7 @@ public final class ResourceGenerator {
     private final Map<String, ConverterModels> converters = new HashMap<>();
     private final BlockDataGenerator blockData;
     private final RecipeGenerator recipes;
+    private final CircuitRecipes circuitRecipes;
     private final TagGenerator tagGenerator;
 
     /** Gradle 传入手写资源目录和独立的生成目录 */
@@ -65,6 +67,7 @@ public final class ResourceGenerator {
         JsonFiles data = new JsonFiles(resources.resolve("data"), output.resolve("data"));
         this.blockData = new BlockDataGenerator(namespace, data);
         this.recipes = new RecipeGenerator(namespace, data);
+        this.circuitRecipes = new CircuitRecipes(namespace, data);
         this.tagGenerator = new TagGenerator(data);
     }
 
@@ -140,6 +143,7 @@ public final class ResourceGenerator {
         recipes.generate(book.getAll());
         blockData.generate(blocks, tags);
         tagGenerator.generate(tags);
+        circuitRecipes.generate();
         return tags;
     }
 

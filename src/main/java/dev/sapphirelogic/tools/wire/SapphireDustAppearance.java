@@ -39,4 +39,16 @@ public final class SapphireDustAppearance {
         double z = pos.getZ() + 0.5 + side.getStepZ() * distance;
         level.addParticle(GRAIN, x, y, z, 0, 0, 0);
     }
+
+    /** 根据安装面把蓝色粒子移到火把顶端 */
+    public static void torchParticle(Level level, BlockPos pos, Direction back, RandomSource random) {
+        double height = 0.7;
+        if (back != Direction.DOWN) {
+            height = 0.92;
+        }
+        double x = pos.getX() + 0.5 + back.getStepX() * 0.27;
+        double z = pos.getZ() + 0.5 + back.getStepZ() * 0.27;
+        double y = pos.getY() + height + random.nextDouble() * 0.08;
+        level.addParticle(GRAIN, x, y, z, 0, 0, 0);
+    }
 }

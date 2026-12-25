@@ -46,6 +46,9 @@ dependencies {
     }
 }
 
+ext.viewerRoot = file('../..')
+apply from: '../../gradle/viewers.gradle'
+
 // 打包时把工程版本和依赖版本填入模组说明文件
 processResources {
     def versions = [
@@ -107,6 +110,8 @@ def collectSources = tasks.register('collectSources', Sync) {
         exclude 'client/java/**/SpriteSourceAccess.java'
         exclude 'main/resources/assets/minecraft/atlases/blocks.json'
     }
+    // 1.21.1 及更早版本由游戏自己同步配方
+    exclude 'main/java/**/ViewerRecipeSync.java'
     into(merged)
 }
 // 让启动游戏、打包和导出源码共用同一套物品配置

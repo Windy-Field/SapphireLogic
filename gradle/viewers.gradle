@@ -1,0 +1,52 @@
+// 三个查看器只用于编译客户端，成品和独立服务器不捆绑它们
+// 版本号使用 Modrinth 的固定文件 ID，26.4 使用 EMI Port Forward
+def releases = [
+        '26.4': ['architectury-api': 'EmS8mkF6', 'jei': '91ezNmj9', 'rei': 'xV4m3YdH', 'pf-emi': 'GstwXIIa'],
+        '1.21.1': ['architectury-api': 'WklfM1A0', 'jei': 'VCxABAyw', 'rei': 'aWzTESNC', 'emi': 'on5GT1qh'],
+        '1.20.1': ['architectury-api': 'WbL7MStR', 'jei': 'XgC44Ayp', 'rei': 'nYcMSS03', 'emi': 'YbXDHf8W'],
+        '1.19.4': ['architectury-api': 'ibPc02al', 'jei': 'j7k624he', 'rei': 'KrS5QIqh', 'emi': 'blPrhgDm'],
+        '1.19.2': ['architectury-api': 'cde9Su0w', 'jei': 'rSM6hW4f', 'rei': '7xl4YQUD', 'emi': 'fgTjvcl1'],
+        '1.18.2': ['architectury-api': 'ql0OowZw', 'jei': 'NVuQhfP5', 'rei': 'kNR86HLQ', 'emi': 'DDkCVTmY']
+]
+def current = releases[project.minecraft_version]
+if (current == null) {
+    throw new GradleException("请为 ${minecraft_version} 配置配方查看器")
+}
+
+repositories {
+    // 离线开发可以将已校验的依赖按 Maven 路径放进主工程的 .tools
+    def localCache = new File(viewerRoot, '.tools/viewer-maven')
+    if (localCache.isDirectory()) {
+        maven {
+            url = localCache.toURI()
+            metadataSources { artifact() }
+            content {
+                includeGroup('maven.modrinth')
+                includeModule('me.shedaniel.cloth', 'basic-math')
+            }
+        }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven/'
+        content { includeGroup('maven.modrinth') }
+    }
+    maven {
+        url = 'https://maven.shedaniel.me/'
+        content { includeModule('me.shedaniel.cloth', 'basic-math') }
+    }
+}
+
+dependencies {
+    clientCompileOnly('me.shedaniel.cloth:basic-math:0.6.1') {
+        transitive = false
+    }
+    for (def projectName in current.keySet()) {
+        def versionId = current[projectName]
+        def module = "maven.modrinth:${projectName}:${versionId}"
+        if (project.minecraft_version == '26.4') {
+            clientCompileOnly(module) { transitive = false }
+        } else {
+            modClientCompileOnly(module) { transitive = false }
+        }
+    }
+}

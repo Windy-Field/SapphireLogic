@@ -50,6 +50,9 @@ dependencies {
     }
 }
 
+ext.viewerRoot = projectDir
+apply from: 'gradle/viewers.gradle'
+
 // 打包时把工程版本和依赖版本填入模组说明文件
 processResources {
     def versions = [

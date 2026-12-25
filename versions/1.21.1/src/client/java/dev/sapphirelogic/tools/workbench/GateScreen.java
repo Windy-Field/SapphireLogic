@@ -31,10 +31,21 @@ public final class GateScreen extends WorkbenchScreen {
     @Override
     protected void containerTick() {
         super.containerTick();
+        boolean filled = receivedFill();
+        if (filled) {
+            // 下一次手动拨动从刚才填入的门型开始
+            if (menu.plan() instanceof GatePlan) {
+                lastGate = menu.selection();
+                if (!single()) {
+                    requested = menu.selection();
+                }
+            }
+            inverterInput = false;
+        }
         if (!menu.canSelect() && !single() && menu.plan() instanceof GatePlan) {
             requested = menu.selection();
         }
-        if (displayed != menu.selection() || editable != menu.canSelect()) {
+        if (filled || displayed != menu.selection() || editable != menu.canSelect()) {
             displayed = menu.selection();
             editable = menu.canSelect();
             rebuildWidgets();

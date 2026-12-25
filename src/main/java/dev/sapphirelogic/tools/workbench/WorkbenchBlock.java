@@ -22,7 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** 共享工作台方块，每位玩家打开独立的菜单，方块本身不保存原料 */
 public final class WorkbenchBlock extends Block implements MenuType.MenuSupplier<WorkbenchMenu> {
-    final MenuType<WorkbenchMenu> menuType;
+    public final MenuType<WorkbenchMenu> menuType;
     final List<WorkbenchPlan> plans;
     final int initial;
 

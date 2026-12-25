@@ -1,0 +1,6 @@
+{
+  "required": true,
+  "package": "dev.sapphirelogic.tools.compat.recipe.mixin",
+  "mixins": ["CraftingFallback"],
+  "injectors": { "defaultRequire": 1 }
+}

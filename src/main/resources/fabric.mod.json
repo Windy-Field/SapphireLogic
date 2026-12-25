@@ -8,16 +8,20 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-            "dev.sapphirelogic.SapphireLogic"
+            "dev.sapphirelogic.SapphireLogic",
+            "dev.sapphirelogic.tools.compat.recipe.ViewerRecipeSync"
         ],
         "client": [
             "dev.sapphirelogic.SapphireLogicClient"
         ],
+        "jei_mod_plugin": ["dev.sapphirelogic.compat.jei.SapphireJei"],
+        "rei_client": ["dev.sapphirelogic.compat.rei.SapphireRei"],
+        "emi": ["dev.sapphirelogic.compat.emi.SapphireEmi"],
         "modmenu": [
             "dev.sapphirelogic.compat.modmenu.SapphireLogicMenu"
         ]
     },
-    "mixins": ["sapphirelogic.ports.json"],
+    "mixins": ["sapphirelogic.ports.json", "sapphirelogic.recipes.json"],
     "suggests": {
         "modmenu": "*"
     },

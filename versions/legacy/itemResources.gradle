@@ -45,6 +45,8 @@ def itemTask = tasks.register('generateItemResources', JavaExec) {
     mainClass = 'dev.sapphirelogic.tools.ResourceGenerator'
     inputs.dir(layout.buildDirectory.dir('merged/main/resources'))
     outputs.dir(generatedDir)
+    // 1.18.2 的 EMI 查询旧式标签翻译
+    systemProperty 'sapphirelogic.legacyTagNames', minecraft_version == '1.18.2'
     args assetsDir.asFile, generatedDir.get().asFile
 }
 

@@ -18,14 +18,29 @@
 
 | Minecraft | Fabric API 测试版本 | Mod Menu 测试版本 | 安装包 |
 | --- | --- | --- | --- |
-| 26.4 | 0.169.3+26.4 | 22.0.0-rc.2 | `sapphirelogic-0.3.0+26.4.jar` |
-| 1.21.1 | 0.116.19+1.21.1 | 11.0.5 | `sapphirelogic-0.3.0+1.21.1.jar` |
-| 1.20.1 | 0.92.13+1.20.1 | 7.2.2 | `sapphirelogic-0.3.0+1.20.1.jar` |
-| 1.19.4 | 0.87.2+1.19.4 | 6.3.1 | `sapphirelogic-0.3.0+1.19.4.jar` |
-| 1.19.2 | 0.77.0+1.19.2 | 4.1.2 | `sapphirelogic-0.3.0+1.19.2.jar` |
-| 1.18.2 | 0.77.0+1.18.2 | 3.2.5 | `sapphirelogic-0.3.0+1.18.2.jar` |
+| 26.4 | 0.169.3+26.4 | 22.0.0-rc.2 | `sapphirelogic-0.4.0+26.4.jar` |
+| 1.21.1 | 0.116.19+1.21.1 | 11.0.5 | `sapphirelogic-0.4.0+1.21.1.jar` |
+| 1.20.1 | 0.92.13+1.20.1 | 7.2.2 | `sapphirelogic-0.4.0+1.20.1.jar` |
+| 1.19.4 | 0.87.2+1.19.4 | 6.3.1 | `sapphirelogic-0.4.0+1.19.4.jar` |
+| 1.19.2 | 0.77.0+1.19.2 | 4.1.2 | `sapphirelogic-0.4.0+1.19.2.jar` |
+| 1.18.2 | 0.77.0+1.18.2 | 3.2.5 | `sapphirelogic-0.4.0+1.18.2.jar` |
 
 请用对应版本的新世界试用，不要用旧版游戏打开新版存档。已有世界中的蓝晶矿石需要去新生成的区块寻找。
+
+## 可选配方查看器
+
+表中列出开发时选用的 Fabric 版本。各列是可单独安装的选项，按下载页面要求一并安装前置。查看器只参与客户端编译，不会内嵌到 SapphireLogic 安装包。
+
+| Minecraft | JEI | REI | EMI |
+| --- | --- | --- | --- |
+| 26.4 | [32.5.0.18](https://modrinth.com/mod/jei/version/91ezNmj9) | [26.4.827](https://modrinth.com/mod/rei/version/xV4m3YdH) | [Port Forward 0.1.0+26.4](https://modrinth.com/mod/pf-emi/version/GstwXIIa) |
+| 1.21.1 | [19.76.1.484](https://modrinth.com/mod/jei/version/VCxABAyw) | [16.0.799](https://modrinth.com/mod/rei/version/aWzTESNC) | [1.1.24+1.21.1](https://modrinth.com/mod/emi/version/on5GT1qh) |
+| 1.20.1 | [15.75.0.244](https://modrinth.com/mod/jei/version/XgC44Ayp) | [12.1.785](https://modrinth.com/mod/rei/version/nYcMSS03) | [1.1.24+1.20.1](https://modrinth.com/mod/emi/version/YbXDHf8W) |
+| 1.19.4 | [13.1.0.19](https://modrinth.com/mod/jei/version/j7k624he) | [11.1.769](https://modrinth.com/mod/rei/version/KrS5QIqh) | [1.1.22+1.19.4](https://modrinth.com/mod/emi/version/blPrhgDm) |
+| 1.19.2 | [11.81.0.1103](https://modrinth.com/mod/jei/version/rSM6hW4f) | [9.2.784](https://modrinth.com/mod/rei/version/7xl4YQUD) | [1.1.24+1.19.2](https://modrinth.com/mod/emi/version/fgTjvcl1) |
+| 1.18.2 | [10.2.1.1002](https://modrinth.com/mod/jei/version/NVuQhfP5) | [8.4.778](https://modrinth.com/mod/rei/version/kNR86HLQ) | [0.7.3+1.18.2](https://modrinth.com/mod/emi/version/DDkCVTmY) |
+
+查看器依赖在 [gradle/viewers.gradle](../gradle/viewers.gradle) 中按版本固定。[查看玩家使用说明](../docs/Playing.md#在查看器里查配方)。
 
 ## 改代码时先找哪一份
 

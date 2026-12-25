@@ -30,6 +30,7 @@ String earlyNames(String text) {
         text = text.replace('Registries.' + name, 'net.minecraft.core.Registry.' + name + '_REGISTRY')
     }
     text = text.replace('ResourceKey.create(Registries.PLACED_FEATURE,', 'ResourceKey.create(net.minecraft.core.Registry.PLACED_FEATURE_REGISTRY,')
+    text = text.replace('recipe.getResultItem(level.registryAccess())', 'recipe.getResultItem()')
     text = text.replace('BlockPos.containing(', 'new BlockPos(')
     text = text.replace('import org.joml.Vector3f;', 'import com.mojang.math.Vector3f;')
     text = text.replace('org.joml.Vector3f', 'com.mojang.math.Vector3f')
@@ -55,6 +56,7 @@ String earlyNames(String text) {
 
 // 1.18.2 的文本和随机数仍沿用旧类型
 String cavesNames(String text) {
+    text = text.replace('new EmiTransfer()', 'new LegacyEmiTransfer()')
     text = text.replace('import net.minecraft.util.RandomSource;', 'import java.util.Random;')
     text = text.replace('RandomSource ', 'Random ')
     text = text.replace('Component.literal(', 'new net.minecraft.network.chat.TextComponent(')
@@ -76,19 +78,24 @@ tasks.named('collectSources') {
     inputs.property('targetGame', minecraft_version)
     inputs.file(file('../legacy/names.gradle'))
     doLast {
-        if (usesOldGraphics) {
-            for (File source in fileTree(destinationDir).matching { include '**/*.java' }) {
-                String original = source.getText('UTF-8')
-                String text = classicNames(original)
+        for (File source in fileTree(destinationDir).matching { include '**/*.java' }) {
+            String original = source.getText('UTF-8')
+            String text = original
+            if (source.path.contains(File.separator + 'compat' + File.separator)) {
+                text = text.replace('import net.minecraft.resources.Identifier;', 'import net.minecraft.resources.ResourceLocation;')
+                text = text.replace('public Identifier get', 'public ResourceLocation get')
+            }
+            if (usesOldGraphics) {
+                text = classicNames(text)
                 if (usesOldRegistry) {
                     text = earlyNames(text)
                 }
                 if (minecraft_version == '1.18.2') {
                     text = cavesNames(text)
                 }
-                if (text != original) {
-                    source.setText(text, 'UTF-8')
-                }
+            }
+            if (text != original) {
+                source.setText(text, 'UTF-8')
             }
         }
     }

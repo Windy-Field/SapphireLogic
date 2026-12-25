@@ -84,6 +84,10 @@ public final class SapphireLamp extends Block implements WirePort, SocketDevice 
 
     /** 任意一面有高电平即可点亮 */
     private boolean hasInput(Level level, BlockPos pos) {
+        // 指示灯是共用的执行器，收到红石信号也会亮起
+        if (level.hasNeighborSignal(pos)) {
+            return true;
+        }
         for (Direction side : Direction.values()) {
             if (SapphireSignal.read(level, pos, side)) {
                 return true;

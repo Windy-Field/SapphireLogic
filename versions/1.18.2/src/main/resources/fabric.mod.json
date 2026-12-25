@@ -1,0 +1,34 @@
+{
+    "schemaVersion": 1,
+    "id": "sapphirelogic",
+    "version": "${modVersion}",
+    "name": "SapphireLogic",
+    "description": "Sapphires, placeable sapphire dust and components for building digital circuits.",
+    "icon": "assets/sapphirelogic/textures/item/sapphire.png",
+    "environment": "*",
+    "entrypoints": {
+        "main": [
+            "dev.sapphirelogic.SapphireLogic",
+            "dev.sapphirelogic.tools.recipe.SapphireBrewing"
+        ],
+        "client": [
+            "dev.sapphirelogic.SapphireLogicClient"
+        ],
+        "jei_mod_plugin": ["dev.sapphirelogic.compat.jei.SapphireJei"],
+        "rei_client": ["dev.sapphirelogic.compat.rei.SapphireRei"],
+        "emi": ["dev.sapphirelogic.compat.emi.SapphireEmi"],
+        "modmenu": [
+            "dev.sapphirelogic.compat.modmenu.SapphireLogicMenu"
+        ]
+    },
+    "mixins": ["sapphirelogic.ports.json", "sapphirelogic.recipes.json", "sapphirelogic.brewing.json"],
+    "suggests": {
+        "modmenu": "*"
+    },
+    "depends": {
+        "fabricloader": ">=${loaderVersion}",
+        "minecraft": "${minecraftVersion}",
+        "java": ">=17",
+        "fabric-api": "*"
+    }
+}

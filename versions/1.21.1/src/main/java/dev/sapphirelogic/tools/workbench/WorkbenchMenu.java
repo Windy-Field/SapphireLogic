@@ -32,6 +32,7 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
     private final SimpleContainer contents;
     private final DataSlot selected = DataSlot.standalone();
+    private final DataSlot fillRevision = DataSlot.standalone();
     private final List<List<ItemStack>> costs = new ArrayList<>();
     private final List<ItemStack> products = new ArrayList<>();
     private final int outputIndex;
@@ -46,6 +47,7 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
         }
         selected.set(bench.initial);
         addDataSlot(selected);
+        addDataSlot(fillRevision);
         outputIndex = costs.getFirst().size();
         contents = new SimpleContainer(outputIndex + 1);
         for (int index = 0; index < outputIndex; index = index + 1) {
@@ -99,7 +101,37 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
 
     /** 给客户端提供独立的材料示例，避免预览改动真实物品 */
     public ItemStack cost(int index) {
-        return requiredMaterial(index).copy();
+        return cost(selection(), index);
+    }
+
+    /** 查看目标配方的数量，无须为了预览先切换服务器的选择 */
+    public ItemStack cost(int plan, int index) {
+        return costs.get(plan).get(index).copy();
+    }
+
+    /** 从本工作台的实际清单找出成品，备用编码优先使用第一个 */
+    public int planIndex(String result) {
+        for (int index = 0; index < planCount(); index = index + 1) {
+            if (bench.plans.get(index).result.equals(result)) {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    /** 选择配方的按钮排在前面，补料按钮紧随其后 */
+    public int fillButton(int index) {
+        return SELECT + planCount() + index;
+    }
+
+    /** 即使重复选择同一种门，也能通知界面从真值表返回预览 */
+    public int fillRevision() {
+        return fillRevision.get();
+    }
+
+    /** 只合并相同物品和相同附加数据，保护改名或带特殊属性的材料 */
+    static boolean canStack(ItemStack first, ItemStack second) {
+        return ItemStack.isSameItemSameComponents(first, second);
     }
 
     /** 成品预览只有图像，点击装配成功后才会放入真正的成品 */
@@ -126,7 +158,7 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
             return true;
         }
         ItemStack product = products.get(selection());
-        if (!ItemStack.isSameItemSameComponents(output, product)) {
+        if (!canStack(output, product)) {
             return false;
         }
         return output.getCount() < getSlot(outputIndex).getMaxStackSize(product);
@@ -140,6 +172,17 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
         }
         if (player.isSpectator() || !stillValid(player)) {
             return false;
+        }
+        if (buttonId >= fillButton(0)) {
+            int target = buttonId - fillButton(0);
+            WorkbenchFill fill = new WorkbenchFill(this, target, player);
+            if (!fill.apply(this)) {
+                return false;
+            }
+            selected.set(target);
+            fillRevision.set(fillRevision.get() + 1);
+            broadcastChanges();
+            return true;
         }
         if (buttonId >= SELECT) {
             int index = buttonId - SELECT;
@@ -227,16 +270,21 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
             required.add(stack(material.item, material.count));
         }
         costs.add(required);
+        products.add(product(plan));
+    }
+
+    /** 菜单和配方查看器共用成品及其放置属性 */
+    public static ItemStack product(WorkbenchPlan plan) {
         ItemStack product = stack(plan.result, 1);
         if (!plan.blockProperties().isEmpty()) {
             BlockItemStateProperties properties = new BlockItemStateProperties(plan.blockProperties());
             product.set(DataComponents.BLOCK_STATE, properties);
         }
-        products.add(product);
+        return product;
     }
 
     /** 把本地名或完整 ID 解析成实际物品，拒绝无效 ID 和无法放入单格的需求量 */
-    private static ItemStack stack(String name, int count) {
+    public static ItemStack stack(String name, int count) {
         ResourceLocation id;
         if (name.contains(":")) {
             id = ResourceLocation.parse(name);

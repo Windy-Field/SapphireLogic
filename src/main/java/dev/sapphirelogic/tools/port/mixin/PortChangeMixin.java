@@ -2,6 +2,7 @@ package dev.sapphirelogic.tools.port.mixin;
 
 import dev.sapphirelogic.tools.port.CableBook;
 import dev.sapphirelogic.tools.port.SocketDevice;
+import dev.sapphirelogic.tools.signal.TorchInputs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +24,7 @@ abstract class PortChangeMixin {
             book.mark(level, pos, before.getBlock() != after.getBlock());
         }
         if (before != after) {
+            TorchInputs.changed(level, pos, before, after);
             book.terrainChanged(level, pos, before, after);
         }
     }

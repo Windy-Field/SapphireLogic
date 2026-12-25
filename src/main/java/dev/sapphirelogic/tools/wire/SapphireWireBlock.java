@@ -1,8 +1,12 @@
 package dev.sapphirelogic.tools.wire;
 
+import dev.sapphirelogic.SapphireLogic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -47,6 +51,18 @@ public final class SapphireWireBlock extends Block {
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(RedstoneWireBlock.NORTH, RedstoneWireBlock.EAST, RedstoneWireBlock.SOUTH, RedstoneWireBlock.WEST);
         builder.add(POWERED);
+    }
+
+    /** 只提供弱充能，保留原版默认的零强充能和不吸附红石粉的行为 */
+    @Override
+    public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return SwitchSignals.output(state, level, pos, direction);
+    }
+
+    /** 各版的资源标识写法不同，接线规则共用同名的方块标签 */
+    static TagKey<Block> blockTag(String name) {
+        Identifier id = Identifier.fromNamespaceAndPath(SapphireLogic.MOD_ID, name);
+        return TagKey.create(Registries.BLOCK, id);
     }
 
     /** 根据落点周围已有的蓝晶线决定初始形状 */
