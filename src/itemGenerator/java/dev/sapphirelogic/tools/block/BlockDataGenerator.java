@@ -1,10 +1,15 @@
 package dev.sapphirelogic.tools.block;
 
 import dev.sapphirelogic.tools.JsonFiles;
+import dev.sapphirelogic.tools.ore.DustOreModule;
+import dev.sapphirelogic.tools.ore.OreFeatures;
+import dev.sapphirelogic.tools.ore.OreLoot;
 import dev.sapphirelogic.tools.tag.TagCatalog;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.ServiceLoader;
 import java.util.List;
 import java.util.Map;
 
@@ -22,6 +27,7 @@ public final class BlockDataGenerator {
     /** 掉落表单独写入，挖掘标签与其他模块的标签统一合并 */
     public void generate(List<BlockDefinition> blocks, TagCatalog tags) throws IOException {
         data.clear(namespace + "/loot_table/blocks");
+        Map<String, String> powders = generateOres();
         for (BlockDefinition block : blocks) {
             tags.block("minecraft:mineable/pickaxe", block.id);
             String requiredTool = block.getPickaxe().tag;
@@ -29,19 +35,39 @@ public final class BlockDataGenerator {
                 tags.block(requiredTool, block.id);
             }
             if (block.dropsSelf()) {
-                writeDrop(block.id, namespace + ":" + block.id);
+                writeDrop(block.id, powders.get(block.id));
             }
         }
     }
 
-    /** 正常采集掉落方块自身，爆炸时沿用原版的掉落判定 */
-    private void writeDrop(String name, String id) throws IOException {
+    /** 生成已登记的矿脉，返回矿石与对应粉末的关系 */
+    private Map<String, String> generateOres() throws IOException {
+        data.clear(namespace + "/worldgen/feature");
+        data.clear(namespace + "/worldgen/placed_feature");
+        Map<String, String> powders = new HashMap<>();
+        OreFeatures features = new OreFeatures(data, namespace);
+        for (DustOreModule ore : ServiceLoader.load(DustOreModule.class)) {
+            features.generate(ore);
+            powders.put(ore.stoneOre, ore.dust);
+            powders.put(ore.deepOre, ore.dust);
+        }
+        return powders;
+    }
+
+    /** 自定义掉落仍允许数据包覆盖，未配置的方块照常掉落自身 */
+    private void writeDrop(String name, String dust) throws IOException {
+        String id = namespace + ":" + name;
+        String path = namespace + "/loot_table/blocks/" + name + ".json";
+        if (dust != null) {
+            data.writeDefault(path, OreLoot.table(id, namespace + ":" + dust));
+            return;
+        }
         Map<String, String> entry = Map.of("type", "minecraft:item", "name", id);
         Map<String, Object> pool = new LinkedHashMap<>();
         pool.put("rolls", 1);
         pool.put("entries", List.of(entry));
         pool.put("condition", Map.of("type", "minecraft:survives_explosion"));
         Map<String, Object> table = Map.of("type", "minecraft:block", "pools", List.of(pool));
-        data.writeDefault(namespace + "/loot_table/blocks/" + name + ".json", table);
+        data.writeDefault(path, table);
     }
 }

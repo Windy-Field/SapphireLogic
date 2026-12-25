@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 蓝宝石 | [SapphireRecipes.java](SapphireRecipes.java) | 蓝宝石块拆成九颗蓝宝石 |
 | 蓝宝石块 | [SapphireBlockRecipes.java](SapphireBlockRecipes.java) | 九颗蓝宝石合成一块 |
-| 蓝晶粉 | [SapphireDustRecipes.java](SapphireDustRecipes.java) | 蓝宝石研磨，或紫水晶碎片与红石粉混合 |
+| 蓝晶粉 | [SapphireDustRecipes.java](SapphireDustRecipes.java) | 蓝宝石研磨、紫水晶碎片与红石粉混合，或在熔炉和高炉中烧炼两种蓝晶矿石 |
 | 精铜丝 | [CopperWireRecipes.java](CopperWireRecipes.java) | 两个铜锭横向相邻，合成四卷。背包和工作台均可制作 |
 | 蓝晶触点 | [SapphireContactRecipes.java](SapphireContactRecipes.java) | 背包任意一列，上面放蓝晶粉，下面放精铜丝 |
 | 蓝晶装配台 | [AssemblyBenchRecipes.java](AssemblyBenchRecipes.java) | 在原版工作台合成 |

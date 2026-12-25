@@ -6,7 +6,7 @@ import dev.sapphirelogic.tools.recipe.SingleResultRecipe;
 import java.util.Map;
 
 /** 熔炉配方只接受一种原料，时间用游戏刻表示 */
-public final class SmeltingRecipe extends SingleResultRecipe {
+public class SmeltingRecipe extends SingleResultRecipe {
     private static final int DEFAULT_TICKS = 200;
     private String ingredient;
     private int ticks = DEFAULT_TICKS;
@@ -56,10 +56,15 @@ public final class SmeltingRecipe extends SingleResultRecipe {
     @Override
     protected void writeIngredients(Map<String, Object> fields, RecipeItems items) {
         String input = items.resolveIngredient(name, ingredient);
-        fields.put("type", "minecraft:smelting");
+        fields.put("type", type());
         fields.put("ingredient", input);
         fields.put("cookingtime", ticks);
         fields.put("experience", experience);
+    }
+
+    /** 默认使用熔炉，其他烧炼设备可选择自己的配方类型 */
+    protected String type() {
+        return "minecraft:smelting";
     }
 
     /** 原版熔炉用 blocks 表示方块分类 */

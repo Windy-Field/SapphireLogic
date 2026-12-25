@@ -35,9 +35,8 @@ sapphire.lore("来自深层岩洞", "Found in deep caves");
 [SapphireItems.java](SapphireItems.java) 和 [SapphireBlocks.java](../block/SapphireBlocks.java) 共用同一套方法。方块通过 `item` 设置背包中的展示位置。
 
 ```java
-// 蓝宝石在两个栏里分别跟在钻石和红石矿石后面
+// 蓝宝石只在原材料栏，排在钻石后面
 sapphire.afterItem(ItemTab.INGREDIENTS, "minecraft:diamond");
-sapphire.afterItem(ItemTab.REDSTONE_BLOCKS, "minecraft:redstone_ore");
 
 // 蓝宝石块在两个栏里分别跟在钻石块和红石块后面
 sapphireBlock.item.afterItem(ItemTab.BUILDING_BLOCKS, "minecraft:diamond_block");

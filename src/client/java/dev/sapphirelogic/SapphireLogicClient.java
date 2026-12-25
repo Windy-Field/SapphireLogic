@@ -4,6 +4,7 @@ import dev.sapphirelogic.tools.config.ClientPreferences;
 import dev.sapphirelogic.tools.config.ConfigCommand;
 import dev.sapphirelogic.tools.config.ConfigScreen;
 import dev.sapphirelogic.tools.config.TooltipFeature;
+import dev.sapphirelogic.tools.ore.OreSpriteSource;
 import dev.sapphirelogic.tools.port.PortView;
 import dev.sapphirelogic.tools.wire.SapphireDustTint;
 import dev.sapphirelogic.tools.wire.SapphireWireBlock;
@@ -39,6 +40,7 @@ public final class SapphireLogicClient implements ClientModInitializer, ItemTool
     /** 【接口固定】只在客户端启动时登记回调 */
     @Override
     public void onInitializeClient() {
+        OreSpriteSource.register();
         WorkbenchView.registerAll();
         registerDustColor();
         PortView.initialize();

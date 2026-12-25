@@ -1,6 +1,7 @@
 package dev.sapphirelogic;
 
 import dev.sapphirelogic.tools.block.ModBlocks;
+import dev.sapphirelogic.tools.ore.OreGeneration;
 import dev.sapphirelogic.tools.item.CreativeTabOrder;
 import dev.sapphirelogic.tools.item.ModItems;
 import dev.sapphirelogic.tools.wire.WireNetwork;
@@ -23,6 +24,7 @@ public class SapphireLogic implements ModInitializer {
         ModItems.initialize(tabs);
         ModBlocks.initialize(tabs);
         tabs.register();
+        OreGeneration.initialize();
         WireNetwork.initialize();
         CableActions.initialize();
         LOGGER.info("SapphireLogic loaded!");

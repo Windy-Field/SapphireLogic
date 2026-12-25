@@ -2,6 +2,7 @@ package dev.sapphirelogic.tools.tag;
 
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.ServiceLoader;
 import java.util.Set;
@@ -43,13 +44,37 @@ public final class TagCatalog {
     public void storageBlock(String material, String name) {
         String group = "c:storage_blocks";
         String specific = group + "/" + material;
-        item(group, name);
-        item(specific, name);
-        block(group, name);
-        block(specific, name);
+        addBlockAndItem(group, name);
+        addBlockAndItem(specific, name);
         String blockName = "block." + namespace + "." + name;
         useName("item", specific, blockName);
         useName("block", specific, blockName);
+    }
+
+    /** 两种石质共用通用矿石分类，专属标签供本模组的烧炼配方使用 */
+    public void orePair(String material, String stoneOre, String deepOre) {
+        String common = "c:ores/" + material;
+        String local = namespace + ":" + material + "_ores";
+        for (String name : List.of(stoneOre, deepOre)) {
+            addBlockAndItem("c:ores", name);
+            addBlockAndItem(common, name);
+            addBlockAndItem(local, name);
+        }
+        addBlockAndItem("c:ores_in_ground/stone", stoneOre);
+        addBlockAndItem("c:ores_in_ground/deepslate", deepOre);
+
+        // 配方查看器展示一组矿石时，沿用普通矿石的本地化名称
+        String title = "block." + namespace + "." + stoneOre;
+        for (String tag : List.of(common, local)) {
+            useName("item", tag, title);
+            useName("block", tag, title);
+        }
+    }
+
+    /** 同一个分类同时用于世界里的方块和背包里的方块物品 */
+    public void addBlockAndItem(String tag, String name) {
+        block(tag, name);
+        item(tag, name);
     }
 
     /** 返回标签翻译键与原物品或方块翻译键的对应关系 */

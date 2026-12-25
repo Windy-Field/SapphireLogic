@@ -77,6 +77,7 @@ apply from: 'gradle/itemResources.gradle'
 sourceSets.create('verification')
 dependencies {
     verificationImplementation sourceSets.main.output.classesDirs
+    verificationImplementation 'com.google.code.gson:gson:2.14.0'
 }
 
 def blockItemCheck = tasks.register('checkBlockItems', JavaExec) {
@@ -118,7 +119,16 @@ def workbenchCheck = tasks.register('checkWorkbenches', JavaExec) {
     mainClass = 'dev.sapphirelogic.tools.workbench.WorkbenchCheck'
 }
 
+// 用当前开发版本的原版数据校验矿石分布和掉落规则
+def oreCheck = tasks.register('checkOres', JavaExec) {
+    group = 'verification'
+    description = '对照原版红石矿检查蓝晶矿石和深层蓝晶矿石'
+    classpath = sourceSets.verification.runtimeClasspath + sourceSets.main.output + sourceSets.main.compileClasspath
+    mainClass = 'dev.sapphirelogic.tools.ore.OreResourceCheck'
+}
+
 tasks.named('check') {
+    dependsOn(oreCheck)
     dependsOn(blockItemCheck)
     dependsOn(recipeCheck)
     dependsOn(workbenchCheck)

@@ -71,6 +71,22 @@
 
 在 [语言文件](../src/main/resources/assets/sapphirelogic/lang) 中为新键补上中英文标题和说明，例如 `sapphirelogic.config.stack_limit` 和 `sapphirelogic.config.stack_limit.hint`。重新构建后按类名排序，每页四项，超出自动分页。复用的界面和存储工具位于 `src/client/java/dev/sapphirelogic/tools/config`，Mod Menu 的接口单独放在 `compat/modmenu`。
 
+## 添加与红石矿同类的矿物
+
+1. 参考 [SapphireOreBlocks.java](../src/main/java/dev/sapphirelogic/content/block/SapphireOreBlocks.java)，在原目录新增一个公开的 `DustOreModule` 子类，依次填写材料名、中英文名称、已注册的粉末 ID 和粒子颜色。
+2. 在 `textures/block` 下添加 `<材料名>_ore.png` 和 `deepslate_<材料名>_ore.png`。方块、物品、采集标签、掉落和矿层都由这份模块生成。需要烧炼时，在对应粉末的配方类中使用 `#sapphirelogic:<材料名>_ores`。
+3. 运行 `.\gradlew.bat check build`。其中 `checkOres` 会把蓝晶矿数据与当前开发依赖里的红石矿数据逐项比较。验证自然生成时，使用新世界或新生成的区块。
+
+| 要调整的行为 | 文件 |
+| --- | --- |
+| 硬度、采集工具、物品栏和标签 | [DustOreModule.java](../src/main/java/dev/sapphirelogic/tools/ore/DustOreModule.java) |
+| 方块音效、亮度和随机刻设置 | [OreFactory.java](../src/main/java/dev/sapphirelogic/tools/ore/OreFactory.java) |
+| 矿石底纹与资源包加载 | [OreSpriteSource.java](../src/client/java/dev/sapphirelogic/tools/ore/OreSpriteSource.java) 和 [OreSprite.java](../src/client/java/dev/sapphirelogic/tools/ore/OreSprite.java) |
+| 敲击、右键、踩踏与粒子 | [ReactiveOreBlock.java](../src/main/java/dev/sapphirelogic/tools/ore/ReactiveOreBlock.java) |
+| 生物群系选择 | [OreGeneration.java](../src/main/java/dev/sapphirelogic/tools/ore/OreGeneration.java) |
+| 矿脉大小、石质与高度规则 | [OreFeatures.java](../src/itemGenerator/java/dev/sapphirelogic/tools/ore/OreFeatures.java) |
+| 精准采集、时运与爆炸掉落 | [OreLoot.java](../src/itemGenerator/java/dev/sapphirelogic/tools/ore/OreLoot.java) |
+
 ## 蓝晶粉和独立接线
 
 修改物品属性时，分别打开 [SapphireDustItems.java](../src/main/java/dev/sapphirelogic/content/item/SapphireDustItems.java)、[CopperWireItems.java](../src/main/java/dev/sapphirelogic/content/item/CopperWireItems.java) 或 [SapphireContactItems.java](../src/main/java/dev/sapphirelogic/content/item/SapphireContactItems.java)。改材料数量和摆法时，在[配方目录](../src/main/java/dev/sapphirelogic/content/recipe)按产物找到对应的文件。通用材料标签在 [SapphireLogicTags.java](../src/main/java/dev/sapphirelogic/content/tag/SapphireLogicTags.java) 中设置。

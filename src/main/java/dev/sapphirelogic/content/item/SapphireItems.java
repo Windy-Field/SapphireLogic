@@ -14,10 +14,9 @@ public final class SapphireItems implements ItemModule {
      */
     @Override
     public void define(ItemCatalog items) {
-        // 【蓝宝石】原材料栏跟在钻石后面，红石栏跟在红石矿石后面
+        // 【蓝宝石】蓝宝石只放在原材料栏的钻石后面
         ItemDefinition sapphire = items.add("sapphire.png", "蓝宝石", "Sapphire");
         sapphire.afterItem(ItemTab.INGREDIENTS, "minecraft:diamond");
-        sapphire.afterItem(ItemTab.REDSTONE_BLOCKS, "minecraft:redstone_ore");
 
         sapphire.stacksTo(64);
         // 【可选】删掉想试的那一行开头的 //，保存后重新启动游戏
