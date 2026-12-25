@@ -1,7 +1,5 @@
 # SapphireLogic · 蓝晶逻辑
 
-用蓝晶粉铺一条不会衰减的线路，装配七种逻辑门，或把红石信号拆成四位二进制。蓝晶线只有通电和断电两种状态，可以独立控制机关，也可以通过转换器接入原有的红石电路。
-
 **Minecraft Java 版 · Fabric**　[下载与安装](#下载与安装) · [玩家指南](docs/Playing.md) · [配方速查](docs/Playing.md#蓝晶电路的基础材料) · [更新记录](https://github.com/Windy-Field/SapphireLogic/releases)
 
 ## 游戏截图
