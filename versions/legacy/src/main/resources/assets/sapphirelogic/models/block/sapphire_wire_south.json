@@ -1,0 +1,17 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "minecraft:block/redstone_dust_dot",
+    "line": "minecraft:block/redstone_dust_line0"
+  },
+  "elements": [
+    {
+      "from": [5, 0.25, 11],
+      "to": [11, 0.25, 16],
+      "faces": {
+        "up": { "uv": [5, 11, 11, 16], "texture": "#line", "tintindex": 0 },
+        "down": { "uv": [5, 16, 11, 11], "texture": "#line", "tintindex": 0 }
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+// 只在 build/merged 内转换旧版的包名和同义方法，原始 Java 文件保持不变
+String classicNames(String text) {
+    text = text.replace('import net.minecraft.client.gui.GuiGraphics;', 'import dev.sapphirelogic.tools.legacy.GuiGraphics;')
+    text = text.replace('player.level()', 'player.level')
+    text = text.replace('user.level()', 'user.level')
+    text = text.replace('import net.minecraft.world.level.material.MapColor;', 'import net.minecraft.world.level.material.MaterialColor;')
+    text = text.replace('MapColor ', 'MaterialColor ')
+    text = text.replace('MapColor.byId(', 'MaterialColor.byId(')
+    text = text.replace('properties.mapColor(', 'properties.color(')
+    text = text.replace('BlockBehaviour.Properties.of()', 'BlockBehaviour.Properties.of(net.minecraft.world.level.material.Material.STONE)')
+    text = text.replace('public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {', 'public void render(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY, float partialTick) {\n        GuiGraphics graphics = new GuiGraphics(pose);')
+    text = text.replace('public void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {', 'public void renderLabels(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY) {\n        GuiGraphics graphics = new GuiGraphics(pose);')
+    text = text.replace('public void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {', 'public void renderBg(com.mojang.blaze3d.vertex.PoseStack pose, float partialTick, int mouseX, int mouseY) {\n        GuiGraphics graphics = new GuiGraphics(pose);')
+    text = text.replace('protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {', 'public void renderWidget(com.mojang.blaze3d.vertex.PoseStack pose, int mouseX, int mouseY, float partialTick) {\n            GuiGraphics graphics = new GuiGraphics(pose);')
+    text = text.replace('public void onHudRender(GuiGraphics graphics, float partialTick) {', 'public void onHudRender(PoseStack pose, float partialTick) {\n        GuiGraphics graphics = new GuiGraphics(pose);')
+    text = text.replace('renderBackground(graphics);', 'renderBackground(pose);')
+    text = text.replace('super.render(graphics,', 'super.render(pose,')
+    text = text.replace('super.renderWidget(graphics,', 'super.renderWidget(pose,')
+    text = text.replace('renderTooltip(graphics, mouseX, mouseY);', 'renderTooltip(pose, mouseX, mouseY);')
+    text = text.replace('graphics.renderTooltip(font, hint,', 'renderTooltip(pose, hint,')
+    return text
+}
+
+// 1.19.2 及更早版本把注册表和注册键放在同一个类中
+String earlyNames(String text) {
+    text = text.replace('import net.minecraft.core.registries.BuiltInRegistries;', '')
+    text = text.replace('import net.minecraft.core.registries.Registries;', '')
+    text = text.replace('BuiltInRegistries.', 'net.minecraft.core.Registry.')
+    for (String name in ['ITEM', 'BLOCK', 'MENU']) {
+        text = text.replace('Registries.' + name, 'net.minecraft.core.Registry.' + name + '_REGISTRY')
+    }
+    text = text.replace('ResourceKey.create(Registries.PLACED_FEATURE,', 'ResourceKey.create(net.minecraft.core.Registry.PLACED_FEATURE_REGISTRY,')
+    text = text.replace('BlockPos.containing(', 'new BlockPos(')
+    text = text.replace('import org.joml.Vector3f;', 'import com.mojang.math.Vector3f;')
+    text = text.replace('org.joml.Vector3f', 'com.mojang.math.Vector3f')
+    text = text.replace('new MenuType<>(this, FeatureFlags.VANILLA_SET)', 'new MenuType<>(this)')
+    text = text.replace('import net.minecraft.world.flag.FeatureFlags;', '')
+    text = text.replace('setByPlayer(', 'set(')
+    text = text.replace('renderWidget(', 'renderButton(')
+    text = text.replace('updateWidgetNarration(', 'updateNarration(')
+    text = text.replace('getX() + 3, getY() + 1', 'x + 3, y + 1')
+    text = text.replace('graphics, getX(), getY(), previous', 'graphics, x, y, previous')
+    text = text.replace('Button.DEFAULT_HEIGHT', '20')
+    text = text.replace('Button.Builder', 'dev.sapphirelogic.tools.legacy.ButtonBuilder')
+    text = text.replace('Button.builder(', 'new dev.sapphirelogic.tools.legacy.ButtonBuilder(')
+    text = text.replace('builder.tooltip(Tooltip.create(hint));', 'builder.tooltip(hint);')
+    text = text.replace('builder.tooltip(Tooltip.create(LOCKED));', 'builder.tooltip(LOCKED);')
+    text = text.replace('import net.minecraft.client.gui.components.Tooltip;', '')
+    text = text.replace('setTooltip(Tooltip.create(label));', '')
+    text = text.replace('setTooltip(Tooltip.create(HINT));', '')
+    text = text.replace('button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(toggle.description()));', '')
+    text = text.replace('RenderType.debugQuads()', 'RenderType.lightning()')
+    return text
+}
+
+// 1.18.2 的文本和随机数仍沿用旧类型
+String cavesNames(String text) {
+    text = text.replace('import net.minecraft.util.RandomSource;', 'import java.util.Random;')
+    text = text.replace('RandomSource ', 'Random ')
+    text = text.replace('Component.literal(', 'new net.minecraft.network.chat.TextComponent(')
+    text = text.replace('Component.translatable(', 'new net.minecraft.network.chat.TranslatableComponent(')
+    text = text.replace('Component.empty()', 'new net.minecraft.network.chat.TextComponent("")')
+    text = text.replace('import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;', '')
+    text = text.replace('net.fabricmc.fabric.api.client.command.v2.', 'net.fabricmc.fabric.api.client.command.v1.')
+    text = text.replace('import net.minecraft.commands.CommandBuildContext;', '')
+    text = text.replace('implements ClientCommandRegistrationCallback, Command', 'implements Command')
+    text = text.replace('@Override\n    public void register(CommandDispatcher<FabricClientCommandSource> dispatcher, CommandBuildContext context)', 'public void register(CommandDispatcher<FabricClientCommandSource> dispatcher)')
+    text = text.replace('ClientCommandRegistrationCallback.EVENT.register(new ConfigCommand());', 'new ConfigCommand().register(net.fabricmc.fabric.api.client.command.v1.ClientCommandManager.DISPATCHER);')
+    text = text.replace('DropExperienceBlock', 'OreBlock')
+    text = text.replace('properties.noLootTable()', 'properties.noDrops()')
+    text = text.replace('rebuildWidgets();', 'clearWidgets();\n            init();')
+    return text
+}
+
+tasks.named('collectSources') {
+    inputs.property('targetGame', minecraft_version)
+    inputs.file(file('../legacy/names.gradle'))
+    doLast {
+        if (usesOldGraphics) {
+            for (File source in fileTree(destinationDir).matching { include '**/*.java' }) {
+                String original = source.getText('UTF-8')
+                String text = classicNames(original)
+                if (usesOldRegistry) {
+                    text = earlyNames(text)
+                }
+                if (minecraft_version == '1.18.2') {
+                    text = cavesNames(text)
+                }
+                if (text != original) {
+                    source.setText(text, 'UTF-8')
+                }
+            }
+        }
+    }
+}

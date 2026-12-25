@@ -1,0 +1,38 @@
+// 主工程的版本号作为本次整套安装包的版本号
+def releaseVersion = project.version.toString()
+def gameVersions = ['1.21.1', '1.20.1', '1.19.4', '1.19.2', '1.18.2']
+def installFiles = [tasks.named('jar').get().archiveFile]
+def previousBuild = tasks.named('build')
+
+// 每个游戏版本使用独立的 Loom 工程，按顺序构建以限制内存占用
+for (String gameVersion in gameVersions) {
+    def folder = file("versions/${gameVersion}")
+    def name = "buildFabric" + gameVersion.replace('.', '_')
+    def dependency = previousBuild
+    def versionBuild = tasks.register(name, GradleBuild) {
+        dependsOn(dependency)
+        dir = folder
+        buildName = name
+        tasks = ['build']
+        startParameter.projectProperties = [version: releaseVersion]
+    }
+    previousBuild = versionBuild
+    installFiles.add(new File(folder, "build/libs/sapphirelogic-${releaseVersion}+${gameVersion}.jar"))
+}
+
+// 全部检查和打包成功后才更新安装目录，避免混入旧版和源码包
+def expectedFiles = files(installFiles)
+tasks.register('buildAll', Sync) {
+    group = 'build'
+    description = '检查并构建所有 Fabric 版本，将安装包集中到 build/releases'
+    dependsOn(previousBuild)
+    from(expectedFiles)
+    into(layout.buildDirectory.dir('releases'))
+    doFirst {
+        for (File jarFile in expectedFiles) {
+            if (!jarFile.isFile()) {
+                throw new GradleException("未找到安装包 ${jarFile}")
+            }
+        }
+    }
+}

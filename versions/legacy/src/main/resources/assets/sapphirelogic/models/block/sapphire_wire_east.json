@@ -1,0 +1,4 @@
+{
+  "parent": "sapphirelogic:block/sapphire_wire_south",
+  "textures": { "line": "minecraft:block/redstone_dust_line1" }
+}

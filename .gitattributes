@@ -2,5 +2,6 @@
 * text=auto
 gradlew text eol=lf
 gradlew.bat text eol=crlf
+buildAll.bat text eol=crlf
 *.jar binary
 *.png binary

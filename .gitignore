@@ -9,3 +9,11 @@
 *.iml
 /.vscode/
 /bin/
+
+# 各独立版本的缓存、测试世界及打包结果只保留在本地
+/versions/*/.gradle/
+/versions/*/.idea/
+/versions/*/run/
+/versions/*/build/
+/versions/*/out/
+/versions/*/bin/

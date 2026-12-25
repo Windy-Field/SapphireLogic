@@ -138,3 +138,6 @@ tasks.named('check') {
 // 让 IDEA 跳过原版资料和 JDK 的索引，避免干扰模组代码搜索
 idea.module.excludeDirs.add(file('vanilla'))
 idea.module.excludeDirs.add(file('.tools'))
+
+// 只有执行 buildAll 时才构建其他游戏版本
+apply from: 'gradle/buildAll.gradle'

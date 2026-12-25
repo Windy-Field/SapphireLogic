@@ -1,0 +1,176 @@
+// 工程和菜单使用 SapphireLogic，发布文件用小写名称并标明适用的游戏版本
+base {
+    archivesName = 'sapphirelogic'
+}
+
+project.tasks.withType(AbstractArchiveTask).configureEach {
+    archiveVersion = "${project.version}+${project.minecraft_version}"
+}
+
+// 公共逻辑和客户端渲染代码分别编译，最后打包到同一个模组中
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        sapphirelogic {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+repositories {
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases/'
+        content {
+            includeModule('com.terraformersmc', 'modmenu')
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // 使用 Mod Menu 自带的运行库，不让它替换工程锁定的 Fabric 版本
+    def modMenu = "com.terraformersmc:modmenu:${project.modmenu_version}"
+    modClientCompileOnly(modMenu) {
+        transitive = false
+    }
+    if (project.withModMenu.toBoolean()) {
+        modClientRuntimeOnly(modMenu) {
+            transitive = false
+        }
+    }
+}
+
+// 打包时把工程版本和依赖版本填入模组说明文件
+processResources {
+    def versions = [
+        modVersion: project.version,
+        minecraftVersion: project.minecraft_version,
+        loaderVersion: project.loader_version
+    ]
+    inputs.properties(versions)
+    filesMatching('fabric.mod.json') {
+        expand(versions)
+    }
+}
+
+// 1.21.1 使用 Java 21，较早的四个版本使用 Java 17
+def gameJava = 17
+if (minecraft_version == '1.21.1') {
+    gameJava = 21
+}
+ext.usesOldGraphics = minecraft_version in ['1.18.2', '1.19.2', '1.19.4']
+ext.usesOldRegistry = minecraft_version in ['1.18.2', '1.19.2']
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(gameJava)
+    }
+    withSourcesJar()
+}
+
+// 各版本只维护自己的差异。优先读取版本目录，最后从主工程补齐通用逻辑和材质
+def shared = file('../legacy')
+def original = file('../../src')
+def merged = layout.buildDirectory.dir('merged')
+def collectSources = tasks.register('collectSources', Sync) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from('src')
+    if (usesOldRegistry) {
+        from(new File(shared, 'early'))
+    }
+    if (usesOldGraphics) {
+        from(new File(shared, 'classic'))
+    }
+    if (gameJava == 17) {
+        from(new File(shared, 'java17'))
+    }
+    from(new File(shared, 'src'))
+    // 1.21.1 起，原版数据包把掉落表目录改成了单数
+    if (gameJava == 17) {
+        from(original) {
+            exclude 'main/resources/data/sapphirelogic/loot_table/**'
+        }
+        from(new File(original, 'main/resources/data/sapphirelogic/loot_table')) {
+            into 'main/resources/data/sapphirelogic/loot_tables'
+        }
+    } else {
+        from(original)
+    }
+    if (usesOldRegistry) {
+        exclude 'client/java/**/tools/ore/**'
+        exclude 'client/java/**/SpriteSourceAccess.java'
+        exclude 'main/resources/assets/minecraft/atlases/blocks.json'
+    }
+    into(merged)
+}
+// 让启动游戏、打包和导出源码共用同一套物品配置
+apply from: '../legacy/itemResources.gradle'
+apply from: '../legacy/names.gradle'
+
+// 独立编译回归检查，不把测试物品和检查代码放进发布包
+
+dependencies {
+    verificationImplementation sourceSets.main.output.classesDirs
+    verificationImplementation 'com.google.code.gson:gson:2.14.0'
+}
+
+def blockItemCheck = tasks.register('checkBlockItems', JavaExec) {
+    group = 'verification'
+    description = '检查方块物品的通用属性、配置隔离和冲突提示'
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'dev.sapphirelogic.tools.item.BlockItemCheck'
+}
+
+def recipeCheck = tasks.register('checkRecipes', JavaExec) {
+    group = 'verification'
+    description = '检查工作台和熔炉配方的输出、分类和错误提示'
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'dev.sapphirelogic.tools.recipe.RecipeCheck'
+}
+
+// 用独立的测试目录模拟新增模块，生成的测试索引不会进入玩家的模组
+def testIndexDir = layout.buildDirectory.dir('verification/modules')
+def testIndex = tasks.register('indexTestModules', JavaExec) {
+    classpath = sourceSets.itemGenerator.runtimeClasspath + sourceSets.verification.output.classesDirs
+    mainClass = 'dev.sapphirelogic.tools.ModuleIndex'
+    outputs.dir(testIndexDir)
+    args sourceSets.verification.output.classesDirs.singleFile, testIndexDir.get().asFile
+}
+
+def moduleCheck = tasks.register('checkContentModules', JavaExec) {
+    group = 'verification'
+    description = '验证新增的物品、方块、标签和配方模块能自动加载'
+    classpath = sourceSets.verification.runtimeClasspath + files(testIndex)
+    mainClass = 'dev.sapphirelogic.tools.ContentCheck'
+}
+
+// 验证装配清单和二值逻辑，测试代码不进入发布包
+def workbenchCheck = tasks.register('checkWorkbenches', JavaExec) {
+    group = 'verification'
+    description = '检查工作台材料和逻辑门真值表'
+    dependsOn tasks.named('generateContentIndex')
+    classpath = sourceSets.verification.runtimeClasspath + files(layout.buildDirectory.dir('generated/contentModules'))
+    mainClass = 'dev.sapphirelogic.tools.workbench.WorkbenchCheck'
+}
+
+// 用当前开发版本的原版数据校验矿石分布和掉落规则
+def oreCheck = tasks.register('checkOres', JavaExec) {
+    group = 'verification'
+    description = '对照原版红石矿检查蓝晶矿石和深层蓝晶矿石'
+    classpath = sourceSets.verification.runtimeClasspath + sourceSets.main.output + sourceSets.main.compileClasspath
+    mainClass = 'dev.sapphirelogic.tools.ore.OreResourceCheck'
+}
+
+tasks.named('check') {
+    dependsOn(oreCheck)
+    dependsOn(blockItemCheck)
+    dependsOn(recipeCheck)
+    dependsOn(workbenchCheck)
+    dependsOn(moduleCheck)
+}
