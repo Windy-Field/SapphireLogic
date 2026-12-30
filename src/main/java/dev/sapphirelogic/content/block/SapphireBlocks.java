@@ -3,7 +3,7 @@ package dev.sapphirelogic.content.block;
 import dev.sapphirelogic.tools.block.BlockCatalog;
 import dev.sapphirelogic.tools.block.BlockDefinition;
 import dev.sapphirelogic.tools.block.BlockModule;
-import dev.sapphirelogic.tools.item.ItemTab;
+import dev.sapphirelogic.tools.item.CreativeSection;
 import dev.sapphirelogic.tools.signal.SapphireSource;
 
 /**
@@ -18,9 +18,8 @@ public final class SapphireBlocks implements BlockModule {
         // 【蓝宝石块】一条记录同时设置背包物品和世界方块
         BlockDefinition sapphireBlock = blocks.add("sapphire_block.png", "蓝宝石块", "Block of Sapphire");
 
-        // 【创造栏】建筑方块栏跟在钻石块后面，红石栏跟在红石块后面
-        sapphireBlock.item.afterItem(ItemTab.BUILDING_BLOCKS, "minecraft:diamond_block");
-        sapphireBlock.item.afterItem(ItemTab.REDSTONE_BLOCKS, "minecraft:redstone_block");
+        // 蓝宝石块持续供电，紧挨粉线、盖板和火把
+        sapphireBlock.item.inSection(CreativeSection.SIGNALS, 15);
 
         // 【背包里的方块】修改下面的 64 即可改变每组数量
         sapphireBlock.item.stacksTo(64);

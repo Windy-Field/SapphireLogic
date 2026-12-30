@@ -6,8 +6,21 @@
       "entries": [
         { "type": "minecraft:item", "name": "sapphirelogic:sapphire_dust" }
       ],
-      "conditions": [
-        { "condition": "minecraft:survives_explosion" }
+      "condition": { "type": "minecraft:survives_explosion" }
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "sapphirelogic:sapphire_dust",
+        "state": { "covered": "true" }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sapphirelogic:insulating_cover",
+          "condition": { "type": "minecraft:survives_explosion" }
+        }
       ]
     }
   ]

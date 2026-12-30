@@ -6,69 +6,51 @@ import dev.sapphirelogic.tools.block.BlockDefinition;
 public final class BlockItemCheck {
     /** 使用独立的样品验证背包属性，改动示例蓝宝石不会影响这些检查 */
     public static void main(String[] args) {
-        checkTabPositions();
-        checkMultipleTabs();
-        checkInvalidAnchor();
+        checkCreativeSection();
+        checkGroups();
         checkSharedOptions();
         checkSeparateBehaviors();
         checkIncompatibleSettings();
     }
 
-    /** 没有选择创造栏时，普通物品和方块物品仍使用各自原来的位置 */
-    private static void checkTabPositions() {
+    /** 两版共用的分组规则要覆盖独立物品和方块物品 */
+    private static void checkGroups() {
+        BlockDefinition delay = new BlockDefinition("delay.png", "延时器", "Delay");
+        ItemDefinition flour = new ItemDefinition("flour.png", "小麦粉", "Wheat Flour");
+        delay.item.inSection(CreativeSection.TIMING);
+        flour.inSection(CreativeSection.PLANTS);
+        check(delay.item.category() == CreativeCategory.CIRCUITS, "节拍元件应在电路栏");
+        check(flour.category() == CreativeCategory.NATURE, "小麦粉应在自然与装饰栏");
+        check(CreativeSection.PROCESSING.category == CreativeCategory.NATURE, "晶体材料应在自然与装饰栏");
+        check(CreativeSection.RELICS.category == CreativeCategory.NATURE, "遗迹材料应在自然与装饰栏");
+    }
+
+    /** 同一个分组能同时排列物品和方块，同序号保持登记顺序 */
+    private static void checkCreativeSection() {
         ItemDefinition gem = new ItemDefinition("gem.png", "宝石", "Gem");
-        BlockDefinition block = new BlockDefinition("lamp.png", "灯", "Lamp");
-        TabPosition gemPosition = gem.getTabPositions().getFirst();
-        TabPosition blockPosition = block.item.getTabPositions().getFirst();
-        check(gemPosition.getTab() == ItemTab.INGREDIENTS, "材料默认分类错误");
-        check("minecraft:diamond".equals(gemPosition.getAnchor()), "材料默认位置错误");
-        check(blockPosition.getTab() == ItemTab.BUILDING_BLOCKS, "方块默认分类错误");
-        check("minecraft:diamond_block".equals(blockPosition.getAnchor()), "方块默认位置错误");
-
-        // 指定栏尾时不沿用默认的钻石或钻石块位置
-        gem.inTab(ItemTab.INGREDIENTS);
-        block.item.inTab(ItemTab.BUILDING_BLOCKS);
-        check(gem.getTabPositions().getFirst().getAnchor() == null, "原材料栏末尾设置失效");
-        check(block.item.getTabPositions().getFirst().getAnchor() == null, "建筑方块栏末尾设置失效");
-        check(gem.getTabPositions().size() == 1, "同一个栏不应登记两次");
-    }
-
-    /** 多个栏独立设置，同一栏再次设置只替换该栏的位置 */
-    private static void checkMultipleTabs() {
-        BlockDefinition block = new BlockDefinition("lamp.png", "灯", "Lamp");
-        ItemDefinition lamp = block.item;
-        lamp.beforeItem(ItemTab.REDSTONE_BLOCKS, "minecraft:redstone_lamp");
-        check(lamp.getTabPositions().size() == 1, "不应保留未选择的建筑方块栏");
-        TabPosition first = lamp.getTabPositions().getFirst();
-        check(first.getTab() == ItemTab.REDSTONE_BLOCKS && first.isBeforeAnchor(), "红石栏前置设置失效");
-
-        lamp.afterItem(ItemTab.BUILDING_BLOCKS, "minecraft:diamond_block");
-        lamp.inTab(ItemTab.REDSTONE_BLOCKS);
-        lamp.afterItem(ItemTab.REDSTONE_BLOCKS, "sapphirelogic:sapphire");
-        check(lamp.getTabPositions().size() == 2, "同栏设置重复或跨栏设置丢失");
-        for (TabPosition position : lamp.getTabPositions()) {
-            if (position.getTab() == ItemTab.REDSTONE_BLOCKS) {
-                check("sapphirelogic:sapphire".equals(position.getAnchor()), "红石栏的参照物未更新");
-                check(!position.isBeforeAnchor(), "最后一次设置应当排在后面");
-            } else {
-                check(position.getTab() == ItemTab.BUILDING_BLOCKS, "建筑方块栏丢失");
-                check("minecraft:diamond_block".equals(position.getAnchor()), "其他栏的位置被覆盖");
-            }
-        }
-        check(lamp.getSettings() == null, "调整位置不应改变物品属性");
-    }
-
-    /** 无效的参照物不能覆盖上一次正确的设置 */
-    private static void checkInvalidAnchor() {
+        BlockDefinition lamp = new BlockDefinition("lamp.png", "灯", "Lamp");
         ItemDefinition wire = new ItemDefinition("wire.png", "线", "Wire");
-        wire.inTab(ItemTab.REDSTONE_BLOCKS);
+        check(gem.comparePosition(lamp.item) == 0, "未配置的物品应保留登记顺序");
+        lamp.item.inSection(CreativeSection.SIGNALS, 10);
+        gem.inSection(CreativeSection.MINERALS, 30);
+        wire.inSection(CreativeSection.SIGNALS, 5);
+        check(gem.category() == CreativeCategory.NATURE, "矿石应独立进入自然与装饰栏");
+        check(wire.category() == CreativeCategory.CIRCUITS, "线路必须进入蓝晶电路栏");
+        ItemDefinition bench = new ItemDefinition("bench.png", "装配台", "Bench");
+        bench.inSection(CreativeSection.MACHINES);
+        check(bench.category() == CreativeCategory.MACHINES, "装配台应进入功能机械栏");
+        ItemDefinition gate = new ItemDefinition("gate.png", "逻辑门", "Gate");
+        gate.inSection(CreativeSection.GATES, 1);
+        check(wire.comparePosition(gate) < 0, "同一栏内分组应优先于序号");
+        check(wire.comparePosition(lamp.item) < 0, "同组物品的序号没有生效");
+        wire.inSection(CreativeSection.SIGNALS);
+        check(wire.comparePosition(lamp.item) > 0, "省略序号应追加到组尾");
         try {
-            wire.afterItem(ItemTab.REDSTONE_BLOCKS, "红石粉");
-        } catch (IllegalArgumentException error) {
-            check(wire.getTabPositions().getFirst().getAnchor() == null, "错误输入不应改变位置");
-            return;
+            wire.inSection(CreativeSection.SIGNALS, -1);
+            throw new AssertionError("负序号必须被拒绝");
+        } catch (IllegalArgumentException expected) {
+            check(wire.comparePosition(lamp.item) > 0, "错误输入不应污染原分组");
         }
-        throw new AssertionError("没有拒绝错误的物品 ID");
     }
 
     /** 核对普通物品和方块物品都能配置堆叠、闪光、稀有度、防火和说明 */
@@ -90,7 +72,7 @@ public final class BlockItemCheck {
         check(options.rarity == ItemDefinition.Rarity.EPIC, "稀有度丢失");
         check(block.id.equals(block.item.id), "方块和物品的 ID 不一致");
         check(block.item.modelTexture().equals("block/gem_block"), "方块物品错误地使用了普通物品贴图");
-        ItemDefinition.LoreLine description = block.item.getLore().getFirst();
+        ItemDefinition.LoreLine description = block.item.getLore().get(0);
         check(description.chinese.equals("中文说明"), "中文说明丢失");
         check(description.english.equals("English description"), "英文说明丢失");
         check(gem.getSettings().stackSize == 32, "普通物品被方块的设置影响");

@@ -1,0 +1,240 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "sapphirelogic:block/insulating_cover",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "north_south|north_west|north_east"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/sapphire_wire_north",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "east_west|north_east|south_east"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/sapphire_wire_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lower": "north_south|south_west|south_east"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/sapphire_wire_south",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "east_west|south_west|north_west"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/sapphire_wire_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lower": "north_south"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/sapphire_wire_middle",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "north_south",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_across",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lower": "east_west"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/sapphire_wire_across",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lower": "east_west",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_straight",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "south_west"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/sapphire_wire_dot",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "south_west",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_bend",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "south_west",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_north",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "south_west",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lower": "north_west"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/sapphire_wire_dot",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "north_west",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_bend",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "lower": "north_west",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_east",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lower": "north_west",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_south",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "north_east"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/sapphire_wire_dot",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "north_east",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_bend",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "lower": "north_east",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_south",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "north_east",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_west",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lower": "south_east"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/sapphire_wire_dot",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "south_east",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_bend",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lower": "south_east",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_north",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "lower": "south_east",
+        "top": "sapphire|redstone"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/crossing_west",
+        "y": 270
+      }
+    }
+  ]
+}

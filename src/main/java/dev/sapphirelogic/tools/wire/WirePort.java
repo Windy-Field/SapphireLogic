@@ -5,7 +5,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** 可以和蓝晶线相接的方块，端口朝向以方块自己为参照 */
 public interface WirePort {
-    /** 该面是否有可连接的端子 */
+    /** 判断这个面能否接蓝晶线 */
     default boolean connects(BlockState state, Direction face) {
         return true;
     }

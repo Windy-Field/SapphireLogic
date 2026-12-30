@@ -1,7 +1,0 @@
-{
-  "parent": "sapphirelogic:block/redstone_jack",
-  "textures": {
-    "contact": "sapphirelogic:block/sapphire_block",
-    "center": "#contact"
-  }
-}

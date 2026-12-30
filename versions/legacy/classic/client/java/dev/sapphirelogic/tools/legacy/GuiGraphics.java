@@ -2,7 +2,6 @@ package dev.sapphirelogic.tools.legacy;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.network.chat.Component;
@@ -21,16 +20,6 @@ public final class GuiGraphics {
     /** 供预览图按比例缩放 */
     public PoseStack pose() {
         return pose;
-    }
-
-    /** 读取缩放后的屏幕宽度 */
-    public int guiWidth() {
-        return Minecraft.getInstance().getWindow().getGuiScaledWidth();
-    }
-
-    /** 读取缩放后的屏幕高度 */
-    public int guiHeight() {
-        return Minecraft.getInstance().getWindow().getGuiScaledHeight();
     }
 
     /** 绘制物品时保留界面原点 */

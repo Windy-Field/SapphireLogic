@@ -16,8 +16,8 @@ import java.util.function.Predicate;
 public final class OreGeneration {
     /** 新矿物由服务索引自动发现，启动时只登记放置规则 */
     public static void initialize() {
-        ClassLoader loader = DustOreModule.class.getClassLoader();
-        for (DustOreModule ore : ServiceLoader.load(DustOreModule.class, loader)) {
+        ClassLoader loader = GemOreModule.class.getClassLoader();
+        for (GemOreModule ore : ServiceLoader.load(GemOreModule.class, loader)) {
             for (OreLayer layer : OreLayer.values()) {
                 register(ore, layer);
             }
@@ -25,7 +25,7 @@ public final class OreGeneration {
     }
 
     /** 普通地形和冰洞分别匹配对应的红石分布，不改动已有红石生成项 */
-    private static void register(DustOreModule ore, OreLayer layer) {
+    private static void register(GemOreModule ore, OreLayer layer) {
         Identifier vanilla = Identifier.withDefaultNamespace(layer.placement("redstone"));
         Identifier id = Identifier.fromNamespaceAndPath(SapphireLogic.MOD_ID, layer.placement(ore.material));
         ResourceKey<PlacedFeature> key = ResourceKey.create(Registries.PLACED_FEATURE, id);

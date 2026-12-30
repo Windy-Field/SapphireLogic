@@ -2,16 +2,14 @@ package dev.sapphirelogic.tools.converter;
 
 import com.google.gson.JsonObject;
 import dev.sapphirelogic.tools.JsonFiles;
+import dev.sapphirelogic.tools.block.BlockModels;
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
 /** 共用转换器的方向和模式，具体设备只定义哪些数值可以共用外观 */
-public abstract class ConverterModels {
+public abstract class ConverterModels implements BlockModels {
     private static final String[] DIRECTIONS = {"north", "east", "south", "west"};
-
-    /** 返回方块的注册名 */
-    public abstract String id();
 
     /** 为当前模式和电平选择一张模型 */
     protected abstract String modelName(boolean encoding, int value);
@@ -20,6 +18,7 @@ public abstract class ConverterModels {
     protected abstract void textures(JsonObject faces, String prefix, boolean encoding, int value);
 
     /** 每个状态都能找到模型，同名模型只生成一次 */
+    @Override
     public final void write(JsonFiles assets, String namespace) throws IOException {
         String prefix = namespace + ":block/";
         JsonObject variants = new JsonObject();

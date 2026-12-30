@@ -52,13 +52,16 @@ dependencies {
 
 ext.viewerRoot = projectDir
 apply from: 'gradle/viewers.gradle'
+apply from: 'gradle/editionSettings.gradle'
 
 // 打包时把工程版本和依赖版本填入模组说明文件
 processResources {
     def versions = [
         modVersion: project.version,
         minecraftVersion: project.minecraft_version,
-        loaderVersion: project.loader_version
+        loaderVersion: project.loader_version,
+        editionName: project.editionName,
+        editionDescription: project.editionDescription
     ]
     inputs.properties(versions)
     filesMatching('fabric.mod.json') {
@@ -73,8 +76,11 @@ java {
     withSourcesJar()
 }
 
+apply from: 'gradle/reader.gradle'
+
 // 让启动游戏、打包和导出源码共用同一套物品配置
 apply from: 'gradle/itemResources.gradle'
+apply from: 'gradle/handbook.gradle'
 
 // 独立编译回归检查，不把测试物品和检查代码放进发布包
 sourceSets.create('verification')
@@ -125,7 +131,7 @@ def workbenchCheck = tasks.register('checkWorkbenches', JavaExec) {
 // 用当前开发版本的原版数据校验矿石分布和掉落规则
 def oreCheck = tasks.register('checkOres', JavaExec) {
     group = 'verification'
-    description = '对照原版红石矿检查蓝晶矿石和深层蓝晶矿石'
+    description = '验证两种矿石的红石矿分布、钻石矿掉落与烧炼'
     classpath = sourceSets.verification.runtimeClasspath + sourceSets.main.output + sourceSets.main.compileClasspath
     mainClass = 'dev.sapphirelogic.tools.ore.OreResourceCheck'
 }
@@ -141,6 +147,16 @@ tasks.named('check') {
 // 让 IDEA 跳过原版资料和 JDK 的索引，避免干扰模组代码搜索
 idea.module.excludeDirs.add(file('vanilla'))
 idea.module.excludeDirs.add(file('.tools'))
+
+// 两个版别和开发客户端都读取这些检查脚本，规则变化时需要重新验证安装包
+ext.archiveChecks = files('packaging/inspect_jar.py', 'packaging/archive_checks.py',
+        'packaging/wire_checks.py', 'packaging/basic_checks.py')
+
+// 开发客户端和本地服务端自动带上同一版本的谐振界
+apply from: 'design/resonance/resonance.gradle'
+
+// 两个成品共用相同的电路与读带机，只有组合版内嵌谐振界
+apply from: 'gradle/editions.gradle'
 
 // 只有执行 buildAll 时才构建其他游戏版本
 apply from: 'gradle/buildAll.gradle'

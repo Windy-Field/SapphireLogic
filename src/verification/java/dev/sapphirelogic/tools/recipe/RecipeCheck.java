@@ -34,6 +34,9 @@ public final class RecipeCheck {
         check(Map.of("C", "minecraft:copper_ingot").equals(wire.fields.get("key")), "精铜丝只用铜锭");
         Map<String, Object> output = Map.of("id", "sapphirelogic:copper_wire", "count", 4);
         check(output.equals(wire.fields.get("result")), "每次制作四卷精铜丝");
+        Map<?, ?> product = (Map<?, ?>) wire.fields.get("result");
+        List<?> order = List.copyOf(product.keySet());
+        check(order.equals(List.of("id", "count")), "先写产物 ID，再写数量");
         check("minecraft:copper_ingot".equals(wire.unlockItem), "拿到铜锭后解锁配方");
 
         RecipeData contact = recipes.getLast();

@@ -1,5 +1,8 @@
 package dev.sapphirelogic.tools.wire;
 
+import dev.sapphirelogic.content.converter.SignalPost;
+import dev.sapphirelogic.tools.signal.SignalClock;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -7,7 +10,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -27,8 +29,19 @@ public final class WireNetwork {
 
     /** 所有维度共用事件入口，待处理的坐标按世界分开保存 */
     public static void initialize() {
+        CrossingBlock.initialize();
         WireEvents.initialize();
+        WireLayers.initialize();
+        UseBlockCallback.EVENT.register(new PostControls());
+        ShockEffect.initialize();
         WireChunks.initialize();
+    }
+
+    /** 等方块放稳后再读电平，避免在放置过程中改写另一半门的状态 */
+    public static void placed(ServerLevel level, BlockPos pos, BlockState state) {
+        if (SwitchSignals.needsInput(state)) {
+            mark(level, pos);
+        }
     }
 
     /** 记录变化的位置，使用不可变坐标，防止游戏重复使用可变坐标时记错位置 */
@@ -74,10 +87,11 @@ public final class WireNetwork {
             return;
         }
         ServerLevel server = (ServerLevel) level;
-        if (!updating.add(server)) {
+        if (SignalClock.publishing(server) || !updating.add(server)) {
             return;
         }
         try {
+            WireRecovery.refresh(server);
             int rounds = 0;
             while (pending.containsKey(server) && rounds < MAX_UPDATE_ROUNDS) {
                 rounds = rounds + 1;
@@ -89,19 +103,35 @@ public final class WireNetwork {
         }
     }
 
-    /** 每个分支先计算电平，再通知周围的设备 */
+    /** 同一层沿整条线寻找电源，另一层需要单独检查 */
     private void update(ServerLevel level, Set<BlockPos> changes) {
-        Set<BlockPos> visited = new HashSet<>();
+        Set<WireChannel> visited = new HashSet<>();
+        Set<BlockPos> checkedPosts = new HashSet<>();
         Map<BlockPos, BlockPos> receivers = new LinkedHashMap<>();
         for (BlockPos pos : changes) {
-            if (visited.contains(pos) || !SapphireSignal.loaded(level, pos)) {
+            if (!SapphireSignal.loaded(level, pos)) {
                 continue;
             }
             BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof SapphireWireBlock) {
-                updateLine(level, pos, visited, receivers);
+            if (state.getBlock() instanceof SapphireWireBlock || state.getBlock() instanceof CrossingBlock) {
+                updateLine(level, new WireChannel(pos, false), visited, receivers);
+                if (state.getBlock() instanceof CrossingBlock) {
+                    CrossingBlock.Surface top = state.getValue(CrossingBlock.TOP);
+                    if (top == CrossingBlock.Surface.SAPPHIRE) {
+                        updateLine(level, new WireChannel(pos, true), visited, receivers);
+                    } else if (top == CrossingBlock.Surface.REDSTONE) {
+                        CrossingRedstone.refresh(level, pos, receivers);
+                    }
+                }
+            } else if (state.getBlock() instanceof SignalPost) {
+                PostLine.update(level, pos, checkedPosts, receivers);
             } else if (state.getBlock() instanceof WirePort) {
                 receivers.putIfAbsent(pos, pos);
+            } else if (SwitchSignals.needsInput(state)) {
+                BlockPos wire = SwitchSignals.activeWire(level, pos);
+                if (wire != null) {
+                    receivers.putIfAbsent(pos, wire);
+                }
             }
         }
 
@@ -115,52 +145,64 @@ public final class WireNetwork {
         }
     }
 
-    /** 广度优先搜索整段蓝晶线，找到一个电源后仍要走完所有分支 */
-    private void updateLine(ServerLevel level, BlockPos start, Set<BlockPos> visited,
+    /** 依次展开每段线的出口，同一交叉点从不同层经过时保留两份记录 */
+    private void updateLine(ServerLevel level, WireChannel start, Set<WireChannel> visited,
                             Map<BlockPos, BlockPos> receivers) {
-        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
-        List<BlockPos> line = new ArrayList<>();
+        if (!visited.add(start)) {
+            return;
+        }
+        List<WireChannel> line = new ArrayList<>();
         boolean powered = false;
-        queue.add(start);
-        visited.add(start);
-        while (!queue.isEmpty()) {
-            BlockPos pos = queue.removeFirst();
-            line.add(pos);
-            if (!powered && hasSource(level, pos)) {
+        line.add(start);
+        for (int index = 0; index < line.size(); index = index + 1) {
+            WireChannel wire = line.get(index);
+            BlockState state = level.getBlockState(wire.pos());
+            if (!powered && hasSource(level, wire, state)) {
                 powered = true;
             }
             for (Direction side : Direction.Plane.HORIZONTAL) {
-                BlockPos next = WireLayout.wireNeighbor(level, pos, side);
+                WireChannel next = wire.next(level, state, side);
                 if (next != null && visited.add(next)) {
-                    queue.addLast(next);
+                    line.add(next);
                 }
             }
         }
-        for (BlockPos pos : line) {
-            apply(level, pos, powered, receivers);
+        for (WireChannel wire : line) {
+            apply(level, wire, powered, receivers);
         }
     }
 
-    /** 只认相邻设备和端口的输出，忽略线路上一次保存的电平 */
-    private boolean hasSource(ServerLevel level, BlockPos pos) {
+    /** 只认本层接到的设备输出，忽略相邻粉线保留的旧电平 */
+    private boolean hasSource(ServerLevel level, WireChannel wire, BlockState state) {
+        BlockPos pos = wire.pos();
         for (Direction side : Direction.values()) {
+            if (!wire.accepts(state, side)) {
+                continue;
+            }
             BlockPos next = pos.relative(side);
-            if (SapphireSignal.loaded(level, next) && SwitchSignals.suppliesWire(level, next, side)) {
+            if (!SapphireSignal.loaded(level, next) || !SwitchSignals.suppliesWire(level, next, side)) {
+                continue;
+            }
+            if (!RegisterLanes.separated(level, pos, next, side)) {
                 return true;
             }
         }
         return false;
     }
 
-    /** 只改变电平，连接形状不变，无需让线和线之间递归发送更新 */
-    private void apply(ServerLevel level, BlockPos pos, boolean powered, Map<BlockPos, BlockPos> receivers) {
+    /** 更新时重新取方块，避免上层的写入覆盖刚刚算出的下层电平 */
+    private void apply(ServerLevel level, WireChannel wire, boolean powered, Map<BlockPos, BlockPos> receivers) {
+        BlockPos pos = wire.pos();
         BlockState state = level.getBlockState(pos);
-        if (state.getValue(SapphireWireBlock.POWERED) == powered) {
+        BlockState updated = wire.power(state, powered);
+        if (state == updated) {
             return;
         }
-        BlockState updated = state.setValue(SapphireWireBlock.POWERED, powered);
         level.setBlock(pos, updated, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         for (Direction side : Direction.values()) {
+            if (!wire.accepts(state, side)) {
+                continue;
+            }
             BlockPos next = pos.relative(side);
             if (SapphireSignal.loaded(level, next) && SwitchSignals.needsUpdate(level.getBlockState(next))) {
                 receivers.put(next, pos);

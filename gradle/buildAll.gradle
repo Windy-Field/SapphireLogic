@@ -1,7 +1,14 @@
+import groovy.json.JsonSlurper
+import java.util.zip.ZipFile
+import javax.imageio.ImageIO
+import java.awt.Color
+import java.awt.image.BufferedImage
+
 // 主工程的版本号作为本次整套安装包的版本号
 def releaseVersion = project.version.toString()
-def gameVersions = ['1.21.1', '1.20.1', '1.19.4', '1.19.2', '1.18.2']
-def installFiles = [tasks.named('jar').get().archiveFile]
+def versions = new JsonSlurper().parse(file('packaging/versions.json'))
+def gameVersions = versions.basic - [project.minecraft_version]
+def installFiles = [project.editionFiles.basic]
 def previousBuild = tasks.named('build')
 
 // 每个游戏版本使用独立的 Loom 工程，按顺序构建以限制内存占用
@@ -17,22 +24,247 @@ for (String gameVersion in gameVersions) {
         startParameter.projectProperties = [version: releaseVersion]
     }
     previousBuild = versionBuild
-    installFiles.add(new File(folder, "build/libs/sapphirelogic-${releaseVersion}+${gameVersion}.jar"))
+    installFiles.add(new File(folder, "build/libs/sapphirelogic-basic-${releaseVersion}+${gameVersion}.jar"))
 }
 
 // 全部检查和打包成功后才更新安装目录，避免混入旧版和源码包
-def expectedFiles = files(installFiles)
-tasks.register('buildAll', Sync) {
-    group = 'build'
-    description = '检查并构建所有 Fabric 版本，将安装包集中到 build/releases'
-    dependsOn(previousBuild)
-    from(expectedFiles)
-    into(layout.buildDirectory.dir('releases'))
-    doFirst {
-        for (File jarFile in expectedFiles) {
-            if (!jarFile.isFile()) {
-                throw new GradleException("未找到安装包 ${jarFile}")
+def basicFiles = files(installFiles)
+def combinedFile = project.editionFiles.combined
+def expectedFiles = files(basicFiles, combinedFile)
+def verifySet = tasks.create('verifyEditionSet', Exec)
+verifySet.group = 'verification'
+verifySet.dependsOn(previousBuild, 'buildEditions', 'verifyResonance')
+verifySet.commandLine('python', '-B', file('packaging/distribution.py'), releaseVersion)
+verifySet.args(expectedFiles.files)
+
+def basic = copySpec()
+basic.from(basicFiles)
+basic.into('basic')
+def combined = copySpec()
+combined.from(combinedFile)
+combined.into('combined')
+
+def release = tasks.create('buildAll', Sync)
+release.group = 'build'
+release.description = '构建并检查两个版别，分别输出到 build/releases/basic 和 combined'
+release.dependsOn(verifySet)
+release.with(basic, combined)
+release.into(layout.buildDirectory.dir('releases'))
+release.doFirst(new CheckDistribution(expectedFiles))
+
+// 在覆盖上一次安装包之前，检查各版本真正写进 JAR 的资源
+class CheckDistribution implements Action<Task> {
+    private static final String GEM = "sapphirelogic:sapphire"
+    private static final String DUST = "sapphirelogic:sapphire_dust"
+    private static final String BLOCK = "sapphirelogic:sapphire_block"
+    private final FileCollection jars
+
+    // 包名和路径由各版本的 Gradle 工程提供
+    CheckDistribution(FileCollection files) {
+        jars = files
+    }
+
+    // 逐个打开成品，不依赖某一版配方生成器内部的表示
+    void execute(Task task) {
+        for (File file in jars) {
+            if (!file.isFile()) {
+                throw new GradleException("未找到安装包 " + file)
+            }
+            ZipFile archive = new ZipFile(file)
+            try {
+                inspect(archive)
+            } finally {
+                archive.close()
             }
         }
     }
+
+    // 旧版使用 recipes 目录，新版使用 recipe 目录
+    private void inspect(ZipFile archive) {
+        checkIcons(archive)
+        boolean grinding = false
+        boolean recovery = false
+        for (def entry in archive.entries()) {
+            String name = entry.name
+            if (!name.endsWith(".json")) {
+                continue
+            }
+            if (name.startsWith("assets/sapphirelogic/lang/")) {
+                checkLanguage(read(archive, entry), name)
+            }
+            if (!name.startsWith("data/sapphirelogic/recipe")) {
+                continue
+            }
+            def recipe = read(archive, entry)
+            String result = itemName(recipe.result)
+            if (result == GEM || result == BLOCK) {
+                checkMaterials(recipe, name)
+            }
+            if (name.endsWith("/sapphire_dust.json")) {
+                grinding = singleIngredient(recipe, GEM, DUST, 4)
+            }
+            if (name.endsWith("/sapphire_from_sapphire_block.json")) {
+                recovery = singleIngredient(recipe, BLOCK, GEM, 9)
+            }
+        }
+        if (!grinding || !recovery) {
+            throw new GradleException("蓝宝石研磨或拆块配方有误 " + archive.name)
+        }
+    }
+
+    // 宝石与粉末共用基线，确认原尺寸的轮廓再复制到六版发布目录
+    private void checkIcons(ZipFile archive) {
+        def gemImage = sprite(archive, "sapphire")
+        def powderImage = sprite(archive, "sapphire_dust")
+        for (int row = 0; row < 16; row = row + 1) {
+            for (int column = 0; column < 16; column = column + 1) {
+                int alpha = opacity(gemImage, column, row)
+                if (alpha == 255 && opacity(gemImage, 15 - column, row) != alpha) {
+                    throw new GradleException("蓝宝石左右切角不对称")
+                }
+                if (row >= 3 && row <= 13 && alpha != (opacity(gemImage, column, 16 - row))) {
+                    throw new GradleException("蓝宝石上下切角不对称")
+                }
+            }
+        }
+        checkSize(gemImage, "蓝宝石", 3, 12)
+        checkSize(powderImage, "蓝晶粉", 2, 13)
+        checkCover(sprite(archive, "insulating_cover"))
+        sprite(archive, "sapphire_delay")
+    }
+
+    // 盖板正对玩家，四边各留一格透明边距，避免再次导出成倾斜的薄片
+    private void checkCover(BufferedImage cover) {
+        for (int row = 0; row < cover.height; row = row + 1) {
+            for (int column = 0; column < cover.width; column = column + 1) {
+                boolean border = row == 0 || column == 0 || row == cover.height - 1 || column == cover.width - 1
+                int expected = 255
+                if (border) {
+                    expected = 0
+                }
+                if (opacity(cover, column, row) != expected) {
+                    throw new GradleException("绝缘盖板的正方形轮廓或边距错误")
+                }
+            }
+        }
+    }
+
+    // 只比较像素的透明度，不要求两侧的高光和阴影一致
+    private int opacity(BufferedImage image, int column, int row) {
+        Color color = new Color(image.getRGB(column, row), true)
+        return color.alpha
+    }
+
+    // 读取真实打进 JAR 的 16 像素图标，保留透明边距
+    private BufferedImage sprite(ZipFile archive, String name) {
+        String path = "assets/sapphirelogic/textures/item/" + name + ".png"
+        InputStream stream = archive.getInputStream(archive.getEntry(path))
+        try {
+            def image = ImageIO.read(stream)
+            if (image == null || image.width != 16 || image.height != 16) {
+                throw new GradleException("物品贴图尺寸应为 16 × 16 " + name)
+            }
+            return image
+        } finally {
+            stream.close()
+        }
+    }
+
+    // 两个图标都从第 4 行画到第 14 行，排除半透明毛边
+    private void checkSize(BufferedImage image, String label, int left, int right) {
+        int minX = 16
+        int maxX = -1
+        int minY = 16
+        int maxY = -1
+        for (int y = 0; y < 16; y = y + 1) {
+            for (int x = 0; x < 16; x = x + 1) {
+                int alpha = opacity(image, x, y)
+                if (alpha == 255) {
+                    minX = Math.min(minX, x)
+                    maxX = Math.max(maxX, x)
+                    minY = Math.min(minY, y)
+                    maxY = Math.max(maxY, y)
+                } else if (alpha != 0) {
+                    throw new GradleException("图标中有半透明像素 " + label)
+                }
+            }
+        }
+        if (minX != left || maxX != right || minY != 3 || maxY != 13) {
+            throw new GradleException("图标边缘偏移 " + label)
+        }
+    }
+
+    // 原料和产物在不同版本中可能是字符串，也可能是含 id 或 item 的对象
+    private String itemName(def value) {
+        if (value instanceof Map) {
+            if (value.containsKey("id")) {
+                return value.id
+            }
+            return value.item
+        }
+        if (value instanceof String) {
+            return value
+        }
+        return ""
+    }
+
+    // 研磨和拆块都只放一种原料
+    private boolean singleIngredient(def recipe, String input, String output, int amount) {
+        if (recipe.type != "minecraft:crafting_shapeless" || recipe.ingredients.size() != 1) {
+            return false
+        }
+        return itemName(recipe.ingredients[0]) == input && itemName(recipe.result) == output && recipe.result.count == amount
+    }
+
+    // 产物是宝石或宝石块时，配方不能接受蓝晶粉或含蓝晶粉的替代标签
+    private void checkMaterials(def recipe, String name) {
+        for (def entry in recipe.entrySet()) {
+            if (entry.key == "result") {
+                continue
+            }
+            String value = entry.value.toString()
+            if (value.contains(DUST) || value.contains("dusts/sapphire") || value.contains("alternatives/sapphire_dust")) {
+                throw new GradleException("蓝晶粉不可还原蓝宝石 " + name)
+            }
+        }
+    }
+
+    // 名称、悬浮说明和界面提示都以文字或数值收尾
+    private void checkLanguage(def entries, String name) {
+        for (def entry in entries.entrySet()) {
+            String text = entry.value.toString().trim()
+            if (text.endsWith("。") || text.endsWith(".")) {
+                throw new GradleException("提示末尾有句号 " + name + " " + entry.key)
+            }
+        }
+    }
+
+    // 用 UTF-8 读取资源，解析后立即关闭文件流
+    private Object read(ZipFile archive, def entry) {
+        InputStream stream = archive.getInputStream(entry)
+        try {
+            return new JsonSlurper().parse(stream, "UTF-8")
+        } finally {
+            stream.close()
+        }
+    }
 }
+
+// 本地预演不会连接 GitHub，只验证安装包、草稿流程与下载说明
+def releaseCheck = tasks.create('checkRelease', Exec)
+releaseCheck.group = 'verification'
+releaseCheck.dependsOn('buildAll')
+releaseCheck.commandLine('python', '-B', file('packaging/check_release.py'), releaseVersion)
+
+def preview = tasks.create('prepareRelease', Exec)
+preview.group = 'distribution'
+preview.description = '离线检查全部安装包并生成本地发布说明和校验清单'
+preview.dependsOn(releaseCheck)
+preview.commandLine('python', '-B', file('packaging/release.py'), releaseVersion)
+
+// 只有显式执行 publishRelease 才会写入远程仓库
+def publish = tasks.create('publishRelease', Exec)
+publish.group = 'distribution'
+publish.description = '在同一条 GitHub Release 发布基础版与组合版'
+publish.dependsOn(preview)
+publish.commandLine('python', '-B', file('packaging/release.py'), releaseVersion, '--publish')

@@ -1,6 +1,6 @@
 // 工程和菜单使用 SapphireLogic，发布文件用小写名称并标明适用的游戏版本
 base {
-    archivesName = 'sapphirelogic'
+    archivesName = 'sapphirelogic-basic'
 }
 
 project.tasks.withType(AbstractArchiveTask).configureEach {
@@ -48,13 +48,16 @@ dependencies {
 
 ext.viewerRoot = file('../..')
 apply from: '../../gradle/viewers.gradle'
+apply from: '../../gradle/editionSettings.gradle'
 
 // 打包时把工程版本和依赖版本填入模组说明文件
 processResources {
     def versions = [
         modVersion: project.version,
         minecraftVersion: project.minecraft_version,
-        loaderVersion: project.loader_version
+        loaderVersion: project.loader_version,
+        editionName: project.editionName,
+        editionDescription: project.editionDescription
     ]
     inputs.properties(versions)
     filesMatching('fabric.mod.json') {
@@ -77,6 +80,8 @@ java {
     withSourcesJar()
 }
 
+apply from: '../../gradle/reader.gradle'
+
 // 各版本只维护自己的差异。优先读取版本目录，最后从主工程补齐通用逻辑和材质
 def shared = file('../legacy')
 def original = file('../../src')
@@ -97,7 +102,9 @@ def collectSources = tasks.register('collectSources', Sync) {
     // 1.21.1 起，原版数据包把掉落表目录改成了单数
     if (gameJava == 17) {
         from(original) {
-            exclude 'main/resources/data/sapphirelogic/loot_table/**'
+        exclude 'main/resources/data/sapphirelogic/loot_table/**'
+        // 这几版还没有狼铠，保留通用的护甲、附魔和抗性标签
+        exclude 'main/resources/data/minecraft/tags/damage_type/bypasses_wolf_armor.json'
         }
         from(new File(original, 'main/resources/data/sapphirelogic/loot_table')) {
             into 'main/resources/data/sapphirelogic/loot_tables'
@@ -106,16 +113,21 @@ def collectSources = tasks.register('collectSources', Sync) {
         from(original)
     }
     if (usesOldRegistry) {
+        exclude 'main/resources/data/sapphirelogic/damage_type/**'
+        exclude 'main/resources/data/minecraft/tags/damage_type/**'
         exclude 'client/java/**/tools/ore/**'
         exclude 'client/java/**/SpriteSourceAccess.java'
         exclude 'main/resources/assets/minecraft/atlases/blocks.json'
     }
     // 1.21.1 及更早版本由游戏自己同步配方
     exclude 'main/java/**/ViewerRecipeSync.java'
+    // 旧版在同一个方块颜色回调中区分两层，新版才用独立的上层染色源
+    exclude 'client/java/**/CrossingTint.java'
     into(merged)
 }
 // 让启动游戏、打包和导出源码共用同一套物品配置
 apply from: '../legacy/itemResources.gradle'
+apply from: '../../gradle/handbook.gradle'
 apply from: '../legacy/names.gradle'
 
 // 独立编译回归检查，不把测试物品和检查代码放进发布包
@@ -167,7 +179,7 @@ def workbenchCheck = tasks.register('checkWorkbenches', JavaExec) {
 // 用当前开发版本的原版数据校验矿石分布和掉落规则
 def oreCheck = tasks.register('checkOres', JavaExec) {
     group = 'verification'
-    description = '对照原版红石矿检查蓝晶矿石和深层蓝晶矿石'
+    description = '验证两种矿石的红石矿分布、钻石矿掉落与烧炼'
     classpath = sourceSets.verification.runtimeClasspath + sourceSets.main.output + sourceSets.main.compileClasspath
     mainClass = 'dev.sapphirelogic.tools.ore.OreResourceCheck'
 }

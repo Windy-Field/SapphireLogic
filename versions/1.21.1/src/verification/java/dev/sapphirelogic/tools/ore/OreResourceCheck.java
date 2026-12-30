@@ -17,16 +17,16 @@ public final class OreResourceCheck {
         compare("worldgen/configured_feature/ore_redstone");
         compare("worldgen/placed_feature/ore_redstone");
         compare("worldgen/placed_feature/ore_redstone_lower");
-        compare("loot_table/blocks/redstone_ore");
-        compare("loot_table/blocks/deepslate_redstone_ore");
+        compare("loot_table/blocks/diamond_ore");
+        compare("loot_table/blocks/deepslate_diamond_ore");
         checkOreTags();
         checkCooking("smelting");
         checkCooking("blasting");
     }
 
-    /** 只换矿石、粉末和矿脉的注册名，其余条件、排列顺序和时运计算都应一致 */
+    /** 矿脉仍按红石分布，掉落和时运逐项对照当前游戏版本的钻石矿 */
     private static void compare(String path) throws IOException {
-        String target = path.replace("redstone", "sapphire");
+        String target = path.replace("redstone", "sapphire").replace("diamond", "sapphire");
         JsonObject original = read("minecraft", path);
         JsonObject actual = read("sapphirelogic", target);
         // 随机序列归各个模组自己管理，不要求两种矿石每次掉落数量相同
@@ -37,9 +37,11 @@ public final class OreResourceCheck {
         expected = expected.replace("minecraft:redstone_ore", "sapphirelogic:sapphire_ore");
         expected = expected.replace("minecraft:ice_cave_ore_redstone", "sapphirelogic:ice_cave_ore_sapphire");
         expected = expected.replace("minecraft:ore_redstone", "sapphirelogic:ore_sapphire");
-        expected = expected.replace("minecraft:redstone", "sapphirelogic:sapphire_dust");
+        expected = expected.replace("minecraft:deepslate_diamond_ore", "sapphirelogic:deepslate_sapphire_ore");
+        expected = expected.replace("minecraft:diamond_ore", "sapphirelogic:sapphire_ore");
+        expected = expected.replace("minecraft:diamond", "sapphirelogic:sapphire");
         if (!JsonParser.parseString(expected).equals(actual)) {
-            throw new AssertionError(target + " 与原版红石矿的规则不一致");
+            throw new AssertionError(target + " 与原版参考数据不一致 " + path);
         }
     }
 
@@ -50,6 +52,7 @@ public final class OreResourceCheck {
         }
         for (String type : List.of("block", "item")) {
             checkPair(read("c", "tags/" + type + "/ores/sapphire"), type);
+            checkPair(read("c", "tags/" + type + "/ore_rates/singular"), type);
             checkPair(read("sapphirelogic", "tags/" + type + "/sapphire_ores"), type);
         }
     }
@@ -67,7 +70,7 @@ public final class OreResourceCheck {
     /** 两种烧炼方式的产物、时间和经验都要与原版一致 */
     private static void checkCooking(String type) throws IOException {
         JsonObject vanilla = read("minecraft", "recipe/redstone_from_" + type + "_redstone_ore");
-        JsonObject recipe = read("sapphirelogic", "recipe/sapphire_dust_from_" + type);
+        JsonObject recipe = read("sapphirelogic", "recipe/sapphire_from_" + type);
         for (String field : List.of("type", "experience", "cookingtime")) {
             if (!vanilla.get(field).equals(recipe.get(field))) {
                 throw new AssertionError(type + " 的 " + field + " 不符合原版");
@@ -75,9 +78,9 @@ public final class OreResourceCheck {
         }
         JsonObject result = recipe.getAsJsonObject("result");
         if (!recipe.getAsJsonObject("ingredient").get("tag").getAsString().equals("sapphirelogic:sapphire_ores")
-                || !result.get("id").getAsString().equals("sapphirelogic:sapphire_dust")
+                || !result.get("id").getAsString().equals("sapphirelogic:sapphire")
                 || result.get("count").getAsInt() != 1) {
-            throw new AssertionError(type + " 应将一块矿石烧成一份蓝晶粉");
+            throw new AssertionError(type + " 应将一块矿石烧成一颗蓝宝石");
         }
     }
 

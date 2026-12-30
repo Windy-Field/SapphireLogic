@@ -1,96 +1,56 @@
 package dev.sapphirelogic.tools.item;
 
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput;
-import net.fabricmc.fabric.api.event.Event;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
-/** 普通物品和方块物品共用一张创造栏清单，每个用到的栏只注册一次事件 */
+/** 物品和方块物品共用一份顺序表，每件物品只进入自己的栏目 */
 public final class CreativeTabOrder {
-    private final Map<ItemTab, TabContents> tabs = new EnumMap<>(ItemTab.class);
+    private final Map<Item, ItemDefinition> definitions = new LinkedHashMap<>();
 
-    /** 每个栏目引用同一个已注册物品，各自记录前后位置 */
+    /** 相同物品只登记一次，同组同序号时保留登记顺序 */
     public void add(ItemDefinition definition, Item item) {
-        for (TabPosition position : definition.getTabPositions()) {
-            ItemTab tab = position.getTab();
-            if (!tabs.containsKey(tab)) {
-                tabs.put(tab, new TabContents());
-            }
-            TabContents contents = tabs.get(tab);
-            contents.items.put(item, position);
-        }
+        definitions.put(item, definition);
     }
 
-    /** 物品和方块都注册完成后，告诉 Fabric 每个栏需要插入哪些物品 */
+    /** 根据所属栏目筛选清单，组合版可以把植物和机器追加到对应栏目 */
+    public List<Item> ordered(CreativeCategory category) {
+        List<Item> items = new ArrayList<>();
+        for (Map.Entry<Item, ItemDefinition> entry : definitions.entrySet()) {
+            if (entry.getValue().category() == category) {
+                items.add(entry.getKey());
+            }
+        }
+        items.sort(this::compare);
+        return List.copyOf(items);
+    }
+
+    /** 注册本模组自己的三个栏目，其他模组和原版的栏目保持原状 */
     public void register() {
-        for (ItemTab tab : tabs.keySet()) {
-            Identifier id = Identifier.withDefaultNamespace(tab.path);
-            ResourceKey<CreativeModeTab> key = ResourceKey.create(Registries.CREATIVE_MODE_TAB, id);
-            Event<CreativeModeTabEvents.ModifyOutput> event = CreativeModeTabEvents.modifyOutputEvent(key);
-            event.register(tabs.get(tab));
+        for (CreativeCategory category : CreativeCategory.values()) {
+            List<Item> items = ordered(category);
+            if (!items.isEmpty()) {
+                Item icon = findIcon(category, items);
+                CreativePlatform.register(category, icon::getDefaultInstance, items);
+            }
         }
     }
 
-    /** 保存一个创造栏的登记顺序，每次刷新时重新计算前后位置 */
-    private static final class TabContents implements CreativeModeTabEvents.ModifyOutput {
-        private final Map<Item, TabPosition> items = new LinkedHashMap<>();
-
-        /** 参照物也在本模组的清单中时，等它先入栏再插入当前物品 */
-        @Override
-        public void modifyOutput(FabricCreativeModeTabOutput output) {
-            Map<Item, TabPosition> pending = new LinkedHashMap<>(items);
-            Map<Item, Item> lastAfter = new HashMap<>();
-            while (!pending.isEmpty()) {
-                int remaining = pending.size();
-                // 用副本遍历，放好一件就可以从待处理清单移除一件
-                for (Item item : new ArrayList<>(pending.keySet())) {
-                    TabPosition position = pending.get(item);
-                    Item anchor = findAnchor(position);
-                    if (pending.containsKey(anchor)) {
-                        continue;
-                    }
-                    insert(output, item, position, anchor, lastAfter);
-                    pending.remove(item);
-                }
-                if (remaining == pending.size()) {
-                    throw new IllegalArgumentException("创造栏中的物品互相引用，无法排序：" + pending.keySet());
-                }
+    /** 未配置图标时使用栏内第一项 */
+    private Item findIcon(CreativeCategory category, List<Item> items) {
+        for (Item item : items) {
+            if (definitions.get(item).id.equals(category.icon)) {
+                return item;
             }
         }
+        return items.get(0);
+    }
 
-        /** 参照物所属的模组未安装时，仍然让当前物品出现在栏末尾 */
-        private Item findAnchor(TabPosition position) {
-            String name = position.getAnchor();
-            if (name == null) {
-                return null;
-            }
-            Identifier id = Identifier.parse(name);
-            return BuiltInRegistries.ITEM.getOptional(id).orElse(null);
-        }
-
-        /** 多件物品都排在同一参照物后面时，接在上一件后面，避免顺序倒转 */
-        private void insert(FabricCreativeModeTabOutput output, Item item, TabPosition position,
-                            Item anchor, Map<Item, Item> lastAfter) {
-            if (anchor == null) {
-                output.accept(item);
-            } else if (position.isBeforeAnchor()) {
-                output.insertBefore(anchor, item);
-            } else {
-                Item previous = lastAfter.getOrDefault(anchor, anchor);
-                output.insertAfter(previous, item);
-                lastAfter.put(anchor, item);
-            }
-        }
+    /** 先按分组再看组内序号 */
+    private int compare(Item first, Item second) {
+        return definitions.get(first).comparePosition(definitions.get(second));
     }
 }

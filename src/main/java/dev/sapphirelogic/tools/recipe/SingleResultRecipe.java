@@ -1,5 +1,6 @@
 package dev.sapphirelogic.tools.recipe;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -28,7 +29,11 @@ public abstract class SingleResultRecipe extends Recipe {
         String unlock = items.resolveIngredient(name, unlockItem());
         Map<String, Object> fields = new LinkedHashMap<>();
         writeIngredients(fields, items);
-        fields.put("result", Map.of("id", output, "count", count));
+        // 固定产物字段的写入顺序，避免相同配方在两次构建中生成不同的 JSON
+        Map<String, Object> product = new LinkedHashMap<>();
+        product.put("id", output);
+        product.put("count", count);
+        fields.put("result", Collections.unmodifiableMap(product));
         if (items.isBlock(output)) {
             fields.put("category", blockCategory());
         }

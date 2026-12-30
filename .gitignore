@@ -10,6 +10,9 @@
 /.vscode/
 /bin/
 
+# 资源生成和本地校验留下的 Python 缓存
+__pycache__/
+
 # 各独立版本的缓存、测试世界及打包结果只保留在本地
 /versions/*/.gradle/
 /versions/*/.idea/

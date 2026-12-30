@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蓝晶逻辑 · 信号时序实测</title>
+<style>/* SIGNAL_STYLE */</style>
+</head>
+<body>
+<header>
+<div class="line"><strong>SAPPHIRELOGIC</strong><span>FABRIC　/　SIGNAL LAB</span></div>
+<div class="heading">
+<div><h1>信号时序实测</h1><p>同一份电路，换个方向或移一格，输出会改变吗？</p></div>
+<label>游戏版本<select id="version"></select></label>
+</div>
+<nav><a href="#wave">逐刻波形</a><a href="#turns">方向对照</a><a href="#map">位置对照</a><a href="#scope">测试范围</a></nav>
+</header>
+<main>
+<section id="wave">
+<div class="bar"><h2>逐刻波形</h2><span class="code" id="sample"></span></div>
+<div class="inputs">
+<label>实验<select id="case"></select></label>
+<label>输出朝向<select id="front"></select></label>
+<label>观察窗口<select id="period"></select></label>
+</div>
+<div id="plot" aria-label="每列为一个游戏刻，折线在高低电平间切换"></div>
+<div class="scrub"><label for="cursor" id="time">游戏刻</label><input id="cursor" type="range" min="0" max="9" value="4"><output id="values"></output></div>
+<p class="explain" id="note"></p>
+</section>
+<section id="turns">
+<div class="bar"><h2>旋转同一份电路</h2><span id="sites" class="code"></span></div>
+<p>格中数字是输出端检测到脉冲的电路数。单击实验名，查看该组实际波形。</p>
+<div class="scroll"><table>
+<thead><tr><th>实验与输入条件</th><th>北 ↑</th><th>东 →</th><th>南 ↓</th><th>西 ←</th></tr></thead>
+<tbody id="directions"></tbody>
+</table></div>
+<p class="fine">非门间距按两只门之间的粉线格数计算。上升沿检测器用拉杆持续供电，分别接一只或三只非门。异或门的两路理论上相同，这一行亮起代表有额外输出。</p>
+</section>
+<section id="map">
+<div class="bar"><h2>把接线电路移一格</h2><span class="code">16 × 16　/　区块内位置</span></div>
+<p>拉杆 Y 口接与门和或非门的 A 口，或非门把反相信号送回与门 B 口。点击方格查看原坐标、移动后坐标和两只门的预约先后。</p>
+<div class="inputs">
+<label>朝向<select id="mapFront"></select></label>
+<label>对照方式<select id="move"></select></label>
+</div>
+<div class="grid">
+<div><div id="matrix"></div><p class="fine">横向为 X 余数，纵向为 Z 余数。每格来自一个实际落点，绝对高度可能不同。每一对只施加选定的移动。</p></div>
+<div>
+<div id="metric"></div>
+<div class="legend"><span>两次无输出</span><span>两次有输出</span><span>移动后消失</span><span>移动后出现</span></div>
+<div id="inspect" aria-live="polite"></div>
+</div>
+</div>
+</section>
+<section id="scope">
+<h2>怎样看这些数字</h2>
+<p id="limits"></p>
+<div class="scroll"><table><thead><tr><th>版本</th><th>电路数</th><th>双输入门差异</th><th>东移改变</th><th>上移改变</th><th>南移改变</th></tr></thead><tbody id="versions"></tbody></table></div>
+<p>每次读取都发生在服务端。同一游戏刻内，先施加本轮输入，再读取门、线和设备的实际方块状态。图上每刻只取一个采样点，不能凭这一点判断刻内是否出现了瞬时变化。预约队列另存到 <code>queue.csv</code>。</p>
+<p>同刻释放实验用游戏预约队列生成短输入，普通按钮仍为 20 游戏刻。人工输入、控制组和竞争电路已分开记录。服务器的墙钟耗时不代表游戏逻辑需要的刻数。</p>
+<p class="fine">蓝线表示计算电平，橙线表示输出或亮灯。蓝晶灯熄灭有余亮，检查丢脉冲时请看门和粉线。图中所有数据都在本页内，无需连接网络。</p>
+</section>
+</main>
+<footer>蓝晶逻辑　/　服务端时序测试　<a href="#wave">回到波形 ↑</a></footer>
+<script id="data" type="application/json"><!-- SIGNAL_DATA --></script>
+<script>/* SIGNAL_SCRIPT */</script>
+</body></html>

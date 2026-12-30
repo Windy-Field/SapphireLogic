@@ -34,9 +34,9 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
     private int page;
     private int lastFill;
 
-    /** 三种视图共用材料槽和成品槽，只有预览页可以拨动拉杆 */
+    /** 大图占用整个工作区，只有预览页可以拨动拉杆 */
     private enum View {
-        PREVIEW, COSTS, TABLE
+        PREVIEW, COSTS, TABLE, DIAGRAM
     }
 
     /** 标题图标和预览区标题由每种设备自己选择 */
@@ -69,6 +69,10 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
     /** 原版先创建槽位，之后追加可用键盘操作的按钮 */
     @Override
     protected void init() {
+        if (view == View.DIAGRAM && menu.plan().diagram == null) {
+            view = View.PREVIEW;
+        }
+        menu.showDiagram(view == View.DIAGRAM);
         super.init();
         int bookX = 182;
         if (menu.plan().table != null) {
@@ -80,7 +84,11 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
         Button.Builder<?> builder = Button.builder(ASSEMBLE, new Assemble());
         builder.bounds(leftPos + 161, topPos + 91, 44, 19);
         assemble = addRenderableWidget(builder.build());
-        assemble.active = menu.canAssemble();
+        assemble.setVisible(view != View.DIAGRAM);
+        if (menu.plan().diagram != null) {
+            addDiagramButton();
+        }
+        assemble.active = assemble.isVisible() && menu.canAssemble();
         if (menu.plan().table != null) {
             addTableButton();
         }
@@ -98,8 +106,11 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
     /** 仅在客户端根据同步过来的槽位状态更新按钮 */
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
-        assemble.active = menu.canAssemble();
+        assemble.active = assemble.isVisible() && menu.canAssemble();
         super.extractRenderState(graphics);
+        if (view == View.DIAGRAM) {
+            return;
+        }
         // 空槽里的图案是放料提示，鼠标悬停时告诉玩家缺少什么
         for (int index = 0; index <= menu.inputCount(); index = index + 1) {
             Slot slot = menu.getSlot(index);
@@ -119,6 +130,10 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
         super.extractBackground(graphics);
+        if (view == View.DIAGRAM) {
+            BenchStyle.drawDiagram(graphics, font, menu.plan(), leftPos, topPos);
+            return;
+        }
         BenchStyle.drawPanel(graphics, menu, leftPos, topPos);
         if (menu.plan().table == null) {
             graphics.fakeItem(icon, leftPos + 8, topPos + 6);
@@ -137,15 +152,23 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics) {
         if (menu.plan().table != null) {
-            BenchStyle.label(graphics, font, title, 60, 10, 62, BenchStyle.INK);
+            Component heading = BenchLabels.title(font, title);
+            BenchStyle.label(graphics, font, heading, 60, 10, BenchLabels.TITLE_WIDTH, BenchStyle.INK);
         } else {
             graphics.text(font, title, 27, 10, BenchStyle.INK, false);
         }
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, BenchStyle.INK, false);
+        if (view == View.DIAGRAM) {
+            return;
+        }
         BenchStyle.label(graphics, font, MATERIALS, 24, 29, 30, BenchStyle.INK);
         BenchStyle.label(graphics, font, RESULT, 183, 29, 39, BenchStyle.INK);
-        BenchStyle.label(graphics, font, menu.preview().getHoverName(), 183, 76, 45, BenchStyle.INK);
+        Component product = BenchLabels.result(menu);
+        BenchStyle.label(graphics, font, product, 183, 76, BenchLabels.RESULT_WIDTH, BenchStyle.INK);
         Component heading = previewTitle;
+        if (menu.plan().diagram != null) {
+            heading = Component.translatable("sapphirelogic.bench." + menu.plan().result);
+        }
         int width = 72;
         if (view == View.COSTS) {
             heading = COSTS;
@@ -172,12 +195,37 @@ public abstract class WorkbenchScreen extends AbstractContainerScreen<WorkbenchM
         addRenderableWidget(builder.build());
     }
 
+    /** 只在带内部原理图的设备页使用顶部空位 */
+    private void addDiagramButton() {
+        Component label = Component.translatable("sapphirelogic.bench.diagram");
+        if (view == View.DIAGRAM) {
+            label = BACK;
+        }
+        Button.Builder<?> builder = Button.builder(label, new ToggleDiagram());
+        builder.bounds(leftPos + 103, topPos + 5, 56, 18);
+        addRenderableWidget(builder.build());
+    }
+
+    /** 在端口示意和两级锁存图之间切换，不向服务端发送配方选择 */
+    private final class ToggleDiagram implements Button.OnPress {
+        /** 返回时恢复材料槽、成品槽和翻页键 */
+        @Override
+        public void onPress(Button button) {
+            if (view == View.DIAGRAM) {
+                view = View.PREVIEW;
+            } else {
+                view = View.DIAGRAM;
+            }
+            rebuildWidgets();
+        }
+    }
+
     /** 单页显示成品名，多页显示当前页码 */
     private Component tableTitle() {
         if (pageCount() > 1) {
             return Component.translatable("sapphirelogic.bench.table_page", page + 1, pageCount());
         }
-        return Component.translatable("sapphirelogic.bench.table_title", menu.preview().getHoverName());
+        return Component.translatable("sapphirelogic.bench.table_title", BenchLabels.result(menu));
     }
 
     /** 用行数计算页数，最后不足四行的部分也单独显示 */

@@ -3,7 +3,7 @@ package dev.sapphirelogic.content.item;
 import dev.sapphirelogic.tools.item.ItemCatalog;
 import dev.sapphirelogic.tools.item.ItemDefinition;
 import dev.sapphirelogic.tools.item.ItemModule;
-import dev.sapphirelogic.tools.item.ItemTab;
+import dev.sapphirelogic.tools.item.CreativeSection;
 
 /** 精铜丝的物品设置 */
 public final class CopperWireItems implements ItemModule {
@@ -11,8 +11,8 @@ public final class CopperWireItems implements ItemModule {
     @Override
     public void define(ItemCatalog items) {
         ItemDefinition wire = items.add("copper_wire.png", "精铜丝", "Fine Copper Wire");
-        wire.afterItem(ItemTab.REDSTONE_BLOCKS, "minecraft:string");
+        wire.inSection(CreativeSection.MATERIALS, 10);
         wire.stacksTo(64);
-        wire.lore("细铜丝绕成紧密的线圈", "A tight coil of fine copper wire");
+        wire.lore("用于制作触点和装配电路", "Used in contacts and circuits");
     }
 }

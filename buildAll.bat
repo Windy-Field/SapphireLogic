@@ -11,7 +11,8 @@ if errorlevel 1 (
 call gradlew.bat buildAll
 set "result=%ERRORLEVEL%"
 if "%result%"=="0" (
-    echo Install files are in "%CD%\build\releases"
+    echo Basic installers:    "%CD%\build\releases\basic"
+    echo Combined installer: "%CD%\build\releases\combined"
 ) else (
     echo Build failed. Check the errors above.
 )

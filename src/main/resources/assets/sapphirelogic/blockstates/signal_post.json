@@ -1,0 +1,867 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_body"
+      }
+    },
+    {
+      "when": {
+        "route": "north_south|north_east|north_west|north_up|south_east|south_west|south_up|east_west|east_up|west_up"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_base"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "mode": "bus",
+            "route": "north_south|north_east|north_west|north_up|north_down"
+          },
+          {
+            "route": "north_south|north_east|north_west|north_up|north_down",
+            "first": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_arm",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "north_south|north_east|north_west|north_up|north_down",
+        "first": "true",
+        "mode": "blue_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_in_foot",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "north_south|north_east|north_west|north_up|north_down",
+        "first": "true",
+        "mode": "blue_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_out_foot",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "north_south|north_east|north_west|north_up|north_down",
+        "first": "true",
+        "mode": "red_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_in_foot",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "north_south|north_east|north_west|north_up|north_down",
+        "first": "true",
+        "mode": "red_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_out_foot",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_8",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "4|5|6|7|12|13|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_4",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "2|3|6|7|10|11|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_2",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "1|3|5|7|9|11|13|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_1",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "mode": "bus",
+            "route": "north_south|south_east|south_west|south_up|south_down"
+          },
+          {
+            "route": "south_east|south_west|south_up|south_down",
+            "first": "false"
+          },
+          {
+            "route": "north_south",
+            "first": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_arm",
+        "x": 0,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "south_east|south_west|south_up|south_down",
+        "first": "true",
+        "mode": "blue_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_in_foot",
+        "x": 0,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "south_east|south_west|south_up|south_down",
+        "first": "true",
+        "mode": "blue_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_out_foot",
+        "x": 0,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "south_east|south_west|south_up|south_down",
+        "first": "true",
+        "mode": "red_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_in_foot",
+        "x": 0,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "south_east|south_west|south_up|south_down",
+        "first": "true",
+        "mode": "red_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_out_foot",
+        "x": 0,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "north_south",
+        "first": "false",
+        "mode": "blue_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_in_foot",
+        "x": 0,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "north_south",
+        "first": "false",
+        "mode": "blue_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_out_foot",
+        "x": 0,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "north_south",
+        "first": "false",
+        "mode": "red_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_in_foot",
+        "x": 0,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "route": "north_south",
+        "first": "false",
+        "mode": "red_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_out_foot",
+        "x": 0,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_8",
+        "x": 0,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "4|5|6|7|12|13|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_4",
+        "x": 0,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "2|3|6|7|10|11|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_2",
+        "x": 0,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "1|3|5|7|9|11|13|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_1",
+        "x": 0,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "mode": "bus",
+            "route": "north_east|south_east|east_west|east_up|east_down"
+          },
+          {
+            "route": "east_west|east_up|east_down",
+            "first": "false"
+          },
+          {
+            "route": "north_east|south_east",
+            "first": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_arm",
+        "x": 0,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "east_west|east_up|east_down",
+        "first": "true",
+        "mode": "blue_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_in_foot",
+        "x": 0,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "east_west|east_up|east_down",
+        "first": "true",
+        "mode": "blue_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_out_foot",
+        "x": 0,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "east_west|east_up|east_down",
+        "first": "true",
+        "mode": "red_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_in_foot",
+        "x": 0,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "east_west|east_up|east_down",
+        "first": "true",
+        "mode": "red_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_out_foot",
+        "x": 0,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "north_east|south_east",
+        "first": "false",
+        "mode": "blue_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_in_foot",
+        "x": 0,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "north_east|south_east",
+        "first": "false",
+        "mode": "blue_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_out_foot",
+        "x": 0,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "north_east|south_east",
+        "first": "false",
+        "mode": "red_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_in_foot",
+        "x": 0,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "route": "north_east|south_east",
+        "first": "false",
+        "mode": "red_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_out_foot",
+        "x": 0,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_8",
+        "x": 0,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "4|5|6|7|12|13|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_4",
+        "x": 0,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "2|3|6|7|10|11|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_2",
+        "x": 0,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "power": "1|3|5|7|9|11|13|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_1",
+        "x": 0,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "mode": "bus",
+            "route": "north_west|south_west|east_west|west_up|west_down"
+          },
+          {
+            "route": "west_up|west_down",
+            "first": "false"
+          },
+          {
+            "route": "north_west|south_west|east_west",
+            "first": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_arm",
+        "x": 0,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "west_up|west_down",
+        "first": "true",
+        "mode": "blue_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_in_foot",
+        "x": 0,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "west_up|west_down",
+        "first": "true",
+        "mode": "blue_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_out_foot",
+        "x": 0,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "west_up|west_down",
+        "first": "true",
+        "mode": "red_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_in_foot",
+        "x": 0,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "west_up|west_down",
+        "first": "true",
+        "mode": "red_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_out_foot",
+        "x": 0,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "north_west|south_west|east_west",
+        "first": "false",
+        "mode": "blue_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_in_foot",
+        "x": 0,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "north_west|south_west|east_west",
+        "first": "false",
+        "mode": "blue_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_out_foot",
+        "x": 0,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "north_west|south_west|east_west",
+        "first": "false",
+        "mode": "red_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_in_foot",
+        "x": 0,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "route": "north_west|south_west|east_west",
+        "first": "false",
+        "mode": "red_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_out_foot",
+        "x": 0,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_8",
+        "x": 0,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "4|5|6|7|12|13|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_4",
+        "x": 0,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "2|3|6|7|10|11|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_2",
+        "x": 0,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "power": "1|3|5|7|9|11|13|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_1",
+        "x": 0,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "mode": "bus",
+            "route": "north_up|south_up|east_up|west_up|up_down"
+          },
+          {
+            "route": "up_down",
+            "first": "false"
+          },
+          {
+            "route": "north_up|south_up|east_up|west_up",
+            "first": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_arm",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "up_down",
+        "first": "true",
+        "mode": "blue_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_in",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "up_down",
+        "first": "true",
+        "mode": "blue_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_out",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "up_down",
+        "first": "true",
+        "mode": "red_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_in",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "up_down",
+        "first": "true",
+        "mode": "red_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_out",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "north_up|south_up|east_up|west_up",
+        "first": "false",
+        "mode": "blue_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_in",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "north_up|south_up|east_up|west_up",
+        "first": "false",
+        "mode": "blue_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_out",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "north_up|south_up|east_up|west_up",
+        "first": "false",
+        "mode": "red_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_in",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "north_up|south_up|east_up|west_up",
+        "first": "false",
+        "mode": "red_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_out",
+        "x": 270,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_8",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "4|5|6|7|12|13|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_4",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "2|3|6|7|10|11|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_2",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "1|3|5|7|9|11|13|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_1",
+        "x": 270,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "mode": "bus",
+            "route": "north_down|south_down|east_down|west_down|up_down"
+          },
+          {
+            "route": "north_down|south_down|east_down|west_down|up_down",
+            "first": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_arm",
+        "x": 90,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "north_down|south_down|east_down|west_down|up_down",
+        "first": "false",
+        "mode": "blue_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_in",
+        "x": 90,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "north_down|south_down|east_down|west_down|up_down",
+        "first": "false",
+        "mode": "blue_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_blue_out",
+        "x": 90,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "north_down|south_down|east_down|west_down|up_down",
+        "first": "false",
+        "mode": "red_in"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_in",
+        "x": 90,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "route": "north_down|south_down|east_down|west_down|up_down",
+        "first": "false",
+        "mode": "red_out"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_red_out",
+        "x": 90,
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "power": "8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_8",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "4|5|6|7|12|13|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_4",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "2|3|6|7|10|11|14|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_2",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "power": "1|3|5|7|9|11|13|15"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/signal_post_1",
+        "x": 90,
+        "y": 180
+      }
+    }
+  ]
+}

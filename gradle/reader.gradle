@@ -1,0 +1,17 @@
+// 六个基础版只需读带机资源，不加载谐振界的世界生成器和能源库
+def source = new File(project.viewerRoot, 'design/reader')
+def pixels = new File(project.viewerRoot, 'design/common/pixels.py')
+def folder = layout.buildDirectory.dir('generated/readerResources')
+def game = project.minecraft_version.toString()
+
+def reader = tasks.create('generateReaderResources', Exec)
+reader.group = 'fabric'
+reader.description = '生成读带机、打孔纸带和对应版本的工作台配方'
+reader.inputs.files(fileTree(source).include('*.py'))
+reader.inputs.file(pixels)
+reader.inputs.property('game', game)
+reader.outputs.dir(folder)
+reader.commandLine('python', '-B', new File(source, 'export.py'), game, folder.get().asFile)
+
+tasks.getByName('processResources').from(reader)
+tasks.getByName('sourcesJar').from(reader)

@@ -11,16 +11,16 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** 一格大小的四位编译码器，底面是红石接口，四周各有一个蓝晶端口 */
+/** 一格大小的四位编译码器，底面接红石或四位接线柱，四周各有一个蓝晶端口 */
 public final class SapphireCodec extends ConverterBlock {
     /** 完整方块使用默认碰撞箱 */
     private SapphireCodec(BlockBehaviour.Properties properties) {
         super(properties);
     }
 
-    /** 底部始终只连接红石 */
+    /** 底部共用一个数值口，接红石或四位接线柱 */
     @Override
-    protected Direction redSide(BlockState state) {
+    public Direction redSide(BlockState state) {
         return Direction.DOWN;
     }
 

@@ -1,0 +1,33 @@
+{
+  "textures": {
+    "particle": "sapphirelogic:block/signal_post",
+    "plate": "sapphirelogic:block/signal_post",
+    "cap": "sapphirelogic:block/signal_post_cap",
+    "lit": "sapphirelogic:block/signal_post_lit"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        8,
+        2.97
+      ],
+      "to": [
+        8,
+        12,
+        2.97
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lit",
+          "uv": [
+            8,
+            4,
+            12,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

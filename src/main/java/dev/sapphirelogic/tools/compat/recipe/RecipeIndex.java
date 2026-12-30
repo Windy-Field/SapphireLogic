@@ -1,5 +1,6 @@
 package dev.sapphirelogic.tools.compat.recipe;
 
+import dev.sapphirelogic.tools.compat.ProtectedNames;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -16,7 +17,6 @@ import java.util.Optional;
 public final class RecipeIndex<T> {
     private final Map<Integer, List<Candidate<T>>> byCount = new HashMap<>();
     private final RecipePolicy policy = RecipePolicy.load();
-    private final ProtectedNames names = new ProtectedNames();
     private final RecipePreview preview;
     private final List<CraftingPattern> direct = new ArrayList<>();
 
@@ -72,7 +72,7 @@ public final class RecipeIndex<T> {
                 return;
             }
         }
-        if (!pattern.canReplace() || names.contains(output, result.getItem().getDescriptionId())) {
+        if (!pattern.canReplace() || ProtectedNames.contains(output, result.getItem().getDescriptionId())) {
             return;
         }
         if (ProtectedNames.mentionsMaterial(result.getHoverName().getString())) {

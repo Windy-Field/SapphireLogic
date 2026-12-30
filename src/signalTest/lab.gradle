@@ -1,0 +1,71 @@
+import org.gradle.api.invocation.Gradle
+import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.api.tasks.bundling.Jar
+
+// 只在显式使用此启动脚本时，将测试模组交给 Fabric 的无界面测试服务器
+class SignalLabSetup implements Action<Gradle> {
+    // 集中的兼容层仅负责原版测试注解、注册表和按键接口
+    private static final Map ADAPTERS = [
+        '26.4': 'current', '1.21.1': 'modern',
+        '1.20.1': 'classic', '1.19.4': 'classic',
+        '1.19.2': 'early', '1.18.2': 'early'
+    ]
+
+    // 版本使用本项目的编译器和依赖，测试世界、日志和报告统一写入构建目录
+    void execute(Gradle build) {
+        Project project = build.rootProject
+        String version = project.minecraft_version
+        File root = project.viewerRoot
+        File sources = new File(root, 'src/signalTest')
+        String suite = project.findProperty('signalSuite')
+        if (suite == null) {
+            suite = 'full'
+        }
+        if (suite != 'full' && suite != 'quick' && suite != 'load') {
+            throw new GradleException('只支持 full、quick 或 load')
+        }
+        File output = new File(root, 'build/signal-lab/' + suite + '/' + version)
+        File classes = new File(output, 'classes')
+        File game = new File(output, 'game')
+        File report = new File(output, 'report.xml')
+        game.mkdirs()
+
+        JavaCompile compiler = project.tasks.create('compileSignalLab', JavaCompile)
+        compiler.source(new File(sources, 'java'))
+        compiler.source(new File(sources, 'adapters/' + ADAPTERS[version]))
+        compiler.classpath = project.sourceSets.main.compileClasspath + project.sourceSets.main.output
+        compiler.destinationDirectory.set(classes)
+        compiler.javaCompiler.set(project.tasks.getByName('compileJava').javaCompiler)
+        compiler.options.encoding = 'UTF-8'
+        compiler.options.compilerArgs.add('-proc:none')
+
+        Jar pack = project.tasks.create('packSignalLab', Jar)
+        pack.dependsOn(compiler)
+        pack.from(classes)
+        pack.from(new File(sources, 'fabric.mod.json'))
+        pack.from(new File(sources, 'resources'))
+        pack.destinationDirectory.set(output)
+        pack.archiveFileName.set('signal-lab.jar')
+
+        def server = project.tasks.getByName('runServer')
+        server.dependsOn(pack)
+        project.loom.runs.getByName('server').runDirectory.set(game)
+        // 默认只测本体。联动回归可显式传入同一游戏版本的附加模组和第三方发行包
+        String mods = new File(output, 'signal-lab.jar').absolutePath
+        if (project.hasProperty('signalMods')) {
+            mods = mods + File.pathSeparator + project.property('signalMods')
+        }
+        server.systemProperty('fabric.addMods', mods)
+        server.systemProperty('fabric-api.gametest', 'true')
+        server.systemProperty('fabric-api.gametest.report-file', report.absolutePath)
+        server.systemProperty('signal.lab.output', output.absolutePath)
+        server.systemProperty('signal.lab.version', version)
+        server.systemProperty('signal.lab.suite', suite)
+        server.jvmArgs('-XX:ActiveProcessorCount=4', '-XX:TieredStopAtLevel=1', '-Xmx2G')
+        // 单独的临时世界避免沿用上次的方块、存档和待执行刻
+        File worlds = java.nio.file.Files.createTempDirectory(output.toPath(), 'worlds-').toFile()
+        server.args('--universe', worlds.absolutePath)
+    }
+}
+
+gradle.projectsEvaluated(new SignalLabSetup())

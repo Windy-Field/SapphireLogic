@@ -1,5 +1,10 @@
 {
   "multipart": [
+    {"when":{"covered":"true","north":"up"},"apply":{"model":"sapphirelogic:block/insulating_riser","y":0}},
+    {"when":{"covered":"true","east":"up"},"apply":{"model":"sapphirelogic:block/insulating_riser","y":90}},
+    {"when":{"covered":"true","south":"up"},"apply":{"model":"sapphirelogic:block/insulating_riser","y":180}},
+    {"when":{"covered":"true","west":"up"},"apply":{"model":"sapphirelogic:block/insulating_riser","y":270}},
+    { "when": { "covered": "true" }, "apply": { "model": "sapphirelogic:block/insulating_cover" } },
     {
       "when": { "OR": [
         { "north": "none", "east": "none", "south": "none", "west": "none" },

@@ -1,0 +1,6 @@
+{
+  "parent": "sapphirelogic:block/memory_cell",
+  "textures": {
+    "gem": "sapphirelogic:block/memory_cell_lit"
+  }
+}

@@ -2,6 +2,7 @@ package dev.sapphirelogic.tools.viewer;
 
 /** 以 18 像素为一个材料格，所有位置相对于配方内容区左上角 */
 public final class ViewerLayout {
+    public static final int GRID_SIZE = 3;
     public static final int WIDTH = 130;
     public static final int HEIGHT = 74;
     public static final int STEP = 18;

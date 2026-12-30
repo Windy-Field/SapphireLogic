@@ -1,11 +1,11 @@
 package dev.sapphirelogic;
 
+import dev.sapphirelogic.content.machine.ReaderModule;
 import dev.sapphirelogic.tools.block.ModBlocks;
 import dev.sapphirelogic.tools.ore.OreGeneration;
 import dev.sapphirelogic.tools.item.CreativeTabOrder;
 import dev.sapphirelogic.tools.item.ModItems;
 import dev.sapphirelogic.tools.wire.WireNetwork;
-import dev.sapphirelogic.tools.port.CableActions;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,10 +23,10 @@ public class SapphireLogic implements ModInitializer {
         CreativeTabOrder tabs = new CreativeTabOrder();
         ModItems.initialize(tabs);
         ModBlocks.initialize(tabs);
+        ReaderModule.register(tabs);
         tabs.register();
         OreGeneration.initialize();
         WireNetwork.initialize();
-        CableActions.initialize();
         LOGGER.info("SapphireLogic loaded!");
     }
 }

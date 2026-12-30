@@ -21,7 +21,7 @@ import javax.imageio.ImageIO;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import dev.sapphirelogic.tools.converter.ConverterModels;
+import dev.sapphirelogic.tools.block.BlockModels;
 import java.util.HashMap;
 import java.util.ServiceLoader;
 import java.util.HashSet;
@@ -35,7 +35,7 @@ public final class ResourceGenerator {
     private final String namespace;
     private final JsonFiles assets;
     private final GateModels gateModels;
-    private final Map<String, ConverterModels> converters = new HashMap<>();
+    private final Map<String, BlockModels> customModels = new HashMap<>();
     private final BlockDataGenerator blockData;
     private final RecipeGenerator recipes;
     private final CircuitRecipes circuitRecipes;
@@ -58,9 +58,9 @@ public final class ResourceGenerator {
         Path assetsOutput = output.resolve("assets").resolve(namespace);
         this.assets = new JsonFiles(source, assetsOutput);
         this.gateModels = new GateModels(assets, namespace);
-        for (ConverterModels models : ServiceLoader.load(ConverterModels.class)) {
-            if (converters.put(models.id(), models) != null) {
-                throw new IllegalArgumentException("转换器模型重复 " + models.id());
+        for (BlockModels models : ServiceLoader.load(BlockModels.class)) {
+            if (customModels.put(models.id(), models) != null) {
+                throw new IllegalArgumentException("方块模型重复 " + models.id());
             }
         }
         Path resources = source.getParent().getParent();
@@ -243,9 +243,9 @@ public final class ResourceGenerator {
             assets.writeDefault("models/item/" + block.id + ".json", Map.of("parent", modelId));
         }
 
-        ConverterModels converter = converters.get(block.id);
-        if (converter != null) {
-            converter.write(assets, namespace);
+        BlockModels models = customModels.get(block.id);
+        if (models != null) {
+            models.write(assets, namespace);
             return;
         }
         if (gateModels.contains(block.id)) {

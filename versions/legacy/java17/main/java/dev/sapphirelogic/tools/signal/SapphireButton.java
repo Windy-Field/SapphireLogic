@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 
 /** 复用原版按钮的摆放、选框和操作，输出交给蓝宝石端口 */
 public final class SapphireButton extends ButtonBlock implements SwitchPort {
-    private static final int PULSE_TICKS = 20;
+    public static final int PULSE_TICKS = 20;
 
     /** 使用原版按钮的交互规则 */
     private SapphireButton(BlockBehaviour.Properties properties) {

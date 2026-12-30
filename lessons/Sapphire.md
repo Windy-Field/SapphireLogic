@@ -2,7 +2,7 @@
 
 如果只想加普通材料，直接看第 3 节。要了解注册过程，可以将 `src/main/java/dev/sapphirelogic/tools/item/ModItems.java` 和原版 `Items.java` 并排打开。
 
-**本课目标**　注册 `sapphirelogic:sapphire`，给它一张贴图和两个语言版本，再把它放到创造模式的「原材料」栏里。最后，亲手改变它的堆叠上限，验证自己的修改。
+**本课目标**　注册 `sapphirelogic:sapphire`，给它一张贴图和两个语言版本，再把它放进模组的「自然与装饰」栏。最后修改它的堆叠上限，验证自己的改动。
 
 ## 1　先看钻石
 
@@ -29,7 +29,7 @@
 | 【可复用】 | 两个 `registerItem` 重载和 `initialize()` | 注册逻辑共用，同一栏的事件只需注册一次 |
 | 【蓝宝石示例】 | [SapphireItems.java](../src/main/java/dev/sapphirelogic/content/item/SapphireItems.java) | 每种材料写一次 `add`，要改的属性紧跟在它下面 |
 
-例如创建独立的黄玉模块后，在它的 define 方法里写 `items.add("topaz.png");`。程序会自动注册黄玉，并把它插入「原材料」栏。
+例如创建独立的黄玉模块后，在 `define` 方法里写 `items.add("topaz.png");`。程序会自动注册黄玉。未指定分组时，它在「蓝晶电路」的材料组末尾。宝石类物品可以像蓝宝石一样选择 `CreativeSection.MINERALS`，归入「自然与装饰」。
 
 ### 名称、贴图和属性写在一起
 
@@ -56,7 +56,7 @@ topaz.rarity(ItemDefinition.Rarity.EPIC);
 3. 普通物品调用单参数的 `registerItem`，指定过属性的物品会先创建自己的 `Item.Properties`，再调用双参数版本。能铺设的材料使用 `registerPlaceable`。
 4. `Registry.register` 将物品写进游戏注册表。蓝宝石的 ID 仍是 `sapphirelogic:sapphire`。
 5. `tabs.add(definition, item)` 记录创造栏类型和位置。方块物品也会走这一步。
-6. `tabs.register()` 监听创造栏事件。游戏刷新各个栏时再按顺序插入已有的物品。
+6. `tabs.register()` 按栏目生成各自的物品清单，蓝晶逻辑的物品只进入模组栏目。
 
 先想一想，为什么注册只做一次，而创造栏里的排列可以重复构建？因为注册表决定游戏里有哪些物品，创造栏只负责把已有物品展示给玩家。
 
@@ -88,10 +88,10 @@ topaz.rarity(ItemDefinition.Rarity.EPIC);
 
 1. 保存代码，在 IDEA 顶部选择 **SapphireLogic - Client**，点击绿色运行按钮。若之前的测试游戏仍开着，先退出再启动。
 2. 选择单人游戏，新建一个创造模式测试世界，允许使用命令。英文界面对应 Singleplayer、Create New World、Creative 和 Allow Commands。
-3. 按 E，打开带铁锭图标的「原材料」栏。找到钻石，右边应当是蓝宝石。英文界面可以搜索 Sapphire。
+3. 按 E，打开带蓝宝石图标的「自然与装饰」栏。两种蓝晶矿石后面就是蓝宝石。英文界面可搜索 Sapphire。
 4. 清空背包里的其他蓝宝石，留出至少四个空格。关掉背包，按 T，输入 `/give @s sapphirelogic:sapphire 64` 并回车。预期得到一组 64 个。
 
-你可以通过创造栏或命令拿到它。本课还没有加入矿石、合成配方、自然掉落或盔甲纹饰功能。
+生存模式可以用铁镐采集蓝晶矿石获得蓝宝石。时运按钻石矿规则增产，精准采集保留矿石。
 
 ## 5　轮到你来改
 
@@ -102,7 +102,7 @@ topaz.rarity(ItemDefinition.Rarity.EPIC);
 ## 排查问题
 
 - **提示未知物品**　检查启动的是开发客户端，并确认命令里使用 sapphirelogic:sapphire。检查 SapphireLogic 是否调用了 ModItems.initialize(tabs)。
-- **指令可用，创造栏找不到**　检查物品的 `inTab`、`beforeItem` 或 `afterItem` 设置和 SapphireLogic 中的 `tabs.register()`。蓝宝石可在「原材料」和「红石方块」栏找到。
+- **指令可用，创造栏找不到**　检查物品的 `inSection` 设置和 SapphireLogic 中的 `tabs.register()`。蓝宝石在「自然与装饰」的矿物组。
 - **显示 item.sapphirelogic.sapphire**　检查游戏语言和翻译键。
 - **显示紫黑方块**　依次检查 items、models/item 和 textures/item，打开 run/logs/latest.log 搜索 sapphirelogic 或 sapphire。
 

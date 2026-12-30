@@ -5,8 +5,9 @@ import dev.sapphirelogic.tools.config.ConfigCommand;
 import dev.sapphirelogic.tools.config.ConfigScreen;
 import dev.sapphirelogic.tools.config.TooltipFeature;
 import dev.sapphirelogic.tools.ore.OreSpriteSource;
-import dev.sapphirelogic.tools.port.PortView;
 import dev.sapphirelogic.tools.wire.SapphireDustTint;
+import dev.sapphirelogic.tools.wire.CrossingBlock;
+import dev.sapphirelogic.tools.wire.CrossingTint;
 import dev.sapphirelogic.tools.wire.SapphireWireBlock;
 import dev.sapphirelogic.tools.workbench.WorkbenchView;
 import net.fabricmc.api.ClientModInitializer;
@@ -43,7 +44,6 @@ public final class SapphireLogicClient implements ClientModInitializer, ItemTool
         OreSpriteSource.register();
         WorkbenchView.registerAll();
         registerDustColor();
-        PortView.initialize();
         ItemTooltipCallback.EVENT.register(this);
         ClientCommandRegistrationCallback.EVENT.register(new ConfigCommand());
     }
@@ -79,7 +79,9 @@ public final class SapphireLogicClient implements ClientModInitializer, ItemTool
         BlockTintSource tint = new SapphireDustTint();
         BlockTintSource contact = BlockTintSources.constant(0xFF548CF0);
         for (Block block : BuiltInRegistries.BLOCK) {
-            if (block instanceof SapphireWireBlock) {
+            if (block instanceof CrossingBlock) {
+                BlockColorRegistry.register(List.of(tint, new CrossingTint()), block);
+            } else if (block instanceof SapphireWireBlock) {
                 BlockColorRegistry.register(List.of(tint), block);
             } else if (block instanceof GateBlock) {
                 BlockColorRegistry.register(List.of(contact), block);

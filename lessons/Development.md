@@ -35,7 +35,7 @@
 
 1. 把 PNG 放进 `src/main/resources/assets/sapphirelogic/textures/item/`，例如 `topaz.png`。
 2. 参考 [SapphireItems.java](../src/main/java/dev/sapphirelogic/content/item/SapphireItems.java) 新建 TopazItems.java。保留包名和接口，在 define 方法里写 `items.add("topaz.png", "黄玉", "Topaz");`。不要复制蓝宝石的登记语句。
-3. 保存后重新运行 **SapphireLogic - Client** 或执行 `.\gradlew.bat build`。进入创造模式「原材料」栏，或用 `/give @s sapphirelogic:topaz 1` 验证。
+3. 保存后运行 **Minecraft Client** 或执行 `.\gradlew.bat build`。进入自己选择的模组栏目，或用 `/give @s sapphirelogic:topaz 1` 验证。
 
 不同模块按完整类名排序，模块内按 `add` 顺序排列。蓝宝石的上限由 `sapphire.stacksTo(64);` 设置。普通材料的注册、模型和翻译都会自动完成，不用再改 ModItems。详见[第二课讲义](Sapphire.md)。
 
@@ -53,11 +53,11 @@
 
 运行开发客户端后，用 `/give @s sapphirelogic:sapphire_block 1` 获取方块，或者在工作台放满九颗蓝宝石。生存模式用铁镐或更高级的镐采集。
 
-## 创造栏的类型与位置
+## 三个模组独立栏
 
-每个栏写一行。用 `inTab(栏)` 放到栏尾，或用 `beforeItem(栏, 物品ID)`、`afterItem(栏, 物品ID)` 指定位置。例如 [SapphireDustItems.java](../src/main/java/dev/sapphirelogic/content/item/SapphireDustItems.java) 的 `dust.afterItem(ItemTab.REDSTONE_BLOCKS, "minecraft:redstone");` 把蓝晶粉排在红石粉后面。多栏示例见[物品属性速查表](../src/main/java/dev/sapphirelogic/content/item/ItemProperties.md)。
+[蓝晶粉](../src/main/java/dev/sapphirelogic/content/item/SapphireDustItems.java) 用 `dust.inSection(CreativeSection.SIGNALS, 10);` 选择信号分组。方块通过 `block.item.inSection(...)` 设置。[CreativeSection](../src/main/java/dev/sapphirelogic/tools/item/CreativeSection.java) 决定组内顺序与所属栏目，[CreativeCategory](../src/main/java/dev/sapphirelogic/tools/item/CreativeCategory.java) 统一保存蓝晶电路、功能机械、自然与装饰三个栏的注册名和图标。模组物品只进入自己的栏目和搜索结果。
 
-注册表负责保存物品 ID。[CreativeTabOrder.java](../src/main/java/dev/sapphirelogic/tools/item/CreativeTabOrder.java) 单独对创造栏排序。默认先按模块完整类名排序，再按每个模块调用 `items.add(...)` 的顺序排列。显式指定位置时，以指定位置为准。
+各版共用 [CreativeTabOrder](../src/main/java/dev/sapphirelogic/tools/item/CreativeTabOrder.java) 的排序。分组顺序固定，组内按非负序号排列，序号相同保留登记顺序。没有选组时自动放在材料组末尾。详见[物品属性速查表](../src/main/java/dev/sapphirelogic/content/item/ItemProperties.md)。
 
 ## 新增提示开关
 
@@ -73,13 +73,13 @@
 
 ## 添加与红石矿同类的矿物
 
-1. 参考 [SapphireOreBlocks.java](../src/main/java/dev/sapphirelogic/content/block/SapphireOreBlocks.java)，在原目录新增一个公开的 `DustOreModule` 子类，依次填写材料名、中英文名称、已注册的粉末 ID 和粒子颜色。
-2. 在 `textures/block` 下添加 `<材料名>_ore.png` 和 `deepslate_<材料名>_ore.png`。方块、物品、采集标签、掉落和矿层都由这份模块生成。需要烧炼时，在对应粉末的配方类中使用 `#sapphirelogic:<材料名>_ores`。
-3. 运行 `.\gradlew.bat check build`。其中 `checkOres` 会把蓝晶矿数据与当前开发依赖里的红石矿数据逐项比较。验证自然生成时，使用新世界或新生成的区块。
+1. 参考 [SapphireOreBlocks.java](../src/main/java/dev/sapphirelogic/content/block/SapphireOreBlocks.java)，在原目录新增一个公开的 `GemOreModule` 子类，依次填写材料名、中英文名称、对应的粒子颜色，材料名同时用作掉落宝石的物品 ID。
+2. 在 `textures/block` 下添加 `<材料名>_ore.png` 和 `deepslate_<材料名>_ore.png`。方块、物品、采集标签、掉落和矿层都由这份模块生成。需要烧炼时，在对应宝石的配方类中使用 `#sapphirelogic:<材料名>_ores`。
+3. 运行 `.\gradlew.bat check build`。其中 `checkOres` 会把蓝晶矿数据分别与原版红石矿的分布和钻石矿的掉落逐项比较。验证自然生成时，使用新世界或新生成的区块。
 
 | 要调整的行为 | 文件 |
 | --- | --- |
-| 硬度、采集工具、物品栏和标签 | [DustOreModule.java](../src/main/java/dev/sapphirelogic/tools/ore/DustOreModule.java) |
+| 硬度、采集工具、物品栏和标签 | [GemOreModule.java](../src/main/java/dev/sapphirelogic/tools/ore/GemOreModule.java) |
 | 方块音效、亮度和随机刻设置 | [OreFactory.java](../src/main/java/dev/sapphirelogic/tools/ore/OreFactory.java) |
 | 矿石底纹与资源包加载 | [OreSpriteSource.java](../src/client/java/dev/sapphirelogic/tools/ore/OreSpriteSource.java) 和 [OreSprite.java](../src/client/java/dev/sapphirelogic/tools/ore/OreSprite.java) |
 | 敲击、右键、踩踏与粒子 | [ReactiveOreBlock.java](../src/main/java/dev/sapphirelogic/tools/ore/ReactiveOreBlock.java) |
@@ -91,28 +91,42 @@
 
 修改物品属性时，分别打开 [SapphireDustItems.java](../src/main/java/dev/sapphirelogic/content/item/SapphireDustItems.java)、[CopperWireItems.java](../src/main/java/dev/sapphirelogic/content/item/CopperWireItems.java) 或 [SapphireContactItems.java](../src/main/java/dev/sapphirelogic/content/item/SapphireContactItems.java)。改材料数量和摆法时，在[配方目录](../src/main/java/dev/sapphirelogic/content/recipe)按产物找到对应的文件。通用材料标签在 [SapphireLogicTags.java](../src/main/java/dev/sapphirelogic/content/tag/SapphireLogicTags.java) 中设置。
 
-### 蓝晶粉如何复用原版红石线
+### 蓝晶粉的连接与碰撞
 
 1. 在 [SapphireDustItems.java](../src/main/java/dev/sapphirelogic/content/item/SapphireDustItems.java) 里看 `dust.placeAs(new SapphireWireFactory());`。它为原有物品指定放置方式，物品和地面线路分别登记在各自的注册表，沿用同一个 ID `sapphirelogic:sapphire_dust`。
-2. [SapphireWireBlock.java](../src/main/java/dev/sapphirelogic/tools/wire/SapphireWireBlock.java) 使用 `Blocks.REDSTONE_WIRE` 判断底面能否支撑粉末。计算选框、旋转和镜像时，把四个连接方向临时交给原版红石线计算，世界里的线路仍然属于本模组。
+2. [WirePlatform.java](../src/main/java/dev/sapphirelogic/tools/wire/WirePlatform.java) 复用原版红石粉的支撑判定。[SapphireWireBlock.java](../src/main/java/dev/sapphirelogic/tools/wire/SapphireWireBlock.java) 负责放置、选框、旋转和镜像。裸线有选框，脚下没有碰撞。装上盖板后，脚底会升高八分之一格。
 3. [WireLayout.java](../src/main/java/dev/sapphirelogic/tools/wire/WireLayout.java) 负责同类连线。试着在地面摆一个十字，拆掉一边，再沿一级台阶铺上去。拆掉支撑后粉末会脱落。
 
 在 [SapphireDustAppearance.java](../src/main/java/dev/sapphirelogic/tools/wire/SapphireDustAppearance.java) 中调整 `OFF_COLOR` 和 `ON_COLOR` 两种颜色。`CHANCE` 控制客户端随机选中已激活线路后扬起细粉的概率。[SapphireDustTint.java](../src/client/java/dev/sapphirelogic/tools/wire/SapphireDustTint.java) 根据开关选择颜色。
 
-### 如何适配标准红石机器
+### 绝缘与触电
+
+先看 [WireLayers](../src/main/java/dev/sapphirelogic/tools/wire/WireLayers.java) 如何区分加盖、铺粉和拆线。对着同一格连续使用时，第一次装上盖板，第二次才能在上面铺蓝晶粉。已有两个接头时，[WireRoute](../src/main/java/dev/sapphirelogic/tools/wire/WireRoute.java) 把剩下的两个方向留给上层。
+
+| 调整项 | 位置 | 复测要点 |
+| --- | --- | --- |
+| 盖板厚度 | [WireCover](../src/main/java/dev/sapphirelogic/tools/wire/WireCover.java) 的 `THICKNESS` 和[模型生成器](../design/wire/crossings.py)的 `COVER_HEIGHT` | 一格有 16 个模型单位。改动后运行 `python -B design/wire/crossings.py`，确认脚底、选框与上层粉线对齐 |
+| 电击间隔、基础伤害、金属增伤 | [WireShock](../src/main/java/dev/sapphirelogic/tools/wire/WireShock.java) 的 `INTERVAL`、`BASE_DAMAGE` 和 `METAL_PERCENT` | 站在两格交界处只结算一次。穿皮革靴或装盖板后应当停止触电 |
+| 伤害穿透 | [伤害标签](../src/main/resources/data/minecraft/tags/damage_type)和[旧版伤害来源](../versions/legacy/early/main/java/dev/sapphirelogic/tools/wire/ShockDamage.java) | 用带保护附魔的护甲和抗性提升验证实扣血量 |
+
+下层带电时盖板能挡住电击，上层如果也铺了蓝晶粉，脚仍可能碰到它。[TraceShape](../src/main/java/dev/sapphirelogic/tools/wire/TraceShape.java) 只记录粉线实际经过的区域。检查双拐角时，分别给上下层通电，能分清是线路串接还是接触范围过宽。
+
+### 标准红石机器的适配
 
 [SwitchSignals.java](../src/main/java/dev/sapphirelogic/tools/wire/SwitchSignals.java) 负责六个版本的输入、输出与分色。蓝晶粉直接读取相邻设备自身朝向它的弱信号，不读取实心方块转发的信号。蓝晶粉也只对普通设备提供弱信号，保留零强充能。蓝晶端口仍由 `WirePort` 决定朝向和输出。
+
+[名称判断](../src/main/java/dev/sapphirelogic/tools/compat/ProtectedNames.java)由配方和线路共用。判断时只看注册名中冒号后面的部分，以及模组自带的英文、简体和繁体中文名称。红石中继器和红石比较器的注册名没有 redstone，也属于红石专用器械。蓝晶端口和转换器继续按各自的接线方向工作。
 
 普通机器只要读取相邻红石信号，通常就能直接使用。整合包可按需添加两个方块标签，不用改线路搜索。把对应的方块 ID 填进标签的 `values`，保留 `replace: false`。
 
 | 方块标签 | 作用 |
 | --- | --- |
-| `sapphirelogic:switch_devices` | 给缺少常见开关属性的设备补上蓝晶粉连接外观，不改变信号规则 |
+| `sapphirelogic:switch_devices` | 给普通设备补上连接外观，放置后检查相邻电平，不能绕过红石器械的隔离规则 |
 | `sapphirelogic:isolated_wires` | 让其他模组的导线与蓝晶粉隔离，优先于连接外观标签 |
 
 26.4 和 1.21.1 使用 `data/sapphirelogic/tags/block/`，其余四版使用 `data/sapphirelogic/tags/blocks/`。文件名为 `switch_devices.json` 和 `isolated_wires.json`。修改后重载数据包并重新铺线验证。
 
-回归检查时，把两排粉紧贴并排铺设。先只开一色，再同时打开，最后逐一关断。分别检查原版拉杆、石按钮、木按钮和两种蓝晶开关。再把末端换成红石灯、铁门、漏斗和活塞，检查通电、断电、剪断和重新铺线。原版红石灯熄灭和活塞伸缩需要等待游戏自身的延时。
+回归检查时，把两排粉紧贴并排铺设。先只开一色，再同时打开，最后逐一关断。分别检查原版拉杆、石按钮、木按钮和两种蓝晶开关。先放红石灯再开蓝晶拉杆，或先给蓝晶粉通电再放灯，灯都应该保持熄灭。接入红蓝转换器后，灯应能正常亮灭。换成铁门、漏斗和活塞时，检查直连、断电和重新铺线。
 
 ### 蓝晶火把和原版机器配方
 
@@ -153,7 +167,19 @@
 - 调整显示位置时修改 [ViewerLayout](../src/client/java/dev/sapphirelogic/tools/viewer/ViewerLayout.java)。每个查看器使用自己的槽位控件和游戏字体。
 - 查看器的插件入口分别在 [JEI](../src/client/java/dev/sapphirelogic/compat/jei/SapphireJei.java)、[REI](../src/client/java/dev/sapphirelogic/compat/rei/SapphireRei.java)、[EMI](../src/client/java/dev/sapphirelogic/compat/emi/SapphireEmi.java)。没有安装对应的查看器时，不加载它的插件类。
 - 26.4 使用 Fabric 的配方同步接口，五个旧版直接读取客户端配方管理器。多人游戏应让客户端和服务端使用相同的跨模组配方排除清单，服务端决定最终能否合成。
-- 验证时分别用三种查看器查与门、非门、编译码器，再从蓝晶粉和蓝晶火把反查用途。查看器加载后应有九个不同装配成品，实际替代合成条数随整合包而变。
+- 验证时分别用三种查看器查与门、非门、编译码器，再从蓝晶粉和蓝晶火把反查用途。查看器加载后应有十个不同装配成品，实际替代合成条数随整合包而变。
+
+### 扩展机器与查看器
+
+- 给已有机器加配方时，只改所属机型的 `processing` 和[加工标签](../design/resonance/machine/works.py)。`add` 指定产量和加工刻数，`addPulse` 指定亮灭时长。产物不带命名空间时默认属于谐振界，其他模组的物品必须写完整注册名
+- 新机型按现有内容模块流程注册，继承 [ProcessingModule](../design/resonance/addon/main/java/dev/sapphirelogic/resonance/tools/engineering/ProcessingModule.java)。机器完成绑定后，[WorkshopViewer](../design/resonance/addon/client/java/dev/sapphirelogic/resonance/tools/viewer/WorkshopViewer.java) 会为它创建分类，构建时自动沿用方块中英文名。机器外观、方块行为和加工规则仍由各自模块维护
+- 其他扩展可在自己的 Fabric 客户端环境注册 `sapphirelogic:viewer` 入口，实现 [ViewerExtension](../src/client/java/dev/sapphirelogic/tools/viewer/ViewerExtension.java)。返回分类列表，每个分类提供唯一编号、完整工作站 ID 和一个具名读页方法。分类名使用 `emi.category.sapphirelogic.<编号>`，同一分类每页的名称必须唯一。避免在静态字段里缓存某个世界的标签成员
+- [ViewerBook](../src/client/java/dev/sapphirelogic/tools/viewer/ViewerBook.java) 保留先登记的分类。传入 [ViewerRecipe](../src/client/java/dev/sapphirelogic/tools/viewer/ViewerRecipe.java) 的原料槽按列、行从零编号，不能重复占位。JEI、REI、EMI 的原生槽位和按钮分别由适配器创建
+- Jade 只在玩家安装它时调用 [SapphireJade](../src/main/java/dev/sapphirelogic/tools/compat/jade/SapphireJade.java)。客户端的 `sapphirelogic:jade_client` 扩展可以用 [BlockReadout](../src/client/java/dev/sapphirelogic/compat/jade/BlockReadout.java) 绑定新的方块类型、独立开关名称和读数方法。读数只消费方块已经同步的状态
+- 其他模组登记 Jade 提示时，编号可写成 `自己的模组ID:提示名`，并提供 `config.jade.plugin_自己的模组ID.提示名` 的中英文翻译。项目内未写命名空间时沿用 `sapphirelogic`
+- [测试扩展](../src/compatTest/java/dev/sapphirelogic/resonance/check/SampleStation.java) 演示了如何提供独立工作站和配方。它特意重复提交了一页，并登记了一个重名分类和一个不存在的工作站，用来验证冲突隔离
+- 修改后按[兼容性测试说明](../src/compatTest/README.md)核对单独安装、装配填料、分类数、扩展标签和实际产量
+- 新增游戏内文字时同时提供中英文。装配台窄栏可按需增加 `sapphirelogic.bench.short.<成品名>`。告示牌、手记和任务提示使用[世界文本组件](../design/resonance/pipeline/world_text.py)，原版预览包没有语言资源时仍显示中文。打包检查语言键和占位符，实机用例 `world` 再按当前字体检查换行
 
 ### 如何扩展装配台填料
 
@@ -167,10 +193,11 @@
 
 | 想修改的内容 | 文件 |
 | --- | --- |
-| 按方块和区块查找线缆 | [CableIndex.java](../src/main/java/dev/sapphirelogic/tools/port/CableIndex.java) |
-| 读写存档、断线掉落和传递信号 | [CableBook.java](../src/main/java/dev/sapphirelogic/tools/port/CableBook.java) |
-| 台阶、直墙和悬空线路的路径 | [CablePath.java](../src/main/java/dev/sapphirelogic/tools/port/CablePath.java) |
-| 端口提示和接线预览 | [PortView.java](../src/client/java/dev/sapphirelogic/tools/port/PortView.java) |
-| 线路、接点和选框的外观 | [CableMesh.java](../src/client/java/dev/sapphirelogic/tools/port/CableMesh.java) |
+| 走向、选框和结构旋转 | [PostRoute.java](../src/main/java/dev/sapphirelogic/tools/wire/PostRoute.java)、[SignalPost.java](../src/main/java/dev/sapphirelogic/content/converter/SignalPost.java) |
+| 接头材料和输入输出 | [PostMode.java](../src/main/java/dev/sapphirelogic/tools/wire/PostMode.java) |
+| 放置、转弯与读数 | [PostControls.java](../src/main/java/dev/sapphirelogic/tools/wire/PostControls.java) |
+| 逐格查找电源与接收端 | [PostLine.java](../src/main/java/dev/sapphirelogic/tools/wire/PostLine.java) |
+| 合并同一轮的线路更新 | [WireNetwork.java](../src/main/java/dev/sapphirelogic/tools/wire/WireNetwork.java) |
+| 接线柱模型、字形与箭头 | [posts.py](../design/wire/posts.py) |
 
 改完后运行 `.\gradlew.bat check build`。启动和实机验证步骤见[第一课](GettingStarted.md)。

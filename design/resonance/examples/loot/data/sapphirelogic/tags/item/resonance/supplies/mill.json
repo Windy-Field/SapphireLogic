@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:pumpkin_pie",
+    {
+      "id": "#c:plates/copper",
+      "required": false
+    },
+    {
+      "id": "yourmod:flour",
+      "required": false
+    }
+  ]
+}

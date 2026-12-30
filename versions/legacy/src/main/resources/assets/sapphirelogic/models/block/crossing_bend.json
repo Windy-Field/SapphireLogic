@@ -1,0 +1,33 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "sapphirelogic:block/crossing_bend",
+    "line": "sapphirelogic:block/crossing_bend"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        2.0625,
+        4
+      ],
+      "to": [
+        12,
+        2.0625,
+        9
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            7,
+            4,
+            12,
+            9
+          ],
+          "texture": "#line",
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

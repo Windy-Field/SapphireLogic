@@ -1,8 +1,5 @@
 package dev.sapphirelogic.content.converter;
 
-import dev.sapphirelogic.tools.port.Socket;
-import dev.sapphirelogic.tools.port.SocketDevice;
-import java.util.List;
 import dev.sapphirelogic.tools.converter.ConverterBlock;
 import dev.sapphirelogic.tools.converter.SignalBits;
 import dev.sapphirelogic.tools.item.PlacedBlockFactory;
@@ -17,12 +14,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** 单比特转换器，前端接蓝晶，后端接红石，换向时两种触点位置不动 */
-public final class SignalBridge extends ConverterBlock implements SocketDevice {
+public final class SignalBridge extends ConverterBlock {
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 3, 15);
 
     /** 使用与逻辑门相同尺寸的薄板 */
@@ -30,20 +26,9 @@ public final class SignalBridge extends ConverterBlock implements SocketDevice {
         super(properties);
     }
 
-    /** 蓝端接单线，红端可以用金色总线代替地面红石 */
-    @Override
-    public List<Socket> sockets(BlockState state) {
-        Direction front = state.getValue(FRONT);
-        boolean encoding = state.getValue(ENCODING);
-        int value = state.getValue(POWER);
-        Socket blue = Socket.bit("BIT", encoding, value > 0, front, Socket.top(front, 8, 3, 2.5));
-        Socket red = new Socket("BUS", !encoding, Socket.BUS, value, redSide(state), Socket.top(front, 8, 3, 13.5));
-        return List.of(blue, red);
-    }
-
     /** 红色触点在背面 */
     @Override
-    protected Direction redSide(BlockState state) {
+    public Direction redSide(BlockState state) {
         return state.getValue(FRONT).getOpposite();
     }
 

@@ -1,18 +1,13 @@
 package dev.sapphirelogic.tools.workbench;
 
 import dev.sapphirelogic.SapphireLogic;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.inventory.DataSlot;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -23,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** 工作台的共享容器，负责物品转移和服务端装配，不依赖客户端画面 */
-public final class WorkbenchMenu extends AbstractContainerMenu {
+public final class WorkbenchMenu extends WorkbenchSlots {
     public static final int ASSEMBLE = 0;
     public static final int SELECT = 1;
     private static final float SOUND_VOLUME = 0.4F;
@@ -48,7 +43,7 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
         selected.set(bench.initial);
         addDataSlot(selected);
         addDataSlot(fillRevision);
-        outputIndex = costs.getFirst().size();
+        outputIndex = costs.get(0).size();
         contents = new SimpleContainer(outputIndex + 1);
         for (int index = 0; index < outputIndex; index = index + 1) {
             ItemStack cost = requiredMaterial(index);
@@ -56,7 +51,7 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
             addSlot(new MaterialSlot(contents, index, top, cost.getItem()));
         }
         addSlot(new ProductSlot(contents, outputIndex));
-        addStandardInventorySlots(inventory, BenchLayout.INVENTORY_X, BenchLayout.INVENTORY_Y);
+        addPlayerSlots(inventory);
     }
 
     /** 服务器同步当前选择，每位玩家的工作台互相独立 */
@@ -116,7 +111,7 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
 
     /** 只合并相同物品和相同附加数据，保护改名或带特殊属性的材料 */
     static boolean canStack(ItemStack first, ItemStack second) {
-        return ItemStack.isSameItemSameComponents(first, second);
+        return WorkbenchItems.canStack(first, second);
     }
 
     /** 成品预览只有图像，点击装配成功后才会放入真正的成品 */
@@ -262,21 +257,18 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
     public static ItemStack product(WorkbenchPlan plan) {
         ItemStack product = stack(plan.result, 1);
         if (!plan.blockProperties().isEmpty()) {
-            BlockItemStateProperties properties = new BlockItemStateProperties(plan.blockProperties());
-            product.set(DataComponents.BLOCK_STATE, properties);
+            WorkbenchItems.applyProperties(product, plan);
         }
         return product;
     }
 
     /** 把本地名或完整 ID 解析成实际物品，拒绝无效 ID 和无法放入单格的需求量 */
     public static ItemStack stack(String name, int count) {
-        Identifier id;
-        if (name.contains(":")) {
-            id = Identifier.parse(name);
-        } else {
-            id = Identifier.fromNamespaceAndPath(SapphireLogic.MOD_ID, name);
+        String id = name;
+        if (!name.contains(":")) {
+            id = SapphireLogic.MOD_ID + ":" + name;
         }
-        Item item = BuiltInRegistries.ITEM.getValue(id);
+        Item item = WorkbenchItems.find(id);
         if (item == null || item == Items.AIR) {
             throw new IllegalArgumentException("找不到工作台配方中的物品 " + id);
         }
@@ -287,34 +279,4 @@ public final class WorkbenchMenu extends AbstractContainerMenu {
         return stack;
     }
 
-    /** 每个原料槽只接受配方指定的材料 */
-    private static final class MaterialSlot extends Slot {
-        private final Item material;
-
-        /** 保存原料类型，位置与左侧背景对齐 */
-        private MaterialSlot(SimpleContainer inventory, int index, int top, Item material) {
-            super(inventory, index, BenchLayout.INPUT_X, top, Section.INPUT);
-            this.material = material;
-        }
-
-        /** 普通点击和快速移动使用相同的放入限制 */
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-            return stack.is(material);
-        }
-    }
-
-    /** 成品槽只允许拿取已装好的物品 */
-    private static final class ProductSlot extends Slot {
-        /** 把成品放在界面右侧 */
-        private ProductSlot(SimpleContainer inventory, int index) {
-            super(inventory, index, BenchLayout.RESULT_X, BenchLayout.RESULT_Y, Section.RESULT);
-        }
-
-        /** 禁止手动塞入物品 */
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-            return false;
-        }
-    }
 }

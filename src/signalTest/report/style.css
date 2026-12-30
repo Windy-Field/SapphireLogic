@@ -1,0 +1,73 @@
+:root {
+    --ink: #122938;
+    --paper: #f7f6f1;
+    --soft: #50636a;
+    --line: #c9d3d4;
+    --teal: #006755;
+    --red: #993d18;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.65 "Microsoft YaHei", sans-serif; }
+header, main, footer { width: min(94%, 1080px); margin: auto; }
+header { padding: 2rem 0 1.25rem; }
+h1, h2 { margin: 0; letter-spacing: .03em; line-height: 1.3; }
+h1 { font-size: clamp(32px, 5vw, 58px); }
+h2 { font-size: clamp(23px, 3.2vw, 32px); }
+p { margin: .55rem 0 1rem; max-width: 62em; color: var(--soft); }
+.line, .bar, footer, .heading, nav { display:flex; gap: .75rem; align-items: center; flex-wrap:wrap; justify-content:space-between; }
+.line, .code { color: var(--teal); font: bold .87rem/1.55 Consolas, monospace; letter-spacing: .06em; }
+.line { padding-bottom: 1rem; margin-bottom: 1.9rem; border-bottom: 3px solid var(--ink); }
+.heading label { min-width: 150px; }
+nav { justify-content: flex-start; gap: 1.7rem; }
+a, button { color: var(--teal); text-underline-offset: .26em; }
+button { cursor: pointer; border: 0; padding: 0; font: inherit; background: none; text-align: left; }
+button:hover, a:hover { color: var(--red); }
+:focus-visible { outline: 3px solid #ee9f52; outline-offset: 3px; }
+section { padding: 2.2rem 0; border-top: 1px solid var(--line); }
+.inputs { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.25rem 0 1rem; }
+label { display: block; font-size: 14px; font-weight: bold; }
+.inputs label { flex: 1 1 172px; }
+.inputs label:first-child { flex-grow: 2; }
+select { width: 100%; color: var(--ink); background: white; display: block; margin-top: .25rem; font-size: 16px; padding: .65rem .5rem; border: 1px solid #97a9ab; border-radius: 4px; }
+#plot, .scroll { overflow-x: auto; }
+#plot { background: #10232f; border-radius: 5px; }
+#plot svg { width: 100%; min-width: 640px; display: block; cursor: crosshair; }
+text { font: 15px Consolas, "Microsoft YaHei", sans-serif; fill: #b6d4dd; }
+.mark { stroke: #395360; stroke-width: 1; }
+.current { fill: #355165; }
+.trace { fill:none; stroke: #62cffa; stroke-width: 3; }
+.trace.final { stroke: #ffbb70; }
+.scrub { display:flex; align-items:center; flex-wrap:wrap; gap:.9rem; margin:.85rem 0; }
+input { flex: 1; accent-color: var(--teal); }
+output { color: var(--ink); font-size: .9rem; }
+.explain { border-left: 3px solid #c9652e; color: var(--ink); padding: .65rem 1rem; background: #f3eddf; }
+table { width: 100%; border-collapse: collapse; margin: 1.1rem 0; }
+td, th { text-align: right; white-space: nowrap; padding: .52rem .7rem; border-bottom: 1px solid #d6dcda; }
+th:first-child, td:first-child { text-align: left; }
+th { background: #e6ece9; }
+.present { color: #155745; background: #dcece3; }
+.absent { color: #80381b; background: #fae5d7; }
+.fine { font-size: .89rem; }
+.grid { display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: 2rem; }
+#matrix { display:grid; grid-template-columns:repeat(17, 1fr); align-content: start; gap: 2px; }
+#matrix button, #matrix span { aspect-ratio: 1; display:grid; place-items:center; font: 13px Consolas,monospace; }
+#matrix button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #13171a, inset 0 0 0 3px white; }
+#matrix .none { background: #ebeeea; }
+.off, .legend span:first-child::before { background:#ced8d6; color: #4a6066; }
+.on, .legend span:nth-child(2)::before { background:#426879; color:white; }
+.loss, .legend span:nth-child(3)::before { background:#b64919; color:white; }
+.gain, .legend span:nth-child(4)::before { background:#007860; color:white; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin: 1.25rem 0; font-size: 14px; }
+.legend span::before { content:""; width: .9rem; height:.9rem; display:inline-block; margin-right: .55rem; }
+#metric b { display:block; font-size: 30px; color:var(--teal); }
+#inspect { background: white; padding:1.2rem; border-top:3px solid var(--ink); }
+#inspect p { margin: .4rem 0; }
+footer { border-top: 1px solid var(--line); padding: 1.5rem 0; }
+@media(max-width:750px) {
+    .grid { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+    nav { gap: .85rem; }
+    .inputs label:first-child { flex: 100%; }
+    .bar { align-items:start; }
+    .scrub output { flex-basis:100%; }
+    #matrix button, #matrix span { font-size: 11px; }
+}

@@ -51,6 +51,9 @@ String earlyNames(String text) {
     text = text.replace('setTooltip(Tooltip.create(HINT));', '')
     text = text.replace('button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(toggle.description()));', '')
     text = text.replace('RenderType.debugQuads()', 'RenderType.lightning()')
+    text = text.replace('new MenuType<>(ReaderMenu::new, FeatureFlags.VANILLA_SET)', 'new MenuType<>(ReaderMenu::new)')
+    text = text.replace('graphics, font, getX(), getY(), high', 'graphics, font, x, y, high')
+    text = text.replace('speed.setTooltip(Tooltip.create(Component.translatable(PREFIX + "speed_hint")));', '')
     return text
 }
 
@@ -74,6 +77,21 @@ String cavesNames(String text) {
     return text
 }
 
+// 共用读带机的程序和面板，仅替换老版本中不同的类型和构造参数
+String readerNames(String text) {
+    text = text.replace('Identifier', 'ResourceLocation')
+    text = text.replace('ResourceLocation.fromNamespaceAndPath("sapphirelogic_resonance", "blank_tape")',
+        'ResourceLocation.tryParse("sapphirelogic_resonance:blank_tape")')
+    text = text.replace('getIntOr(PATTERN, 0)', 'getInt(PATTERN)')
+    text = text.replace('PAPER_X, PAPER_Y, Section.INPUT', 'PAPER_X, PAPER_Y')
+    text = text.replace('GuiGraphicsExtractor', 'GuiGraphics')
+    text = text.replace('graphics.text(', 'graphics.drawString(')
+    text = text.replace('Button.Builder<?>', 'Button.Builder')
+    text = text.replace('super(menu, inventory, title, ReaderPanel.WIDTH, ReaderPanel.HEIGHT);',
+        'super(menu, inventory, title);\n        imageWidth = ReaderPanel.WIDTH;\n        imageHeight = ReaderPanel.HEIGHT;')
+    return text
+}
+
 tasks.named('collectSources') {
     inputs.property('targetGame', minecraft_version)
     inputs.file(file('../legacy/names.gradle'))
@@ -84,6 +102,67 @@ tasks.named('collectSources') {
             if (source.path.contains(File.separator + 'compat' + File.separator)) {
                 text = text.replace('import net.minecraft.resources.Identifier;', 'import net.minecraft.resources.ResourceLocation;')
                 text = text.replace('public Identifier get', 'public ResourceLocation get')
+                text = text.replace('private final Identifier ', 'private final ResourceLocation ')
+                text = text.replace('Identifier.tryParse(', 'ResourceLocation.tryParse(')
+            }
+            // 旧版转换器的右键回调多传一只手，方向切换仍共用相同的实现
+            if (source.name == 'ConverterPlatform.java' && minecraft_version != '1.21.1') {
+                text = text.replace('InteractionResult useWithoutItem(', 'InteractionResult use(')
+                text = text.replace('Player player, BlockHitResult hit)', 'Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit)')
+            }
+            // 1.20.1 及以前的中键选取回调只传入方块读取接口
+            if (source.name == 'WirePlatform.java' && minecraft_version != '1.21.1') {
+                text = text.replace('getCloneItemStack(LevelReader level', 'getCloneItemStack(BlockGetter level')
+            }
+            if (source.parentFile.name == 'machine') {
+                text = readerNames(text)
+            }
+            // 1.20.1 及更早的容器要先画背景，JEI 才能在面板后面绘制物品列表
+            // 1.21.1 的 Screen.render 已经执行这一步
+            if (minecraft_version != '1.21.1' && source.name in ['WorkbenchScreen.java', 'ReaderScreen.java']) {
+                String draw = 'super.render(graphics, mouseX, mouseY, partialTick);'
+                text = text.replace(draw, 'renderBackground(graphics);\n        ' + draw)
+            }
+            if (source.parentFile.name in ['handbook', 'wire']) {
+                text = text.replace('RedstoneWireBlock', 'RedStoneWireBlock')
+            }
+            if (source.name == 'GuideScreenBase.java' && minecraft_version != '1.21.1') {
+                text = text.replace('double horizontal, double vertical', 'double vertical')
+                text = text.replace('super.render(graphics,', 'renderBackground(graphics);\n        super.render(graphics,')
+            }
+            if (source.name in ['ShockEffect.java', 'ShockDamage.java']) {
+                text = text.replace('Identifier', 'ResourceLocation')
+            }
+            if (source.name == 'WireShock.java') {
+                text = text.replace('EntityTypes', 'EntityType')
+            }
+            if (source.name == 'ShockDamage.java') {
+                text = text.replace('victim.hurtServer(level, ', 'victim.hurt(')
+            }
+            if (source.name == 'SwitchSignals.java' && usesOldRegistry) {
+                text = text.replace('target.canBeReplaced()', 'target.getMaterial().isReplaceable()')
+            }
+            if (source.name == 'IconModel.java' && usesOldRegistry) {
+                // 老版图集直接保存贴图尺寸，顶点也由向量本身应用矩阵
+                text = text.replace('model.getParticleIcon().contents()', 'model.getParticleIcon()')
+                text = text.replace('sprite.width()', 'sprite.getWidth()')
+                text = text.replace('sprite.height()', 'sprite.getHeight()')
+                text = text.replace('org.joml.Vector4f', 'com.mojang.math.Vector4f')
+                text = text.replace('point.mul(', 'point.transform(')
+                if (minecraft_version == '1.18.2') {
+                    text = text.replace('RandomSource.create(42)', 'new Random(42)')
+                }
+            }
+            if (source.name == 'ScenePainter.java' && usesOldRegistry) {
+                text = text.replace('normal().identity()', 'normal().setIdentity()')
+                text = text.replace('normal().rotate(', 'normal().mul(')
+                text = text.replace('import com.mojang.math.Axis;', 'import com.mojang.math.Vector3f;')
+                text = text.replace('Axis.XP', 'Vector3f.XP')
+                text = text.replace('Axis.YP', 'Vector3f.YP')
+                text = text.replace('import net.minecraft.world.item.ItemDisplayContext;',
+                        'import net.minecraft.client.renderer.block.model.ItemTransforms;')
+                text = text.replace('ItemDisplayContext.GUI', 'ItemTransforms.TransformType.GUI')
+                text = text.replace('pose, buffers, game.level, 0', 'pose, buffers, 0')
             }
             if (usesOldGraphics) {
                 text = classicNames(text)

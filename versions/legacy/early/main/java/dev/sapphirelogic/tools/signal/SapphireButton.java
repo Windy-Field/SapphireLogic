@@ -11,6 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** 复用原版按钮的摆放、选框和操作，输出交给蓝宝石端口 */
 public final class SapphireButton extends StoneButtonBlock implements SwitchPort {
+    // 本版直接沿用原版石按钮固定的二十刻，手册需要用这个时长绘制按下和弹回
+    public static final int PULSE_TICKS = 20;
 
     /** 使用原版按钮的交互规则 */
     private SapphireButton(BlockBehaviour.Properties properties) {

@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>谐振界 · 演算庭与三地巡记</title>
+<style>/* ATLAS_STYLE */</style>
+</head>
+<body>
+<nav id="top">
+<b>SAPPHIRELOGIC  /  THE RESONANCE</b>
+<div><a href="#computer">演算庭</a><a href="#survey">三地巡记</a><a href="#vale">谷地</a><a href="#blueprint">施工图</a><a href="#wild">生物</a><a href="#treasure">箱子</a><a href="#reader">读带机</a><a href="#visit">游玩</a></div>
+</nav>
+<header>
+<div>
+<small>FIELD ATLAS　/　01　·　JAVA 26.4</small>
+<h1>谐振界</h1>
+<p>山谷里敲了一声钟，云上的灯向前走了一格。跟着织工的笔记，用真实的蓝晶门电路算出十三。</p>
+</div>
+<a href="screenshots/Skyline.png"><img width="2304" height="1440" alt="云层之上的演算庭" src="screenshots/Skyline.png"></a>
+</header>
+<main>
+<section id="computer">
+<small>演算庭　/　04 BIT　·　FABRIC 26.4</small>
+<h2>让蓝晶灯算出十三</h2>
+<p>从预建的演算庭存档进入，或在模组世界用 <code>/function sapphirelogic:resonance/computer</code>。从下层看台沿木梯上楼，关掉右侧的自动杆。按一次复位，再按四次单步，每次间隔约三秒。</p>
+<div class="pair">
+<figure><a href="screenshots/Output.png"><img width="1824" height="1140" src="screenshots/Output.png" alt="显示 13 的主屏与下排二进制指示灯"></a><figcaption>上屏读十进制。下方的 8、4、1 亮着，加起来也是 13。屏幕正上方的蓝晶星亮起时，机器已停机。</figcaption></figure>
+<figure><a href="screenshots/Next.png"><img width="1824" height="1140" src="screenshots/Next.png" alt="装入 5 后第二行的行号灯亮起"></a><figcaption>第一条指令装入 5，两侧第二条灯同步亮起，下一步要执行第二行。再次运行前先关自动杆，再复位。</figcaption></figure>
+</div>
+<h3>从河岸走到云层</h3>
+<p>桥头始终可以回家。开启结构生成后，远处的村落、潮汐站和演算庭也会陆续出现。村庄会挑一片平缓的陆地，让水流从山泉穿过水车与石桥，最后汇进码头前的小池。高空两种大建筑彼此错开，村民的麦田也要看得见太阳。</p>
+<div class="pair">
+<figure><a href="screenshots/WildVillage.png"><img width="1824" height="1140" loading="lazy" src="screenshots/WildVillage.png" alt="靠近天然水岸的野外村庄"></a><figcaption>磨坊、鹿舍和田庄围着石桥 · 种子 20261227，X −384，Z 560</figcaption></figure>
+<figure><a href="screenshots/WildStation.png"><img width="1824" height="1140" loading="lazy" src="screenshots/WildStation.png" alt="三座桥连接四座主岛"></a><figcaption>远方的完整潮汐站 · 种子 −781234519，X 48832，Z −17664</figcaption></figure>
+</div>
+<h3>云上的演算庭</h3>
+<p>下层有四排蓝晶按钮。依次按 C、1、2、+、3、4、=，上排灯显示算式，下排显示 46。除法和开方用两盏灯隔开商或整数根和余数。按 sin 或 cos 后，输入 0 到 90 之间的整数角度，再按等号。</p>
+<div class="pair">
+<figure><a href="screenshots/NumberPad.png"><img width="1440" height="900" loading="lazy" src="screenshots/NumberPad.png" alt="演算庭的蓝晶按钮"></a><figcaption>木牌上的箭头指向旁边的蓝晶按钮。先按十位，再按个位。</figcaption></figure>
+<figure><a href="screenshots/Arithmetic.png"><img width="1440" height="900" loading="lazy" src="screenshots/Arithmetic.png" alt="两排蓝晶指示灯显示算式和答案"></a><figcaption>看台上的两排灯 · 十位与个位各有四根输入线，等号也接在门电路上。</figcaption></figure>
+</div>
+<p>在谐振界寻找两座对称的铜顶塔楼。正中是高悬的大算盘，另一端有一级看台。沿着看台走向数码屏，面对中间的标牌，低头就能按下单步键。固定教学站与自然生成的建筑使用同一张图纸，各自保存程序。</p>
+<div class="pair">
+<figure><a href="screenshots/Underside.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Underside.png" alt="演算庭下方的铜梁与五层机架"></a><figcaption>从下往上看 · 下层机架分成五层，沿铜梁能找到时钟、加法器和正弦表。</figcaption></figure>
+<figure><a href="screenshots/Overhead.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Overhead.png" alt="从上方俯视四行程序、时钟和运算区域"></a><figcaption>从上往下看 · 左边编程，右边计时。靠算盘一侧是寄存器和译码板。沿黄色线找节拍，沿浅蓝色线找寄存器输出。</figcaption></figure>
+</div>
+<h3>一次完整的自动运行</h3>
+<video controls playsinline preload="none" poster="screenshots/Idle.png" aria-label="自动执行四条指令的无声游戏录像" src="screenshots/Cycle.mp4">当前浏览器无法播放，可直接打开同目录的 Cycle.mp4。</video>
+<p class="fine">在存档副本中实拍，每两游戏刻取一帧，无声。自动杆开启后，先看下方的二进制灯从 0 变为 5，再抬头看十进制读数。经过多级门时，灯窗会短暂过渡，再稳定到 11、15、13。</p>
+<h3>把下一段程序拨进去</h3>
+<p>面向大算盘，走到面板左侧。从远到近四排拉杆，每排六个。亮是 1，灭是 0。前两位指定操作，后四位按 8、4、2、1 填数。</p>
+<table>
+<thead><tr><th>行</th><th>预置程序</th><th>含义</th><th>进借位实验</th><th>实验结果</th></tr></thead>
+<tbody>
+<tr><td>一</td><td><code>00 0101</code></td><td>装入 5</td><td><code>00 1111</code></td><td>15</td></tr>
+<tr><td>二</td><td><code>01 0110</code></td><td>加 6</td><td><code>01 0001</code></td><td>00，进位</td></tr>
+<tr><td>三</td><td><code>10 0100</code></td><td>异或 4</td><td><code>11 0001</code></td><td>15，借位</td></tr>
+<tr><td>四</td><td><code>11 0010</code></td><td>减 2</td><td><code>10 1111</code></td><td>00，停机</td></tr>
+</tbody>
+</table>
+<details>
+<summary>怎么读进位和借位？</summary>
+<p>第 5 盏小灯亮起时，结合正在执行的操作判断。做加法时它表示进位，做减法时表示借位。上屏和前四盏小灯始终只显示低四位。</p>
+<div class="pair">
+<figure><a href="screenshots/Carry.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Carry.png" alt="十五加一，数码屏显示零，进位灯亮"></a><figcaption>15 + 1 · 结果 16 需要五位。保留低四位显示 00，进位灯亮。</figcaption></figure>
+<figure><a href="screenshots/Borrow.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Borrow.png" alt="零减一，数码屏显示十五，借位灯亮"></a><figcaption>0 − 1 · 四盏数值灯全亮，显示 15，借位灯亮。最后一条异或指令还没执行。</figcaption></figure>
+</div>
+</details>
+<p>在固定教学站，四排拉杆位于 Y=264，Z 为 16、24、32、40。X 从左到右为 220、224、228、232、236、240。野外演算庭会旋转，按行号牌找拉杆即可。复位保留程序，可随时把四行拨回原值。</p>
+<div class="pair">
+<figure><a href="screenshots/Program.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Program.png" alt="六列程序开关及其上方的选通门"></a><figcaption>左侧程序区 · 四行程序共 24 个蓝晶拉杆，底灯亮时这一位为 1。</figcaption></figure>
+<figure><a href="screenshots/Decoder.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Decoder.png" alt="屏幕后面的七段译码线路"></a><figcaption>译码层 · 31 个门将结果译成十位和个位，蓝晶粉直接接到灯背面。</figcaption></figure>
+<figure><a href="screenshots/Court.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Court.png" alt="白天的演算庭"></a><figcaption>上层四位主板有 215 个门，40 个交叉点。下层演算室另有 1,804 个门和 104 个交叉点。</figcaption></figure>
+<figure><a href="screenshots/Timing.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Timing.png" alt="时钟延迟链"></a><figcaption>右侧时钟区 · 32 个非门排成往返的延时线。时钟、寄存器和停机功能都由门电路实现。</figcaption></figure>
+</div>
+<p><a href="plans/Computer.html">打开交互接线图 ↗</a>　<a href="plans/Computer.csv">材料表 ↗</a>　<a href="screenshots/Cycle.mp4">打开原速演示 ↗</a></p>
+</section>
+<section id="survey">
+<small>三地巡记　/　地面遗迹　·　JAVA 26.4</small>
+<h2>从山上的钟，到湖边的灯</h2>
+<p>和守站人一样，先听钟记住节拍，读懂一段程序，再把亮灯的数字加起来。三个地方都能在新生成的区块找到。这里用的种子是 1324，建筑会随地势和种子转向。</p>
+<div class="pair">
+<figure><a href="screenshots/Ridges.png"><img width="2304" height="1440" loading="lazy" src="screenshots/Ridges.png" alt="石叉和钟楼"></a><figcaption>鸣石林 · 白石间夹着细蓝晶。<a href="plans/Belfry.html">三钟楼施工图</a></figcaption></figure>
+<figure><a href="screenshots/Bells.png"><img width="2304" height="1440" loading="lazy" src="screenshots/Bells.png" alt="三口能敲响的钟"></a><figcaption>登上钟台敲一声钟。北侧箱中有一张值守表，告诉你什么时候停下。</figcaption></figure>
+<figure><a href="screenshots/Loom.png"><img width="2304" height="1440" loading="lazy" src="screenshots/Loom.png" alt="铜叶坡地上的工坊和绕线轮"></a><figcaption>铜叶坡地 · 铜色伞树下的双轮工坊。<a href="plans/Workshop.html">铜梭工坊施工图</a></figcaption></figure>
+<figure><a href="screenshots/Pattern.png"><img width="2304" height="1440" loading="lazy" src="screenshots/Pattern.png" alt="工坊里的织布机与四行孔位"></a><figcaption>墙上四行孔位从左到右读。深色格为 1，浅色格为 0，对应演算庭的预置程序。</figcaption></figure>
+<figure><a href="screenshots/Shoals.png"><img width="2304" height="1440" loading="lazy" src="screenshots/Shoals.png" alt="观潮闸、白莲与水面"></a><figcaption>白莲浅滩 · 白莲之间有四个通航拱孔。<a href="plans/Weir.html">观潮闸施工图</a></figcaption></figure>
+<figure><a href="screenshots/Gauges.png"><img width="2304" height="1440" loading="lazy" src="screenshots/Gauges.png" alt="四根不同高度的水尺与桥面灯"></a><figcaption>从木码头登上桥面。四个拉杆控制 1、2、4、8 四根水尺的灯。试试把它们拨到 13。</figcaption></figure>
+</div>
+<p>用 <code>/locate structure sapphirelogic:ruins/bell_tower</code> 搜索钟楼。将最后一段换为 <code>loom_house</code> 或 <code>tide_weir</code> 可找工坊与水闸。记得先进入谐振界。</p>
+<p><a href="Concepts/Survey.png">查看三地概念图 ↗</a></p>
+</section>
+<section id="vale">
+<figure><a href="screenshots/Echo.png"><img width="1440" height="900" loading="lazy" alt="回声谷原版全景" src="screenshots/Echo.png"></a><figcaption>回声谷 · 从桥头向北望，左边是鹿舍，右边是磨坊。</figcaption></figure>
+<small>01　/　原版建筑</small>
+<h2>从设计稿走到桥头</h2>
+<p>点击图片打开原图。设计稿由 image_gen 生成，实机截图均来自 Java 版 26.4。</p>
+<div class="pair">
+<figure><a href="Concepts/EchoVale.png"><img width="1536" height="1024" src="Concepts/EchoVale.png" alt="回声谷设计图"></a><figcaption>概念设计 · 两岸四个地标</figcaption></figure>
+<figure><a href="screenshots/Survey.png"><img width="1440" height="900" src="screenshots/Survey.png" alt="回声谷等距实景"></a><figcaption>原版实景 · 从下游看村落</figcaption></figure>
+<figure><a href="screenshots/Clock.png"><img width="1440" height="900" loading="lazy" src="screenshots/Clock.png" alt="水轮背后的高架水渠"></a><figcaption>水轮磨坊 · 水沿木槽流下，八辐水轮是固定木构件</figcaption></figure>
+<figure><a href="screenshots/West.png"><img width="1440" height="900" loading="lazy" src="screenshots/West.png" alt="原版鹿舍与围场"></a><figcaption>鹿舍 · 纯原版的围场里住着两只羊</figcaption></figure>
+<figure><a href="screenshots/RiverLights.png"><img width="1440" height="900" loading="lazy" src="screenshots/RiverLights.png" alt="从河面看拱桥"></a><figcaption>石拱桥 · 桥面三级台阶，桥下预留船道</figcaption></figure>
+<figure><a href="screenshots/Light.png"><img width="1440" height="900" loading="lazy" src="screenshots/Light.png" alt="信标塔外侧"></a><figcaption>信标塔 · 由玻璃和海晶灯搭成的观景塔，没有信标增益</figcaption></figure>
+<figure><a href="screenshots/Waterfall.png"><img width="1440" height="900" loading="lazy" src="screenshots/Waterfall.png" alt="瀑布与水渠"></a><figcaption>引水渠 · 山泉从上游的岩台跌入水湾</figcaption></figure>
+<figure><a href="screenshots/Atrium.png"><img width="1440" height="900" loading="lazy" src="screenshots/Atrium.png" alt="磨坊一层"></a><figcaption>磨坊内部 · 转轴、磨石、粮袋和工作区</figcaption></figure>
+<figure><a href="screenshots/Turning.png"><img width="1440" height="900" loading="lazy" src="screenshots/Turning.png" alt="水轮近景"></a><figcaption>从桥面看轮轴 · 橡木辐条和切制铜包边</figcaption></figure>
+<figure><a href="screenshots/Above.png"><img width="1440" height="900" loading="lazy" src="screenshots/Above.png" alt="谷地垂直俯视"></a><figcaption>两岸俯视 · 左岸围场，右岸工坊</figcaption></figure>
+<figure><a href="screenshots/Canyon.png"><img width="1440" height="900" loading="lazy" src="screenshots/Canyon.png" alt="山脊与林地"></a><figcaption>谷外台地 · 山脊的高度随种子变化</figcaption></figure>
+<figure><a href="screenshots/Terrace.png"><img width="1440" height="900" loading="lazy" src="screenshots/Terrace.png" alt="晶簇和垂枝林"></a><figcaption>山林交界 · 晶簇和垂枝铃树</figcaption></figure>
+</div>
+</section>
+<p><a href="plans/Waterworks.html">打开湖畔水工坊施工图 ↗</a></p>
+<section id="blueprint">
+<small>02　/　模板坐标</small>
+<h2>逐层施工图</h2>
+<p>上北下南，横轴为 X，纵轴为 Z。每格一个方块，每五格标一次坐标。选中材料可单独查看其位置。图中只画模板写入的非空气方块，天然地层和后续水流不计入。</p>
+<div class="drawing">
+<div class="tools">
+<h3>定位</h3>
+<div id="shortcuts">
+<button data-view="roof" data-level="91">总平面</button>
+<button data-view="layer" data-level="67">村路与地基</button>
+<button data-view="layer" data-level="70">轮轴与桥面</button>
+<button data-view="layer" data-level="77">水槽与屋檐</button>
+</div>
+<label for="view">观察方式</label>
+<select id="view"><option value="roof">俯视所选高度及以下</option><option value="layer">仅看单层</option></select>
+<div id="signals" hidden>
+<label for="circuitZone">电路分区</label>
+<select id="circuitZone"><option value="">两层主板</option><option value="upper">上层 · 四位程序</option><option value="lower">下层 · 十进制演算</option></select>
+<label for="signal">追踪信号</label>
+<select id="signal"><option value="">全部线路</option></select>
+<p class="fine" id="signalPath"></p>
+</div>
+<label for="height" id="level">选择高度</label>
+<input id="height" type="range" min="58" max="91" value="91">
+<div class="row"><button data-step="-1">下一层 ↓</button><button data-step="1">上一层 ↑</button></div>
+<label for="material">材料筛选</label>
+<select id="material"><option value="">全部材料</option></select>
+<p id="quantity"></p>
+<output id="readout"></output>
+<p><a href="Materials.csv">查看中文材料表 ↗</a></p>
+<p class="fine">材料表统计模板格数。水、花盆和植物按方块记录，实际合成和消耗数量可能不同。</p>
+</div>
+<div>
+<button id="zoom" type="button" aria-pressed="false">放大图纸</button>
+<div class="viewport" tabindex="0" aria-label="施工图，可放大后滚动查看">
+<canvas id="map" width="904" height="1000" aria-label="回声谷方块分层图">请使用支持 Canvas 的浏览器查看。</canvas>
+</div>
+</div>
+</div>
+</section>
+<section id="wild">
+<small>03　/　可选附加模组</small>
+<h2>谐振界生物志</h2>
+<div class="pair">
+<figure><a href="screenshots/Morning.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Morning.png" alt="山脊上的日出"></a><figcaption>清晨 · 村民出门去工作，主世界过 100 游戏刻，这里的天色已经走过 200 刻</figcaption></figure>
+<figure><a href="screenshots/Night.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Night.png" alt="石桥和村庄入夜"></a><figcaption>夜晚 · 可以上床睡到天亮，另一边的主世界仍按原速运行</figcaption></figure>
+</div>
+<p>五位村民在回声谷开店，野外另有三种温顺动物、两种中立动物和两种敌对生物。以下均为游戏实拍，部分近照在独立测试世界中安排了站位</p>
+<h3 id="market">桥头集市</h3>
+<div class="pair">
+<figure><a href="screenshots/Miller.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Miller.png" alt="戴白色布帽的磨坊师"></a><figcaption>磨坊师　/　Miller　·　石桥东侧，18 份小麦或 6 块蜜脾换 1 颗蓝宝石</figcaption></figure>
+<figure><a href="screenshots/Clockmaker.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Clockmaker.png" alt="校钟师的铜色帽带和钟面纹围裙"></a><figcaption>校钟师　/　Clockmaker　·　石桥西侧，8 个紫水晶碎片或 10 个青金石换 1 颗蓝宝石</figcaption></figure>
+<figure><a href="screenshots/MillTrade.png"><img width="1824" height="1140" loading="lazy" src="screenshots/MillTrade.png" alt="磨坊师的六项原版界面交易"></a><figcaption>出门前可在磨坊换面包、灯笼、拴绳和望远镜</figcaption></figure>
+<figure><a href="screenshots/ClockTrade.png"><img width="1824" height="1140" loading="lazy" src="screenshots/ClockTrade.png" alt="校钟师的七项原版界面交易"></a><figcaption>校钟师出售精铜丝、蓝晶触点、蓝晶指示灯、蓝晶读带机和钟</figcaption></figure>
+</div>
+<p>右键交易。工匠在工作站补货，每个当地日最多两次。1 颗蓝宝石能磨成 4 份蓝晶粉，粉不能还原成宝石</p>
+<h3 id="farm">东岸田庄</h3>
+<div class="pair">
+<figure><a href="screenshots/Farm.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Farm.png" alt="两片农田与背后的三间店屋"></a><figcaption>从左到右依次是晒网码头、灌溉田和染坊。堆肥桶旁有一条通往谷仓的田埂</figcaption></figure>
+<figure><a href="screenshots/Harvest.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Harvest.png" alt="谷地农夫俯身收获成熟的胡萝卜"></a><figcaption>农夫照看小麦、胡萝卜、马铃薯和甜菜。关闭生物破坏后，村民不再收割和补种</figcaption></figure>
+<figure><a href="screenshots/FarmerTrade.png"><img width="1824" height="1140" loading="lazy" src="screenshots/FarmerTrade.png" alt="农夫货单"></a><figcaption>谷地农夫　/　Valley Farmer　·　20 根胡萝卜、22 个马铃薯或 15 个甜菜根能换一颗蓝宝石</figcaption></figure>
+<figure><a href="screenshots/FisherTrade.png"><img width="1824" height="1140" loading="lazy" src="screenshots/FisherTrade.png" alt="渔夫货单"></a><figcaption>河湾渔夫　/　River Fisher　·　收生鳕鱼和生鲑鱼，出售钓鱼竿、船和桶</figcaption></figure>
+<figure><a href="screenshots/LoomTrade.png"><img width="1824" height="1140" loading="lazy" src="screenshots/LoomTrade.png" alt="染坊货单"></a><figcaption>染坊织工　/　Indigo Weaver　·　收白色羊毛和线，出售蓝色系织物</figcaption></figure>
+<figure><a href="screenshots/Rest.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Rest.png" alt="村民在床上休息"></a><figcaption>天黑后村民回家找床，宽帽檐随之收起。谐振界的昼夜只有主世界的一半</figcaption></figure>
+</div>
+<h3 id="neutral">山坡和浅滩</h3>
+<div class="pair">
+<figure><a href="screenshots/Ram.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Ram.png" alt="铃角羊卷曲的角和蓝芯颈铃"></a><figcaption>铃角羊　/　Chime Ram　·　会跟随小麦，看到怪物时摇铃。到鸣石林、碎晶峰或蓝晶草甸找它</figcaption></figure>
+<figure><a href="screenshots/Otter.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Otter.png" alt="水边的苇尾獭"></a><figcaption>苇尾獭　/　Reed Otter　·　在水边喂生鳕鱼或生鲑鱼，稍后它会捧回黏土球，偶尔是海晶碎片</figcaption></figure>
+</div>
+<p>两种动物受到攻击都会自卫。退开十格或等约五秒，它们就会停止追赶。苇尾獭吃完鱼要休息 2,400 游戏刻</p>
+<h3 id="night">暗处的动静</h3>
+<div class="pair">
+<figure><a href="screenshots/Prowler.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Prowler.png" alt="鸣晶蝠张开的双翼和耳尖"></a><figcaption>鸣晶蝠　/　Chime Bat　·　洞中潜行，尽量隔开三格。听到脆响后横移，声波会沿原方向飞过</figcaption></figure>
+<figure><a href="screenshots/Sentry.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Sentry.png" alt="铜钟守卫的双锤和氧化铜外壳"></a><figcaption>铜钟守卫　/　Copper Bell Sentinel　·　近身听钟声，退开躲锤。远处见电火花就分散，电弧可连续击中三个目标</figcaption></figure>
+</div>
+<div class="pair">
+<figure><a href="screenshots/Soldier.png"><img width="1440" height="900" loading="lazy" src="screenshots/Soldier.png" alt="头盔上带有两孔发条钥匙的发条兵"></a><figcaption>发条兵　/　Clockwork Soldier　·　入夜后在鸣石林和铜锈荒原出没。钟庭的巨像会分三波召来它们</figcaption></figure>
+<figure><a href="screenshots/Forks.png"><img width="1440" height="900" loading="lazy" src="screenshots/Forks.png" alt="发条兵举起电叉，胸口的蓝晶亮起"></a><figcaption>电叉亮起后，发条兵会停下 10 刻。趁它停步时后退，或换上皮革靴防电</figcaption></figure>
+</div>
+<p>在非和平难度的生存模式中体验追猎。洞口和荒地都可用灯光阻止它们自然生成</p>
+<h3 id="meadow">回声谷的老朋友</h3>
+<div class="pair">
+<figure><a href="Concepts/FieldGuide.png"><img width="1536" height="1024" loading="lazy" src="Concepts/FieldGuide.png" alt="生物设计稿"></a><figcaption>概念设计 · 物种与配色</figcaption></figure>
+<figure><a href="screenshots/Three.png"><img width="1440" height="900" loading="lazy" src="screenshots/Three.png" alt="鹿、甲虫和蛾"></a><figcaption>实机合影 · 鹿舍的三位访客</figcaption></figure>
+</div>
+<div class="pair">
+<figure><a href="screenshots/Noble.png"><img width="1440" height="900" loading="lazy" src="screenshots/Noble.png" alt="晶角鹿近照"></a><figcaption>晶角鹿 · 栗色皮毛上散布着浅蓝斑点</figcaption></figure>
+<figure><a href="screenshots/Herd.png"><img width="1440" height="900" loading="lazy" src="screenshots/Herd.png" alt="晶角鹿和食槽"></a><figcaption>围场内 · 鹿会在草丛与食槽间走动</figcaption></figure>
+</div>
+<h3>晶角鹿　/　Crystal Stag</h3>
+<p>拿紫水晶碎片靠近它。鹿会跟随玩家，经过通电的蓝晶粉时，角尖转为冰青色并发出一声轻响。红石粉不会触发反应。</p>
+<div class="pair">
+<figure><a href="screenshots/GuideDeer.png"><img width="1440" height="900" loading="lazy" src="screenshots/GuideDeer.png" alt="断电时的深蓝色鹿角"></a><figcaption>蓝晶线断电</figcaption></figure>
+<figure><a href="screenshots/Power.png"><img width="1440" height="900" loading="lazy" src="screenshots/Power.png" alt="通电时的冰青色鹿角"></a><figcaption>蓝晶线通电</figcaption></figure>
+</div>
+<h3>铜背甲虫　/　Copperback Beetle</h3>
+<p>右岸磨坊前有三块石质压力板。拿铜锭引它过去，切到空手右键让它停驻。背甲中线会亮起。再空手右键一次，它就能继续走了。</p>
+<div class="pair">
+<figure><a href="screenshots/Copper.png"><img width="1440" height="900" loading="lazy" src="screenshots/Copper.png" alt="铜背甲虫正面"></a><figcaption>自由活动 · 铜色分节背甲</figcaption></figure>
+<figure><a href="screenshots/AmberShell.png"><img width="1440" height="900" loading="lazy" src="screenshots/AmberShell.png" alt="铜背甲虫停在压力板上"></a><figcaption>停驻 · 青色中线点亮</figcaption></figure>
+</div>
+<h3>灯绒蛾　/　Lantern Moth</h3>
+<p>主手或副手提普通灯笼、灵魂灯笼，它会靠近并盘旋。收起灯笼，它会回到花草间。眼斑随前后翅一起开合。</p>
+<div class="pair">
+<figure><a href="screenshots/Halo.png"><img width="1440" height="900" loading="lazy" src="screenshots/Halo.png" alt="飞行中的灯绒蛾"></a><figcaption>灯绒蛾 · 前后翅</figcaption></figure>
+<figure><a href="screenshots/MothTop.png"><img width="1440" height="900" loading="lazy" src="screenshots/MothTop.png" alt="从高处看到的翅面花纹"></a><figcaption>翅面 · 四枚青蓝眼斑</figcaption></figure>
+</div>
+</section>
+<section id="treasure">
+<small>04　/　十一份交班记录</small>
+<h2>桥头四只箱子的线索</h2>
+<p>从磨坊的书架开始，依次去鹿舍、塔顶和石桥。鹿舍和塔顶使用原版地牢奖励，磨坊二楼和桥下使用沙漠神殿奖励。每处线索仍保底出现。每只箱子只开出一份物资，多人共享。</p>
+<div class="pair">
+<figure><a href="screenshots/MillChest.png"><img width="1440" height="900" loading="lazy" src="screenshots/MillChest.png" alt="磨坊二楼书架旁的铜箱"></a><figcaption>磨坊交班箱 · 一张字条、面包和铜锭</figcaption></figure>
+<figure><a href="screenshots/LodgeChest.png"><img width="1440" height="900" loading="lazy" src="screenshots/LodgeChest.png" alt="鹿舍里的木箱"></a><figcaption>巡林人的行囊 · 用紫水晶吸引鹿</figcaption></figure>
+<figure><a href="screenshots/WatchChest.png"><img width="1440" height="900" loading="lazy" src="screenshots/WatchChest.png" alt="从塔顶望向石桥"></a><figcaption>巡灯箱 · 塔顶的补给</figcaption></figure>
+<figure><a href="screenshots/BridgeChest.png"><img width="1440" height="900" loading="lazy" src="screenshots/BridgeChest.png" alt="桥洞西侧暗箱"></a><figcaption>桥下暗箱 · 石桥西岸的铜箱</figcaption></figure>
+</div>
+<details>
+<summary>查看地面奖励实测</summary>
+<p>以下是单次开箱结果，稀有物品每次随机抽取。</p>
+<div class="pair">
+<figure><a href="screenshots/LodgeItems.png"><img width="1440" height="900" loading="lazy" src="screenshots/LodgeItems.png" alt="鹿舍里的物资"></a><figcaption>鹿舍 · 地牢表和巡林补给</figcaption></figure>
+<figure><a href="screenshots/BridgeItems.png"><img width="1440" height="900" loading="lazy" src="screenshots/BridgeItems.png" alt="桥下暗箱的内容"></a><figcaption>桥下 · 归谷针、信件和沙漠神殿奖励</figcaption></figure>
+<figure><a href="screenshots/MillItems.png"><img width="1440" height="900" loading="lazy" src="screenshots/MillItems.png" alt="磨坊交班箱的内容"></a><figcaption>磨坊二楼 · 沙漠神殿表</figcaption></figure>
+<figure><a href="screenshots/TowerItems.png"><img width="1440" height="900" loading="lazy" src="screenshots/TowerItems.png" alt="塔顶巡灯箱的内容"></a><figcaption>塔顶 · 地牢表和一盏普通灯笼</figcaption></figure>
+</div>
+</details>
+<h3>野外的三只箱子</h3>
+<p>三钟楼与观潮闸沿用地牢奖励，铜梭工坊沿用沙漠神殿奖励。三处都能直接开箱，另附值守表、织工手记或观潮记录。整合包可继续用物品标签和战利品子表追加材料。</p>
+<h3>云端的四只箱子</h3>
+<p>南闸和东台使用原版地牢表，西馆和断环使用沙漠神殿表。南闸备有蓝晶粉，西馆保存解读光窗的手记，东台备有望远镜。接通中央断环后，右侧才会出现回信箱。空中站与村落都支持由整合包作者追加掉落物。</p>
+<details>
+<summary>查看断环解法和回信箱内物品</summary>
+<p>按地面的 8、4、2、1 设置为开、开、关、开。输出灯亮起后，在断环右侧领取回信。每座站各有一次，所有玩家共享。请保持箱位和上方为空。</p>
+<div class="pair">
+<figure><a href="screenshots/Reward.png"><img width="1440" height="900" loading="lazy" src="screenshots/Reward.png" alt="断环右侧的回信箱"></a><figcaption>第十三路首次接通</figcaption></figure>
+<figure><a href="screenshots/RewardOpen.png"><img width="1440" height="900" loading="lazy" src="screenshots/RewardOpen.png" alt="回信箱物品预览"></a><figcaption>内含回信、纪念品和红蓝转换器</figcaption></figure>
+</div>
+</details>
+</section>
+<section id="reader">
+<small>05　/　蓝晶逻辑</small>
+<h2>用一张纸播放八拍信号</h2>
+<p>打开创造物品栏，翻到蓝宝石图标。安装谐振界 {{RELEASE}} 后会在同一栏追加机器和纸带。读带机目前需要 26.4 附加模组。</p>
+<div class="pair">
+<figure><a href="Concepts/Reader.png"><img width="1536" height="1024" loading="lazy" src="Concepts/Reader.png" alt="蓝晶读带机和铜箱设计图"></a><figcaption>设计稿 · 铜滚筒、滑动读头与独立输出</figcaption></figure>
+<figure><a href="screenshots/Machine.png"><img width="1440" height="900" loading="lazy" src="screenshots/Machine.png" alt="蓝晶读带机正在给正面的蓝晶粉供电"></a><figcaption>实机 · 正面的线亮起，右侧保持断开</figcaption></figure>
+<figure><a href="screenshots/Creative.png"><img width="1440" height="900" loading="lazy" src="screenshots/Creative.png" alt="独立创造栏"></a><figcaption>蓝晶逻辑独立栏 · 蓝晶电路、功能机械和自然物品分栏展示</figcaption></figure>
+<figure><a href="screenshots/Playing.png"><img width="1440" height="900" loading="lazy" src="screenshots/Playing.png" alt="播放中的打孔纸带"></a><figcaption>编辑面板 · 一个数字对应一拍，点一下就能改写</figcaption></figure>
+</div>
+<p>正面的蓝灯朝向接收端。装入普通纸，点第 1、2、4、5、6、8 格，得到 <code>1101 1101</code>。单步检查或循环播放。速度在每拍 5、10、20、40 游戏刻之间切换。取走纸带立即断电。</p>
+<p>合成时上排摆铜锭、纸、铜锭，中排摆精铜丝、蓝晶触点、精铜丝，下排放三块磨制深板岩。</p>
+</section>
+<section id="visit">
+<small>06　/　游玩指引</small>
+<h2>选择一种进入方式</h2>
+<h3>不使用命令的旅程</h3>
+<div class="pair">
+<figure><a href="screenshots/Arrival.png"><img width="1824" height="1140" loading="lazy" src="screenshots/Arrival.png" alt="桥上的双层回程台"></a><figcaption>把紫晶振荡器放在紫水晶块上，空手右键下层的紫水晶块往返。每位玩家各自保存入口</figcaption></figure>
+<div><h3>做一台紫晶振荡器</h3><p>在原版工作台上排中间放紫水晶碎片，中排两卷精铜丝夹一份蓝晶粉，底排放三块石头</p><p>空手右键上层切换周期，潜行右键启停。蓝色触点输出脉冲。默认 20 游戏刻，最低 2 刻，最高 160 刻</p></div>
+</div>
+<p><strong>演算庭试玩</strong>　把 ArithmeticCourt-Starter-{{RELEASE}}+26.4.zip 里的 mods 和 saves 解压到独立的 Fabric 26.4 实例。进入「谐振界 · 云上演算庭」后，先按 C，等清零键弹起再输入。</p>
+<p><strong>只安装存档</strong>　已经装好 Fabric API 和蓝晶逻辑组合版时，把 ArithmeticCourt-{{RELEASE}}+26.4.zip 里的 ArithmeticCourt 文件夹解压到 saves。</p>
+<p><strong>新建原版世界</strong>　在创建世界时启用 EchoVale-Vanilla-26.4.zip，保留压缩格式。建议开启结构生成，使用种子 1324，视距和模拟距离均为 8 区块以上。</p>
+<p><strong>带生物、蓝晶电路和读带机</strong>　另建 26.4 Fabric 测试世界，安装 Fabric API 和蓝晶逻辑 {{RELEASE}} 组合版。组合版已含维度数据，请勿在同一世界叠加另外的回声谷数据包。</p>
+<p>新世界使用创造模式并允许命令。第一次进入请等待地形加载。</p>
+<p>进入谷地　<code>/function sapphirelogic:resonance/land</code></p>
+<p>野外村落　<code>/locate structure sapphirelogic:ruins/echo_village</code>　村庄各有五种商人、两块田和一座回程台。</p>
+<p>完整潮汐站　<code>/locate structure sapphirelogic:ruins/tide_station</code>　在 Y=268 附近找由三座桥相连的四座主岛。</p>
+<p>野外演算庭　进入谐振界，用 <code>/locate structure sapphirelogic:ruins/tide_court</code> 找到附近的一座。按返回的横向坐标飞到 Y=271，在双塔对面的看台落地。开启结构生成后，向远处探索可以遇到更多演算庭。</p>
+<p>固定教学站　<code>/function sapphirelogic:resonance/computer</code>　模组版另有一座与接线图坐标一致的演算庭。</p>
+<p>空中站区　<code>/function sapphirelogic:resonance/enter</code>　仅模组版</p>
+<p>回主世界　<code>/function sapphirelogic:resonance/leave</code>　抵达主世界原点上空 Y=240，请保持创造模式。</p>
+</section>
+</main>
+<footer><span>THE RESONANCE　/　26.4</span><a href="#top">回到顶部 ↑</a></footer>
+<script id="geometry" type="application/json"><!-- VALE_DATA --></script>
+<script>/* ATLAS_SCRIPT */</script>
+</body>
+</html>

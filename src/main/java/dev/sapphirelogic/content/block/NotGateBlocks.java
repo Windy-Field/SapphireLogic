@@ -7,6 +7,6 @@ import dev.sapphirelogic.tools.logic.GateModule;
 public final class NotGateBlocks extends GateModule {
     /** 设置创造栏和背包中显示的中英文名称 */
     public NotGateBlocks() {
-        super("非门", "NOT Gate", NotGateRecipes.assembly());
+        super("非门", "NOT Gate", NotGateRecipes.assembly(), 10);
     }
 }

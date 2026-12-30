@@ -1,0 +1,49 @@
+// Loom 生成的公共 JAR 带有客户端类清单，两个发行版都需要原样保留
+def shared = tasks.getByName('jar')
+shared.destinationDirectory.set(layout.buildDirectory.dir('editions/shared'))
+def extension = tasks.getByName('buildResonance')
+def packer = file('packaging/assemble.py')
+def outputsByEdition = [:]
+def targets = []
+def stamp = "${project.version}+${project.minecraft_version}"
+
+// 两版共用同一份编译结果，基础版打包时无需构建谐振界
+for (String name : project.editionDescriptions.keySet()) {
+    def archive = layout.buildDirectory.file("libs/sapphirelogic-${name}-${stamp}.jar").get().asFile
+    outputsByEdition[name] = archive
+    def packageTask = tasks.create(name + 'Jar', Exec)
+    packageTask.group = 'build'
+    packageTask.dependsOn(shared)
+    packageTask.inputs.file(shared.archiveFile)
+    packageTask.inputs.files(packer, project.archiveChecks)
+    packageTask.inputs.property('description', project.editionDescriptions[name])
+    packageTask.outputs.file(archive)
+    packageTask.commandLine('python', '-B', packer, name, project.editionDescriptions[name],
+        shared.archiveFile.get().asFile, archive)
+    if (name == 'combined') {
+        packageTask.dependsOn(extension)
+        packageTask.inputs.file(extension.archiveFile)
+        packageTask.args(extension.archiveFile.get().asFile)
+    }
+    targets.add(packageTask)
+}
+ext.editionFiles = outputsByEdition
+
+// 用常规 build 和 check 验证工作区，专用打包命令可以独立选择基础版
+def pair = tasks.create('buildEditions')
+pair.group = 'build'
+pair.description = '构建并核对当前游戏版本的基础版和组合版'
+pair.dependsOn(targets)
+
+def current = tasks.getByName('basicJar')
+if (project.isCombined) {
+    current = pair
+}
+tasks.getByName('assemble').dependsOn(current)
+tasks.getByName('check').dependsOn(current)
+
+// 结构、生态和机械的检查只在构建整套发行文件时执行
+def verify = tasks.create('verifyResonance', Exec)
+verify.group = 'verification'
+verify.dependsOn(extension)
+verify.commandLine('python', '-B', file('design/resonance/verify.py'))

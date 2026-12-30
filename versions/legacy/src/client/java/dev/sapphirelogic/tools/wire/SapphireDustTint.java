@@ -17,6 +17,9 @@ public final class SapphireDustTint implements BlockColor {
     /** 根据方块通电状态返回颜色 */
     @Override
     public int getColor(BlockState state, BlockAndTintGetter level, BlockPos pos, int layer) {
+        if (state.getBlock() instanceof CrossingBlock && layer == 1) {
+            return TraceColor.top(state);
+        }
         if (contact) {
             return 0xFF548CF0;
         }

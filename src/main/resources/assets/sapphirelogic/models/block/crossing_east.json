@@ -1,0 +1,60 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "minecraft:block/redstone_dust_line1",
+    "line": {
+      "sprite": "minecraft:block/redstone_dust_line1",
+      "force_translucent": true
+    }
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        2.0625,
+        12
+      ],
+      "to": [
+        11,
+        2.0625,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5,
+            12,
+            11,
+            16
+          ],
+          "texture": "#line",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0.25,
+        16.02
+      ],
+      "to": [
+        11,
+        2.0625,
+        16.02
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            5,
+            14,
+            11,
+            16
+          ],
+          "texture": "#line",
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

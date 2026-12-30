@@ -3,20 +3,27 @@ package dev.sapphirelogic.tools.logic;
 import dev.sapphirelogic.tools.block.BlockCatalog;
 import dev.sapphirelogic.tools.block.BlockDefinition;
 import dev.sapphirelogic.tools.block.BlockModule;
-import dev.sapphirelogic.tools.item.ItemTab;
+import dev.sapphirelogic.tools.item.CreativeSection;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ServiceLoader;
 
-/** 每种门只提供名称和装配配方，共用底板、创造栏位置和接线规则 */
+/** 每种门分别设置名称、配方和显示顺序，底板与接线规则共用 */
 public abstract class GateModule implements BlockModule {
     private final String chinese;
     private final String english;
     private final GatePlan plan;
+    private final int order;
 
     /** 配方的成品名同时决定方块和贴图的名称 */
     protected GateModule(String chinese, String english, GatePlan plan) {
+        this(chinese, english, plan, Integer.MAX_VALUE);
+    }
+
+    /** 单独设置创造栏顺序，让输出相反的一对门放在一起，装配台仍按原顺序工作 */
+    protected GateModule(String chinese, String english, GatePlan plan, int order) {
+        this.order = order;
         this.chinese = chinese;
         this.english = english;
         this.plan = plan;
@@ -32,15 +39,15 @@ public abstract class GateModule implements BlockModule {
         return List.copyOf(plans);
     }
 
-    /** 把每种逻辑门放在中继器旁边，背包说明与实际输入方向保持一致 */
+    /** 把所有逻辑门放在一起，背包说明与实际输入方向保持一致 */
     @Override
     public void define(BlockCatalog blocks) {
         BlockDefinition gate = blocks.add(plan.result + ".png", chinese, english);
-        gate.item.afterItem(ItemTab.REDSTONE_BLOCKS, "minecraft:repeater");
+        gate.item.inSection(CreativeSection.GATES, order);
         if (plan.logic.inputCount() == 1) {
-            gate.item.lore("后方输入，前方输出，直接铺蓝晶粉", "Dust only: rear input, front output.");
+            gate.item.lore("蓝晶粉后接输入，前接输出", "Sapphire dust · In at back, out at front");
         } else {
-            gate.item.lore("左右输入可接线，前方直接接蓝晶粉", "Wire the side inputs. Place dust in front for output.");
+            gate.item.lore("左右输入可接线，前方直接接蓝晶粉", "Side inputs · Sapphire dust output in front");
         }
         gate.strength(0.2F, 0.5F);
         gate.noOcclusion();

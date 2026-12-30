@@ -8,7 +8,7 @@ import net.minecraft.world.item.Rarity;
 public final class ItemPropertyFactory {
     /** 方块物品和普通物品沿用同一份设置 */
     public static Item.Properties create(ItemDefinition definition) {
-        Item.Properties properties = new Item.Properties();
+        Item.Properties properties = CreativePlatform.properties(definition);
         ItemSettings settings = definition.getSettings();
         if (settings == null) {
             return properties;

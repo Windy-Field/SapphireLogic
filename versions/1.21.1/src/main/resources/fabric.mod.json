@@ -2,8 +2,9 @@
     "schemaVersion": 1,
     "id": "sapphirelogic",
     "version": "${modVersion}",
-    "name": "SapphireLogic",
-    "description": "Sapphires, placeable sapphire dust and components for building digital circuits.",
+    "name": "SapphireLogic · ${editionName}",
+    "custom": {"sapphirelogic:edition": "${editionName}"},
+    "description": "${editionDescription}",
     "icon": "assets/sapphirelogic/textures/item/sapphire.png",
     "environment": "*",
     "entrypoints": {
@@ -12,11 +13,15 @@
             "dev.sapphirelogic.tools.recipe.SapphireBrewing"
         ],
         "client": [
-            "dev.sapphirelogic.SapphireLogicClient"
+            "dev.sapphirelogic.SapphireLogicClient",
+            "dev.sapphirelogic.content.machine.ReaderScreen::register",
+            "dev.sapphirelogic.tools.handbook.HandbookClient"
         ],
         "jei_mod_plugin": ["dev.sapphirelogic.compat.jei.SapphireJei"],
         "rei_client": ["dev.sapphirelogic.compat.rei.SapphireRei"],
         "emi": ["dev.sapphirelogic.compat.emi.SapphireEmi"],
+        "jade": ["dev.sapphirelogic.tools.compat.jade.SapphireJade"],
+        "sapphirelogic:jade_client": ["dev.sapphirelogic.compat.jade.CircuitOverlay"],
         "modmenu": [
             "dev.sapphirelogic.compat.modmenu.SapphireLogicMenu"
         ]

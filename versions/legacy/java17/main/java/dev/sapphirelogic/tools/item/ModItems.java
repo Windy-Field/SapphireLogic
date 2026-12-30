@@ -18,11 +18,8 @@ public final class ModItems {
         ItemCatalog catalog = ItemCatalog.load();
         for (ItemDefinition definition : catalog.getAll()) {
             Item item;
-            ItemSettings settings = definition.getSettings();
             if (definition.getPlacement() != null) {
                 item = registerPlaceable(definition);
-            } else if (settings == null) {
-                item = registerItem(definition.id);
             } else {
                 Item.Properties properties = ItemPropertyFactory.create(definition);
                 item = registerItem(definition.id, properties);
@@ -46,12 +43,6 @@ public final class ModItems {
         BlockItem item = new BlockItem(block, properties);
         item.registerBlocks(Item.BY_BLOCK, item);
         return Registry.register(BuiltInRegistries.ITEM, itemKey, item);
-    }
-
-    /** 【可复用】只传物品名时，注册默认每组 64 个的普通材料 */
-    private static Item registerItem(String path) {
-        Item.Properties properties = new Item.Properties();
-        return registerItem(path, properties);
     }
 
     /** 【可复用】用物品名和该物品专用的属性创建物品，返回注册好的对象 */

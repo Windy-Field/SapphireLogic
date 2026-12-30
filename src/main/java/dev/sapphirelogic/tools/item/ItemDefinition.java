@@ -2,9 +2,7 @@ package dev.sapphirelogic.tools.item;
 
 import dev.sapphirelogic.tools.TextureDefinition;
 
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 每次 add 都创建一份独立的物品设置，生成 JSON 时无需启动 Minecraft
@@ -17,11 +15,9 @@ public final class ItemDefinition extends TextureDefinition {
     private static final int MAX_STACK_SIZE = 99;
     private static final int MAX_LORE_LINES = 256;
     private static final float ONE_TICK_SECONDS = 0.05F;
-    private static final TabPosition DEFAULT_ITEM = TabPosition.after(ItemTab.INGREDIENTS, "minecraft:diamond");
-    private static final TabPosition DEFAULT_BLOCK = TabPosition.after(ItemTab.BUILDING_BLOCKS, "minecraft:diamond_block");
     private final String folder;
-    private final TabPosition defaultPosition;
-    private final Map<ItemTab, TabPosition> positions = new EnumMap<>(ItemTab.class);
+    private CreativeSection section = CreativeSection.MATERIALS;
+    private int sectionOrder = Integer.MAX_VALUE;
 
     /**
      * 四种名称与游戏里的稀有度一一对应
@@ -38,36 +34,48 @@ public final class ItemDefinition extends TextureDefinition {
      * 传入贴图路径和两种语言的名称，没填的名称会自动补全
      */
     public ItemDefinition(String path, String chinese, String english) {
-        this(path, chinese, english, "item", DEFAULT_ITEM);
+        this(path, chinese, english, "item");
     }
 
     /**
      * 方块物品与放置后的方块共用一张方块贴图
      */
     public static ItemDefinition forBlock(String path, String chinese, String english) {
-        return new ItemDefinition(path, chinese, english, "block", DEFAULT_BLOCK);
+        return new ItemDefinition(path, chinese, english, "block");
     }
 
-    /** 默认位置只在完全没有填写创造栏时生效 */
-    private ItemDefinition(String path, String chinese, String english, String folder, TabPosition defaultPosition) {
+    /** 同一个构造方法同时支持普通物品和方块物品 */
+    private ItemDefinition(String path, String chinese, String english, String folder) {
         super(path, chinese, english);
         this.folder = folder;
-        this.defaultPosition = defaultPosition;
     }
 
-    /** 将物品放到指定栏的末尾 */
-    public void inTab(ItemTab tab) {
-        positions.put(tab, TabPosition.atEnd(tab));
+    /** 只指定分组时，按登记顺序追加在组末尾 */
+    public void inSection(CreativeSection section) {
+        inSection(section, Integer.MAX_VALUE);
     }
 
-    /** 在指定栏中排到参照物之前，参照物填完整 ID */
-    public void beforeItem(ItemTab tab, String itemId) {
-        positions.put(tab, TabPosition.before(tab, itemId));
+    /** 数字越小越靠前，推荐按十留出间隔，方便以后插入新内容 */
+    public void inSection(CreativeSection section, int order) {
+        if (section == null || order < 0) {
+            throw new IllegalArgumentException("创造栏需要有效分组和非负序号");
+        }
+        this.section = section;
+        this.sectionOrder = order;
     }
 
-    /** 在指定栏中排到参照物之后，参照物填完整 ID */
-    public void afterItem(ItemTab tab, String itemId) {
-        positions.put(tab, TabPosition.after(tab, itemId));
+    /** 注册物品和展示物品时读取同一个栏目，避免旧版搜索把物品归到别处 */
+    public CreativeCategory category() {
+        return section.category;
+    }
+
+    /** 创造栏排序与游戏类无关，资源生成和测试也能直接使用 */
+    int comparePosition(ItemDefinition other) {
+        int group = section.compareTo(other.section);
+        if (group != 0) {
+            return group;
+        }
+        return Integer.compare(sectionOrder, other.sectionOrder);
     }
 
     /**
@@ -83,7 +91,7 @@ public final class ItemDefinition extends TextureDefinition {
     /**
      * 注册时读取放置方式，没有指定时保留普通物品的行为
      */
-    PlacedBlockFactory getPlacement() {
+    public PlacedBlockFactory getPlacement() {
         return placement;
     }
 
@@ -282,14 +290,6 @@ public final class ItemDefinition extends TextureDefinition {
      */
     ItemSettings getSettings() {
         return settings;
-    }
-
-    /** 每个栏目只保存最后一次设置，其他栏的位置互不影响 */
-    List<TabPosition> getTabPositions() {
-        if (positions.isEmpty()) {
-            return List.of(defaultPosition);
-        }
-        return List.copyOf(positions.values());
     }
 
     /**

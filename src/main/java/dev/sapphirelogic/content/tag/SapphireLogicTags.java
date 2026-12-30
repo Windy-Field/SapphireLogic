@@ -13,5 +13,6 @@ public final class SapphireLogicTags implements TagModule {
 
         tags.item("c:wires", "copper_wire");
         tags.item("c:wires/copper", "copper_wire");
+        tags.registeredBlock("minecraft:mineable/pickaxe", "sapphirelogic_resonance:tape_reader");
     }
 }

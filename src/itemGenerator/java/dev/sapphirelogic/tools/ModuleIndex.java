@@ -2,7 +2,7 @@ package dev.sapphirelogic.tools;
 
 import dev.sapphirelogic.tools.block.BlockModule;
 import dev.sapphirelogic.tools.logic.GateModule;
-import dev.sapphirelogic.tools.ore.DustOreModule;
+import dev.sapphirelogic.tools.ore.GemOreModule;
 import dev.sapphirelogic.tools.item.ItemModule;
 import dev.sapphirelogic.tools.recipe.RecipeModule;
 import dev.sapphirelogic.tools.tag.TagModule;
@@ -10,6 +10,7 @@ import dev.sapphirelogic.tools.workbench.AssemblyRecipe;
 
 import java.io.IOException;
 import java.lang.reflect.Modifier;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -19,13 +20,15 @@ import java.util.stream.Stream;
 
 /** 构建时查找内容模块，自动写出 Java 的 ServiceLoader 索引，游戏启动时直接读索引 */
 public final class ModuleIndex {
-    private static final String CONTENT_PACKAGE = "dev.sapphirelogic.content";
+    // 本体和独立附加模组使用各自的内容包，不把可选模块写进本体索引
+    private static final String CONTENT_PACKAGE = System.getProperty("sapphirelogic.contentPackage", "dev.sapphirelogic.content");
 
     /** Gradle 传入类目录和输出目录，客户端任务还会指定专用的接口名 */
     public static void main(String[] args) throws IOException, ClassNotFoundException {
         Path classes = Path.of(args[0]);
         Path services = Path.of(args[1]).resolve("META-INF/services");
         Files.createDirectories(services);
+        clearGeneratedIndexes(services);
         List<Class<?>> candidates = findClasses(classes);
         // 单独扫描客户端，避免独立服务器解析界面和渲染相关的类
         if (args.length > 2) {
@@ -38,7 +41,7 @@ public final class ModuleIndex {
         writeIndex(services, ItemModule.class, candidates);
         writeIndex(services, BlockModule.class, candidates);
         writeIndex(services, GateModule.class, candidates);
-        writeIndex(services, DustOreModule.class, candidates);
+        writeIndex(services, GemOreModule.class, candidates);
         writeIndex(services, AssemblyRecipe.class, candidates);
         writeIndex(services, RecipeModule.class, candidates);
         writeIndex(services, TagModule.class, candidates);
@@ -70,6 +73,15 @@ public final class ModuleIndex {
             result.add(Class.forName(name, false, loader));
         }
         return result;
+    }
+
+    /** 每个生成任务有独立目录，接口更名后清除其中失效的服务声明 */
+    private static void clearGeneratedIndexes(Path services) throws IOException {
+        try (DirectoryStream<Path> indexes = Files.newDirectoryStream(services, "dev.sapphirelogic.*")) {
+            for (Path file : indexes) {
+                Files.delete(file);
+            }
+        }
     }
 
     /** 筛选实现指定接口的具体类，为该接口生成一份服务提供者文件 */

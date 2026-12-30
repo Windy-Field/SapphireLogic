@@ -13,10 +13,27 @@ import net.minecraft.world.level.block.state.properties.RedstoneSide;
 public final class SapphireDustAppearance {
     public static final int OFF_COLOR = 0xFF233C82;
     public static final int ON_COLOR = 0xFF1B84F5;
+    private static final int LIGHT = 7;
     private static final float CHANCE = 0.18F;
     private static final double SURFACE_HEIGHT = 0.05;
     private static final double HALF_LINE = 0.42;
-    private static final DustParticleOptions GRAIN = new DustParticleOptions(0xFF369FFF, 0.55F);
+    private static final DustParticleOptions GRAIN = WirePlatform.grain();
+
+    /** 下层或上层的蓝晶粉带电时才发光，红石粉的强度不计入蓝晶亮度 */
+    static boolean lit(BlockState state) {
+        if (state.getValue(SapphireWireBlock.POWERED)) {
+            return true;
+        }
+        return state.getBlock() instanceof CrossingBlock && CrossingBlock.exposed(state);
+    }
+
+    /** 方块亮度与表面的发光效果共用一份通电判断 */
+    static int light(BlockState state) {
+        if (lit(state)) {
+            return LIGHT;
+        }
+        return 0;
+    }
 
     /** 只在激活的线路上偶尔生成一粒原版细粉 */
     public static void showGrain(BlockState state, Level level, BlockPos pos, RandomSource random) {

@@ -1,0 +1,6 @@
+{
+  "parent": "sapphirelogic:block/sapphire_delay",
+  "textures": {
+    "output": "sapphirelogic:block/contact_on"
+  }
+}

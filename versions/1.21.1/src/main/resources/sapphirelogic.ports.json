@@ -2,7 +2,7 @@
   "required": true,
   "package": "dev.sapphirelogic.tools.port.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["PortChangeMixin"],
-  "client": ["SpriteSourceAccess"],
+  "mixins": ["PortChangeMixin", "CrossingPortMixin"],
+  "client": ["SpriteSourceAccess", "CrossingBreakMixin"],
   "injectors": { "defaultRequire": 1 }
 }

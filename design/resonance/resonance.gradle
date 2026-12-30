@@ -1,0 +1,113 @@
+// 组合版把谐振界作为内部模块，开发和打包共用这份代码
+def folder = file('design/resonance')
+def output = layout.buildDirectory.dir('resonance').get().asFile
+def source = new File(folder, 'addon')
+def assets = new File(output, 'Resonance-Resources.zip')
+def addonName = "sapphirelogic-resonance-${project.version}+${project.minecraft_version}.jar"
+
+// IDEA 可以同时索引两套源码，专用服务器不会加载客户端模型
+def common = sourceSets.create('vale')
+common.java.setSrcDirs([new File(source, 'main/java')])
+// 使用官方能源接口，把同一份库嵌入谐振界。Fabric 会从整合包里选择兼容版本
+def energy = configurations.create('valeEnergy')
+dependencies.add(energy.name, "teamreborn:energy:${project.reborn_energy_version}") {
+    transitive = false
+}
+common.compileClasspath = sourceSets.main.output + sourceSets.main.compileClasspath + energy
+
+def client = sourceSets.create('valeClient')
+client.java.setSrcDirs([new File(source, 'client/java')])
+// 附加模块只在客户端引用本体提供的配方页接口，专用服务器仍只加载公共类
+client.compileClasspath = common.output + common.compileClasspath + sourceSets.client.output.classesDirs
+client.compileClasspath = client.compileClasspath + sourceSets.client.compileClasspath
+tasks.named('compileValeJava').get().options.compilerArgs.add('-Xlint:deprecation')
+
+// 独立的服务索引仅登记谐振界模块，避免把可选物品注册到本体的命名空间
+def indexDir = new File(output, 'moduleIndex')
+def valeIndex = tasks.create('indexValeModules', JavaExec)
+valeIndex.group = 'build'
+valeIndex.classpath = sourceSets.itemGenerator.runtimeClasspath + common.output + common.compileClasspath
+valeIndex.mainClass.set('dev.sapphirelogic.tools.ModuleIndex')
+valeIndex.systemProperty('sapphirelogic.contentPackage', 'dev.sapphirelogic.resonance.content')
+valeIndex.args(common.output.classesDirs.singleFile, indexDir)
+valeIndex.args('dev.sapphirelogic.resonance.tools.content.ValleyModule', 'dev.sapphirelogic.resonance.tools.content.ValleyMaterials')
+valeIndex.outputs.dir(indexDir)
+
+// 生成器只在构建时使用，配方书和模块声明复用本体代码
+def generator = sourceSets.create('valeGenerator')
+generator.java.setSrcDirs([new File(folder, 'generator/java')])
+generator.compileClasspath = valeIndex.classpath
+def catalogDir = new File(output, 'catalog')
+def catalog = tasks.create('generateValeCatalog', JavaExec)
+catalog.dependsOn(valeIndex)
+catalog.classpath = generator.output + generator.compileClasspath + files(indexDir)
+catalog.mainClass.set('dev.sapphirelogic.resonance.tools.ValleyGenerator')
+catalog.args(source, catalogDir)
+catalog.outputs.dir(catalogDir)
+
+// 只有脚本、内容清单或构建版本变化时才重新生成资源
+def generate = tasks.create('generateValeResources', Exec)
+generate.description = '生成谐振界的地形、建筑、居民和战利品'
+generate.dependsOn(catalog)
+generate.inputs.dir(catalogDir)
+generate.inputs.file(file('design/common/pixels.py'))
+def scripts = fileTree(folder)
+scripts.include('**/*.py')
+generate.inputs.files(scripts)
+generate.inputs.dir(new File(folder, "generator/java/dev/sapphirelogic/resonance/tools/routing"))
+generate.inputs.file(file('gradle.properties'))
+generate.outputs.files(assets, new File(output, 'Resonance-26.4.zip'), new File(output, 'EchoVale-Vanilla-26.4.zip'))
+generate.commandLine('python', '-B', new File(folder, 'pack.py'), '--addon')
+
+// 正式安装包和开发环境共用同一份产物
+def addon = tasks.create('buildResonance', Jar)
+addon.group = 'build'
+addon.description = '构建组合版内部的谐振界模块'
+addon.dependsOn(generate, tasks.named('generateHandbook'))
+addon.from(layout.buildDirectory.dir('generated/handbook/resonance'))
+addon.from(energy) {
+    into('META-INF/jars')
+}
+addon.from(indexDir)
+addon.from(common.output)
+addon.from(client.output)
+addon.from(zipTree(assets))
+addon.destinationDirectory.set(output)
+addon.archiveFileName.set(addonName)
+
+// 本地启动不经过发布流程，也要核对实际装入的附加包和手册入口
+def inspect = file('packaging/inspect_jar.py')
+def addonCheck = tasks.create('checkResonanceEntries', Exec)
+addonCheck.group = 'verification'
+addonCheck.dependsOn(addon)
+addonCheck.inputs.files(project.archiveChecks, addon.archiveFile)
+addonCheck.commandLine('python', '-B', inspect, new File(output, addonName))
+
+// 基础版使用独立的运行目录，避免误开包含谐振界的存档
+if (!project.isCombined) {
+    loom.runs.getByName('client').runDir('run/basic-client')
+    loom.runs.getByName('server').runDir('run/basic-server')
+    return
+}
+tasks.named('check').get().dependsOn(addonCheck)
+
+// 游戏会在放下机器时才读取部分代码。每次启动独占一个副本，后续构建只能改发布包
+for (String taskName : ['runClient', 'runServer']) {
+    def launch = tasks.getByName(taskName)
+    String session = UUID.randomUUID().toString()
+    File directory = file(".gradle/resonance/${taskName}/${session}")
+    File snapshot = new File(directory, addonName)
+    String label = taskName.capitalize()
+
+    def prepare = tasks.create("prepareVale${label}", Copy)
+    prepare.dependsOn(addonCheck)
+    prepare.from(addon)
+    prepare.into(directory)
+
+    // 客户端和服务端可以同时运行，一个进程退出时只清理自己的副本
+    def cleanup = tasks.create("closeVale${label}", Delete)
+    cleanup.delete(directory)
+    launch.dependsOn(prepare)
+    launch.systemProperty('fabric.addMods', snapshot.absolutePath)
+    launch.finalizedBy(cleanup)
+}

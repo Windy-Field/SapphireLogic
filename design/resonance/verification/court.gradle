@@ -1,0 +1,230 @@
+import org.gradle.api.invocation.Gradle
+import org.gradle.api.tasks.Copy
+import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.api.tasks.bundling.Jar
+
+// 使用独立的客户端和测试世界。主模组与谐振界安装包均不带测试入口
+class CourtSession implements Action<Gradle> {
+    // 在正常开发客户端的基础上加入自动验收模组
+    void execute(Gradle build) {
+        Project project = build.rootProject
+        File sources = new File(project.projectDir, "design/resonance/verification")
+        String plan = project.findProperty("valeLife")
+        boolean previewOnly = plan == "PreviewGround" || plan == "PreviewLogic"
+        File output = new File(project.projectDir, "build/resonance/survey")
+        if (previewOnly) {
+            output = new File(project.projectDir, "build/resonance/preview/" + plan)
+        } else if (plan != null) {
+            output = new File(project.projectDir, "build/resonance/field")
+        }
+        boolean packaged = project.hasProperty("testEdition")
+        if (packaged) {
+            output = new File(project.projectDir, "build/editions/tests/" + project.editionName)
+        }
+        String language = project.findProperty("compatLanguage")
+        File compat = new File(project.projectDir, "build/compat/26.4/" + project.editionName)
+        if (language != null) {
+            if (!(language in ["zh_cn", "en_us"]) || plan == null || !plan.matches("[A-Za-z0-9]+")) {
+                throw new GradleException("需要指定联动场景及界面语言")
+            }
+            output = new File(compat, language + "/" + plan)
+        } else if (plan != null && plan.startsWith("Viewer")) {
+            output = new File(compat, plan)
+        }
+        File game = new File(output, "game")
+        // 各个场景编译同一套验收代码，只有运行包、日志、世界和画面需要隔离
+        File classes = new File(project.projectDir, "build/resonance/verification/classes")
+        def addon = project.tasks.getByName("buildResonance")
+        def compile = project.tasks.create("compileCourtTrial", JavaCompile)
+        compile.source(new File(sources, "src"))
+        compile.source(new File(project.projectDir, "src/compatTest/java"))
+        compile.classpath = project.sourceSets.client.compileClasspath + project.sourceSets.main.compileClasspath
+        compile.classpath = compile.classpath + project.sourceSets.main.output + project.files(addon)
+        compile.classpath = compile.classpath + project.sourceSets.client.output.classesDirs
+        compile.destinationDirectory.set(classes)
+        compile.javaCompiler.set(project.tasks.getByName("compileJava").javaCompiler)
+        compile.classpath = compile.classpath + project.configurations.getByName("valeEnergy")
+        compile.options.encoding = "UTF-8"
+        compile.options.compilerArgs.add("-proc:none")
+        def jar = project.tasks.create("packCourtTrial", Jar)
+        jar.dependsOn(compile)
+        jar.from(classes)
+        jar.from(new File(sources, "fabric.mod.json"))
+        // 额外的原料只随测试模组加载，不改变正式标签
+        if (plan != null && plan.startsWith("Viewer") && !plan.startsWith("ViewerAlbum")) {
+            jar.from(new File(project.projectDir, "src/compatTest/resources"))
+        }
+        jar.destinationDirectory.set(output)
+        jar.archiveFileName.set("survey.jar")
+        def client = project.tasks.getByName("runClient")
+        client.dependsOn(jar)
+        project.loom.runs.getByName("client").runDirectory.set(game)
+        client.jvmArgs("-XX:ActiveProcessorCount=5", "-XX:TieredStopAtLevel=1", "-Xmx3G")
+        File trial = new File(output, "survey.jar")
+        String mods = client.systemProperties.get("fabric.addMods")
+        if (packaged) {
+            // 从启动路径移除工作区的 classes 和资源，避免一个残缺的安装包借用开发目录
+            def runtime = project.sourceSets.client.runtimeClasspath.minus(project.sourceSets.main.output)
+            client.classpath = runtime.minus(project.sourceSets.client.output)
+            String edition = project.editionName.toLowerCase(Locale.ROOT)
+            // 验收期间游戏持续读取安装包，单独保存本次运行的副本，避免锁住下一次构建
+            File installed = project.editionFiles[edition]
+            File staging = new File(output, "installed")
+            def copyEdition = project.tasks.create("stageCourtEdition", Copy)
+            copyEdition.dependsOn(project.tasks.getByName(edition + "Jar"))
+            copyEdition.from(installed)
+            copyEdition.into(staging)
+            client.dependsOn(copyEdition)
+            mods = new File(staging, installed.name).absolutePath
+            client.systemProperty("trial.edition", project.editionName)
+        }
+        // 对照测试可以指定同版的旧附加包，测试客户端和工作区源文件保持原样
+        if (plan != null && plan.startsWith("Motion") && project.hasProperty("motionReference")) {
+            File previous = project.file(project.property("motionReference"))
+            if (!previous.isFile()) {
+                throw new GradleException("找不到对照用的谐振界模组 " + previous)
+            }
+            mods = previous.absolutePath
+        }
+        if (previewOnly) {
+            // 测试模组只携带预览数据包，不能借用正式附加模组的代码或资源
+            String filename = "EchoVale-Vanilla-26.4.zip"
+            if (plan == "PreviewLogic") {
+                filename = "Resonance-26.4.zip"
+            }
+            File preview = new File(project.projectDir, "build/resonance/" + filename)
+            jar.from(project.zipTree(preview))
+            client.systemProperty("fabric.addMods", trial.absolutePath)
+        } else {
+            String loaded = trial.absolutePath
+            if (mods) {
+                loaded = mods + File.pathSeparator + trial.absolutePath
+            }
+            if (project.hasProperty("compatMods")) {
+                loaded = loaded + File.pathSeparator + project.property("compatMods")
+            }
+            if (project.hasProperty("powerMods")) {
+                loaded = loaded + File.pathSeparator + project.property("powerMods")
+            }
+            client.systemProperty("fabric.addMods", loaded)
+        }
+        if (plan != null) {
+            client.systemProperty("vale.life", plan)
+        }
+        if (project.hasProperty("courtBackground")) {
+            client.systemProperty("court.background", "true")
+        }
+        if (project.hasProperty("courtFilm")) {
+            client.systemProperty("court.film", "true")
+        }
+        if (project.hasProperty("courtBoot")) {
+            client.systemProperty("court.boot", "true")
+        }
+        if (project.hasProperty("courtSeed")) {
+            client.systemProperty("court.seed", project.property("courtSeed"))
+        }
+        if (project.hasProperty("courtReview")) {
+            client.systemProperty("court.review", project.property("courtReview"))
+        }
+        // 资料页需要较大的实机原图，显式取景尺寸优先于普通测试窗口
+        if (project.hasProperty("courtAlbum")) {
+            client.args("--width", "1824", "--height", "1140")
+        } else if (plan != null && (plan.startsWith("Icons") || plan.startsWith("Memory")
+                || plan.startsWith("Viewer") || plan.startsWith("BenchAlbum")
+                || plan.startsWith("WorldText") || plan.startsWith("Handbook"))) {
+            // 保持两版的截图尺寸和物品栏比例相同
+            if (plan.startsWith("HandbookClicksCompact")) {
+                client.args("--width", "854", "--height", "480")
+            } else {
+                client.args("--width", "1060", "--height", "720")
+            }
+        } else if (plan != null && (plan.startsWith("Rooms") || plan.startsWith("Outpost") || plan.startsWith("Supplies")
+                || plan.startsWith("Clock") || plan.startsWith("Insulation") || plan.startsWith("Crossing")
+                || plan.startsWith("Calculator") || plan.startsWith("Soldier") || plan.startsWith("Delay")
+                || plan.startsWith("Rays") || plan.startsWith("Forge") || plan.startsWith("CircuitAlbum")
+                || plan.startsWith("Altar") || plan.startsWith("Loft") || plan.startsWith("Sanctum"))) {
+            client.args("--width", "1440", "--height", "900")
+        }
+        client.args("--gameDir", game.absolutePath)
+        boolean background = project.hasProperty("courtBackground")
+        if (language != null || background) {
+            client.doFirst(new CourtOptions(game, language, background))
+        }
+        client.doLast(new CheckCourtLog(game))
+    }
+}
+
+// 只改隔离测试目录中的指定选项，保留原来的视距、界面缩放等设置
+class CourtOptions implements Action<Task> {
+    private final File file
+    private final String language
+    private final boolean background
+
+    // 测试目录和语言已在选择场景时核验
+    CourtOptions(File game, String selected, boolean hidden) {
+        file = new File(game, "options.txt")
+        language = selected
+        background = hidden
+    }
+
+    // 隐藏测试窗口后不再拥有焦点，必须让单人世界继续处理游戏刻
+    void execute(Task task) {
+        List<String> options = new ArrayList<>()
+        if (file.isFile()) {
+            for (String line : file.readLines("UTF-8")) {
+                if (language != null && line.startsWith("lang:")) {
+                    continue
+                }
+                if (background && line.startsWith("pauseOnLostFocus:")) {
+                    continue
+                }
+                options.add(line)
+            }
+        }
+        if (language != null) {
+            options.add("lang:" + language)
+        }
+        if (background) {
+            options.add("pauseOnLostFocus:false")
+        }
+        file.parentFile.mkdirs()
+        file.setText(options.join("\n") + "\n", "UTF-8")
+    }
+}
+
+// 正常关闭客户端后，继续核实服务器最后的测试结果
+class CheckCourtLog implements Action<Task> {
+    private final File log
+
+    // 只读这个隔离客户端的当次游戏日志
+    CheckCourtLog(File game) {
+        log = new File(game, "logs/latest.log")
+    }
+
+    // 读错灯、运行超时或中途退出都应让 Gradle 失败
+    void execute(Task task) {
+        String output = log.getText("UTF-8")
+        if (output.contains("COURT FAIL") || output.contains("COURT TIMEOUT")) {
+            throw new GradleException("实机检查中断，详见 " + log)
+        }
+        String language = task.project.findProperty("compatLanguage")
+        if (language != null && !output.contains("COMPAT LANGUAGE " + language)) {
+            throw new GradleException("游戏没有加载指定的测试语言 " + language)
+        }
+        String expected = "COURT FINISHED sites=4 failures=0"
+        if (task.project.hasProperty("courtBoot")) {
+            expected = "COURT BOOT sites=4 failures=0"
+        }
+        if (task.project.hasProperty("courtReview")) {
+            expected = "COURT REOPENED failures=0"
+        }
+        if (task.project.hasProperty("valeLife")) {
+            expected = "VALLEY FINISHED failures=0"
+        }
+        if (!output.contains(expected)) {
+            throw new GradleException("实机检查未通过，详见 " + log)
+        }
+    }
+}
+
+gradle.projectsEvaluated(new CourtSession())

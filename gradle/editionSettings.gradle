@@ -1,0 +1,19 @@
+// 当前工作区默认开发组合版，旧版工程只加载已经移植的基础电路
+def selected = 'basic'
+if (project.projectDir == project.viewerRoot) {
+    selected = providers.gradleProperty('edition').getOrElse('combined')
+}
+ext.editionDescriptions = [
+    basic: 'Sapphire circuits, logic gates, programmable tapes and circuit tools',
+    combined: 'Sapphire circuits, programmable tapes, the Resonance dimension, machinery and power'
+]
+if (!editionDescriptions.containsKey(selected)) {
+    throw new GradleException('edition 仅支持 basic 或 combined')
+}
+
+ext.isCombined = selected == 'combined'
+ext.editionName = selected.capitalize()
+ext.editionDescription = editionDescriptions[selected]
+
+// 新旧版的安装包都带上仓库原有的许可证，直接下载单个 JAR 时也能查看
+tasks.getByName('jar').from(new File(viewerRoot, 'LICENSE'))

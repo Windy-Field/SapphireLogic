@@ -23,7 +23,7 @@ public final class OreFeatures {
     }
 
     /** 两种岩石共用同一矿脉，放置时再根据原有方块选择矿石 */
-    public void generate(DustOreModule ore) throws IOException {
+    public void generate(GemOreModule ore) throws IOException {
         List<Map<String, Object>> targets = List.of(
                 target(ore.stoneOre, "minecraft:stone_ore_replaceables"),
                 target(ore.deepOre, "minecraft:deepslate_ore_replaceables"));

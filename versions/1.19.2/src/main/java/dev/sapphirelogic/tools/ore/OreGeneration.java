@@ -25,8 +25,8 @@ import java.util.function.Predicate;
 public final class OreGeneration {
     /** 新矿物由服务索引自动发现，启动时只登记放置规则 */
     public static void initialize() {
-        ClassLoader loader = DustOreModule.class.getClassLoader();
-        for (DustOreModule ore : ServiceLoader.load(DustOreModule.class, loader)) {
+        ClassLoader loader = GemOreModule.class.getClassLoader();
+        for (GemOreModule ore : ServiceLoader.load(GemOreModule.class, loader)) {
             // 1.19.2 创建内置世界注册表时必须先登记矿脉，再让 Fabric 添加到生物群系
             Holder<ConfiguredFeature<?, ?>> vein = createVein(ore);
             for (OreLayer layer : OreLayer.values()) {
@@ -36,7 +36,7 @@ public final class OreGeneration {
     }
 
     /** 从游戏读取原版红石矿的规模，替换为本模组的两种石质 */
-    private static Holder<ConfiguredFeature<?, ?>> createVein(DustOreModule ore) {
+    private static Holder<ConfiguredFeature<?, ?>> createVein(GemOreModule ore) {
         BlockState stone = state(ore.stoneOre);
         BlockState deep = state(ore.deepOre);
         int size = OreFeatures.ORE_REDSTONE.value().config().size;
@@ -54,7 +54,7 @@ public final class OreGeneration {
     }
 
     /** 普通层和深层分别匹配对应的红石分布，不改动已有红石生成项 */
-    private static void register(DustOreModule ore, OreLayer layer, Holder<ConfiguredFeature<?, ?>> vein) {
+    private static void register(GemOreModule ore, OreLayer layer, Holder<ConfiguredFeature<?, ?>> vein) {
         ResourceLocation vanilla = new ResourceLocation(layer.placement("redstone"));
         ResourceLocation id = new ResourceLocation(SapphireLogic.MOD_ID, layer.placement(ore.material));
         PlacedFeature template = OrePlacements.ORE_REDSTONE.value();

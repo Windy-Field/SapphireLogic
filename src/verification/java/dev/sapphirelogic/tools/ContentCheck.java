@@ -27,8 +27,8 @@ public final class ContentCheck {
             throw new AssertionError("没有正确加载测试物品和方块");
         }
 
-        String itemId = materials.getFirst().id;
-        String blockId = cubes.getFirst().id;
+        String itemId = materials.get(0).id;
+        String blockId = cubes.get(0).id;
         Set<String> available = Set.of(itemId, blockId);
         RecipeItems lookup = new RecipeItems("test", available, Set.of(blockId));
         RecipeBook book = new RecipeBook(lookup);

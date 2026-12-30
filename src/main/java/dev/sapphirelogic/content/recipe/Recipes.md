@@ -14,9 +14,10 @@
 | 蓝晶火把 | [SapphireTorchRecipes.java](SapphireTorchRecipes.java) | 同一列上方放蓝晶粉，下方放木棍 |
 | 蓝晶按钮 | [SapphireButtonRecipes.java](SapphireButtonRecipes.java) | 原版石按钮和蓝晶触点无序合成 |
 | 蓝晶指示灯 | [SapphireLampRecipes.java](SapphireLampRecipes.java) | 荧石块居中，四周放蓝晶粉 |
-| 信号接线端子 | [RedstoneJackRecipes.java](RedstoneJackRecipes.java) | 红石粉、精铜丝、金粒各一份，无序合成 |
+| 四位接线柱 | [SignalPostRecipes.java](SignalPostRecipes.java) | 两份精铜丝、一个蓝晶触点和一块绝缘盖板，无序合成四根 |
 | 红蓝转换器 | [SignalBridgeRecipes.java](SignalBridgeRecipes.java) | 装配台，蓝晶粉 ×2、精铜丝 ×2、蓝晶触点 ×2 |
 | 蓝晶编译码器 | [SapphireCodecRecipes.java](SapphireCodecRecipes.java) | 装配台，蓝晶粉 ×4、精铜丝 ×4、蓝晶触点 ×5 |
+| 蓝晶存储单元 | [MemoryCellRecipes.java](MemoryCellRecipes.java) | 装配台，蓝晶粉 ×2、精铜丝 ×3、蓝晶触点 ×4 |
 | 与门 | [AndGateRecipes.java](AndGateRecipes.java) | 编码 `000` 或 `110` |
 | 或门 | [OrGateRecipes.java](OrGateRecipes.java) | 编码 `010` |
 | 非门 | [NotGateRecipes.java](NotGateRecipes.java) | 切换到非门模式 |

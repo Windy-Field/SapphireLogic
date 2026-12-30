@@ -52,9 +52,9 @@ final class AlternativePages implements RecipePreview {
         String mode = "sapphirelogic.viewer.shaped";
         if (width == 0) {
             mode = "sapphirelogic.viewer.shapeless";
-            width = 3;
+            width = ViewerLayout.GRID_SIZE;
         }
-        ViewerRecipe page = new ViewerRecipe(ViewerGroup.ALTERNATIVES, id, result.copy(), Component.translatable(mode));
+        ViewerRecipe page = new ViewerRecipe(ViewerGroup.ALTERNATIVES, id, result, Component.translatable(mode));
         for (int slot = 0; slot < inputs.size(); slot = slot + 1) {
             Ingredient ingredient = inputs.get(slot);
             if (ingredient == null || ingredient.isEmpty()) {
@@ -81,15 +81,16 @@ final class AlternativePages implements RecipePreview {
     List<ViewerRecipe> finish(RecipeIndex<?> index) {
         for (ViewerRecipe page : pending) {
             List<ItemStack> grid = new ArrayList<>();
-            for (int slot = 0; slot < 9; slot = slot + 1) {
+            int size = ViewerLayout.GRID_SIZE;
+            for (int slot = 0; slot < size * size; slot = slot + 1) {
                 grid.add(ItemStack.EMPTY);
             }
             for (ViewerRecipe.Input input : page.inputs) {
-                int slot = input.column + input.row * 3;
+                int slot = input.column + input.row * size;
                 ItemStack sample = input.choices.get(input.choices.size() - 1);
                 grid.set(slot, sample);
             }
-            if (index.find(grid, 3, 3).isPresent()) {
+            if (index.find(grid, size, size).isPresent()) {
                 pages.add(page);
             }
         }

@@ -1,0 +1,15 @@
+// 游戏直接读取手册文稿。构建无需浏览器，也不包含设计样稿
+def folder = new File(viewerRoot, 'design/handbook')
+def output = layout.buildDirectory.dir('generated/handbook')
+def compiler = tasks.register('generateHandbook', Exec) {
+    group = 'fabric'
+    description = '检查手册的中英文段落并生成两册资源'
+    inputs.files(new File(folder, 'zh_cn.md'), new File(folder, 'en_us.md'), new File(folder, 'resources.py'))
+    outputs.dir(output)
+    commandLine 'python', '-B', new File(folder, 'resources.py'), output.get().asFile
+}
+
+tasks.named('processResources') {
+    dependsOn(compiler)
+    from(new File(output.get().asFile, 'common'))
+}

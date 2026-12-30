@@ -1,7 +1,7 @@
 package dev.sapphirelogic.tools.block;
 
 import dev.sapphirelogic.tools.JsonFiles;
-import dev.sapphirelogic.tools.ore.DustOreModule;
+import dev.sapphirelogic.tools.ore.GemOreModule;
 import dev.sapphirelogic.tools.ore.OreFeatures;
 import dev.sapphirelogic.tools.ore.OreLoot;
 import dev.sapphirelogic.tools.tag.TagCatalog;
@@ -27,7 +27,7 @@ public final class BlockDataGenerator {
     /** 掉落表单独写入，挖掘标签与其他模块的标签统一合并 */
     public void generate(List<BlockDefinition> blocks, TagCatalog tags) throws IOException {
         data.clear(namespace + "/loot_table/blocks");
-        Map<String, String> powders = generateOres();
+        Map<String, String> gems = generateOres();
         for (BlockDefinition block : blocks) {
             tags.block("minecraft:mineable/pickaxe", block.id);
             String requiredTool = block.getPickaxe().tag;
@@ -35,31 +35,31 @@ public final class BlockDataGenerator {
                 tags.block(requiredTool, block.id);
             }
             if (block.dropsSelf()) {
-                writeDrop(block.id, powders.get(block.id));
+                writeDrop(block.id, gems.get(block.id));
             }
         }
     }
 
-    /** 生成已登记的矿脉，返回矿石与对应粉末的关系 */
+    /** 生成已登记的矿脉，返回矿石与对应宝石的关系 */
     private Map<String, String> generateOres() throws IOException {
         data.clear(namespace + "/worldgen/configured_feature");
         data.clear(namespace + "/worldgen/placed_feature");
-        Map<String, String> powders = new HashMap<>();
+        Map<String, String> gems = new HashMap<>();
         OreFeatures features = new OreFeatures(data, namespace);
-        for (DustOreModule ore : ServiceLoader.load(DustOreModule.class)) {
+        for (GemOreModule ore : ServiceLoader.load(GemOreModule.class)) {
             features.generate(ore);
-            powders.put(ore.stoneOre, ore.dust);
-            powders.put(ore.deepOre, ore.dust);
+            gems.put(ore.stoneOre, ore.material);
+            gems.put(ore.deepOre, ore.material);
         }
-        return powders;
+        return gems;
     }
 
     /** 自定义掉落仍允许数据包覆盖，未配置的方块照常掉落自身 */
-    private void writeDrop(String name, String dust) throws IOException {
+    private void writeDrop(String name, String gem) throws IOException {
         String id = namespace + ":" + name;
         String path = namespace + "/loot_table/blocks/" + name + ".json";
-        if (dust != null) {
-            data.writeDefault(path, OreLoot.table(id, namespace + ":" + dust));
+        if (gem != null) {
+            data.writeDefault(path, OreLoot.table(id, namespace + ":" + gem));
             return;
         }
         Map<String, String> entry = Map.of("type", "minecraft:item", "name", id);

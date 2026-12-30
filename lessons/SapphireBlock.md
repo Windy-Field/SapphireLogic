@@ -1,6 +1,6 @@
 # 第三课 · 从蓝宝石到蓝宝石块
 
-**先试着放一块。** 运行 SapphireLogic - Client，进入允许命令的创造模式世界。输入 `/give @s sapphirelogic:sapphire_block 1`，手持蓝宝石块右键地面。也可以按 E，在「建筑方块」栏的钻石块后面找到它。
+**先试着放一块。** 运行 SapphireLogic - Client，进入允许命令的创造模式世界。输入 `/give @s sapphirelogic:sapphire_block 1`，手持蓝宝石块右键地面。也可以按 E，在模组的「自然与装饰」栏找到它。
 
 ## 改方块属性
 

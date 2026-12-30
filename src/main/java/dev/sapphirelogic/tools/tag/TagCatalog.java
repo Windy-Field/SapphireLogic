@@ -32,6 +32,17 @@ public final class TagCatalog {
         add("block", tag, name, blocks);
     }
 
+    /** 已独立注册的方块保留完整注册名，本命名空间仍需通过本地清单的检查 */
+    public void registeredBlock(String tag, String id) {
+        validate(id);
+        String prefix = namespace + ":";
+        if (id.startsWith(prefix)) {
+            block(tag, id.substring(prefix.length()));
+            return;
+        }
+        store("block", tag, id);
+    }
+
     /** 细分类沿用宝石的中英文名称，总分类交给 Fabric 提供翻译 */
     public void gem(String material, String name) {
         String specific = "c:gems/" + material;
@@ -115,15 +126,20 @@ public final class TagCatalog {
 
     /** 将本模组的注册名补全成完整 ID，只允许登记清单中已有的内容 */
     private void add(String type, String tag, String name, Set<String> known) {
-        validate(tag);
         if (!known.contains(name)) {
             throw new IllegalArgumentException(tag + " 引用了未登记的 " + type + " 名称 " + name);
         }
+        store(type, tag, namespace + ":" + name);
+    }
+
+    /** 同一个标签的成员只写入一次，构建时再决定版本对应的目录 */
+    private void store(String type, String tag, String id) {
+        validate(tag);
         String[] parts = tag.split(":");
         String path = parts[0] + "/tags/" + type + "/" + parts[1] + ".json";
         if (!members.containsKey(path)) {
             members.put(path, new LinkedHashSet<>());
         }
-        members.get(path).add(namespace + ":" + name);
+        members.get(path).add(id);
     }
 }

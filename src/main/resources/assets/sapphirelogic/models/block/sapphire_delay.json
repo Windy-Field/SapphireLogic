@@ -1,0 +1,6 @@
+{
+  "parent": "sapphirelogic:block/gate_single",
+  "textures": {
+    "surface": "sapphirelogic:block/sapphire_delay"
+  }
+}

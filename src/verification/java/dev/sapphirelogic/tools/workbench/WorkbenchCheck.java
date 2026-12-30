@@ -6,6 +6,7 @@ import dev.sapphirelogic.tools.logic.BinaryGate;
 import dev.sapphirelogic.tools.converter.SignalBits;
 import dev.sapphirelogic.tools.logic.GatePlan;
 import dev.sapphirelogic.tools.logic.GatePrograms;
+import dev.sapphirelogic.tools.signal.DelayCheck;
 
 import java.util.List;
 
@@ -17,6 +18,8 @@ public final class WorkbenchCheck {
         checkAssembly();
         checkPrograms();
         checkConverters();
+        checkMemory();
+        DelayCheck.run();
         checkOtherBench();
     }
 
@@ -144,16 +147,39 @@ public final class WorkbenchCheck {
         }
     }
 
+    /** 存储单元必须出现在实际装配索引中，材料、原理图和状态表缺一不可 */
+    private static void checkMemory() {
+        for (WorkbenchPlan plan : AssemblyRecipe.load()) {
+            if (!plan.result.equals("memory_cell")) {
+                continue;
+            }
+            require("memory_cell".equals(plan.diagram), "没有装配台原理图");
+            require(plan.table.columns.equals(List.of("D", "CLK", "RST", "Q′")), "存储表列顺序不对");
+            require(plan.table.rowCount() == 4, "写入与保持条件不完整");
+            require(plan.table.row(0).equals(List.of("*", "*", "1", "0")), "复位条件不对");
+            require(plan.table.row(1).equals(List.of("0", "↑", "0", "0")), "写零条件不对");
+            require(plan.table.row(2).equals(List.of("1", "↑", "0", "1")), "写一条件不对");
+            require(plan.table.row(3).equals(List.of("*", "0/1/↓", "0", "Q")), "保持条件不对");
+            var costs = plan.materials();
+            checkMaterial(costs.get(0), "sapphire_dust", 2);
+            checkMaterial(costs.get(1), "copper_wire", 3);
+            checkMaterial(costs.get(2), "sapphire_contact", 4);
+            return;
+        }
+        throw new IllegalStateException("装配索引缺少蓝晶存储单元");
+    }
+
     /** 用另一张单槽清单检查居中布局、数量校验和不同工作台的隔离 */
     private static void checkOtherBench() {
         WorkbenchPlan other = new WorkbenchPlan("sample");
+        require(other.diagram == null, "普通工作台不应显示其他设备的接线图");
         require(other.table == null, "普通工作台不应自动附加真值表");
         expectRejection(other, "wire", 0);
         other.require("wire", 2);
         expectRejection(other, "wire", 1);
         require(other.materials().size() == 1, "单槽清单错误");
         require(BenchLayout.inputY(0, 1) == BenchLayout.inputY(1, 3), "单槽应当居中");
-        checkMaterial(other.materials().getFirst(), "wire", 2);
+        checkMaterial(other.materials().get(0), "wire", 2);
     }
 
     /** 对照预期的 ID 和数量检查一项原料 */

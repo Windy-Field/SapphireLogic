@@ -1,0 +1,8 @@
+{
+  "parent": "sapphirelogic:block/amethyst_oscillator",
+  "textures": {
+    "contact": "minecraft:block/sea_lantern",
+    "gem": "minecraft:block/budding_amethyst",
+    "tip": "minecraft:block/sea_lantern"
+  }
+}

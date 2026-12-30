@@ -39,7 +39,7 @@
 .\gradlew.bat build
 ```
 
-看到 BUILD SUCCESSFUL 后，在 build\libs 里找 sapphirelogic-0.2.0+26.4.jar。带 -sources 的是源码包。调试时工程会自动加载模组，不要把生成的 JAR 再复制进 run\mods。正式游戏里测试时，选用 26.4 的 Fabric 实例，并在其 mods 目录放入模组和兼容的 Fabric API。
+看到 BUILD SUCCESSFUL 后，在 `build/libs` 中选择名称带 `basic` 或 `combined` 的一个安装包。带 `-sources` 的是源码包。开发时 IDEA 自动加载组合版，不要再把安装包复制到 `run/mods`。正式游玩时，在 26.4 Fabric 实例的 `mods` 目录放入所选的一个安装包和对应的 Fabric API。
 
 ## 5　以后在哪里改东西
 

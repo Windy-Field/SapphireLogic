@@ -7,6 +7,6 @@ import dev.sapphirelogic.tools.logic.GateModule;
 public final class XnorGateBlocks extends GateModule {
     /** 设置创造栏和背包中显示的中英文名称 */
     public XnorGateBlocks() {
-        super("同或门", "XNOR Gate", XnorGateRecipes.assembly());
+        super("同或门", "XNOR Gate", XnorGateRecipes.assembly(), 70);
     }
 }

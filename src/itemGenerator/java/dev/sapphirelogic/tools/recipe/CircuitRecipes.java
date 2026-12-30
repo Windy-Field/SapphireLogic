@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.sapphirelogic.tools.JsonFiles;
+import dev.sapphirelogic.tools.compat.ProtectedNames;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -14,14 +15,11 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
 /** 从当前游戏版本的配方中提取红石原料，只在模组自己的命名空间增加替代配方 */
 public final class CircuitRecipes {
-    // 中继器、比较器的中文名带有红石，但注册名没有 redstone 前缀
-    private static final Set<String> REDSTONE_DEVICES = Set.of("repeater", "comparator");
     private static final Map<String, String> MATERIALS = Map.of(
             "minecraft:redstone", "sapphire_dust",
             "minecraft:redstone_torch", "sapphire_torch"
@@ -94,7 +92,8 @@ public final class CircuitRecipes {
     /** 只有一格时直接换成蓝晶原料，多格时逐格任选红石或蓝晶 */
     private boolean substitute(JsonObject recipe, String name) {
         // 红石专用设备的所有原料都保持原样，包括火把
-        if (name.startsWith("redstone_") || REDSTONE_DEVICES.contains(name)) {
+        String output = itemId(recipe.get("result"));
+        if (ProtectedNames.redstoneId(output) || ProtectedNames.redstoneId("minecraft:" + name)) {
             return false;
         }
         JsonObject key = recipe.getAsJsonObject("key");
@@ -143,6 +142,9 @@ public final class CircuitRecipes {
         }
         if (value.isJsonPrimitive()) {
             return value.getAsString();
+        }
+        if (value.isJsonObject() && value.getAsJsonObject().has("id")) {
+            return value.getAsJsonObject().get("id").getAsString();
         }
         if (value.isJsonObject() && value.getAsJsonObject().has("item")) {
             return value.getAsJsonObject().get("item").getAsString();

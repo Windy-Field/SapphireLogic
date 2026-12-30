@@ -28,7 +28,7 @@ public final class OreFeatures {
     }
 
     /** 先描述矿脉，再为普通区域和冰洞分别生成两层分布 */
-    public void generate(DustOreModule ore) throws IOException {
+    public void generate(GemOreModule ore) throws IOException {
         Map<String, Object> vein = vein(VEIN_SIZE, namespace + ":" + ore.stoneOre,
                 namespace + ":" + ore.deepOre, tag(SPECIAL));
         String folder = namespace + "/worldgen/feature/";

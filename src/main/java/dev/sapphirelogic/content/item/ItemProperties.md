@@ -7,43 +7,30 @@ sapphire.glint(true);
 sapphire.lore("来自深层岩洞", "Found in deep caves");
 ```
 
-## 创造栏类型与前后位置
+## 三个模组独立栏
 
-在 `items.add(...)` 后面写，每个栏一行。首次使用时导入 `dev.sapphirelogic.tools.item.ItemTab`，在 IDEA 中输入 `ItemTab.` 即可选择类别。
+模组物品只进入「蓝晶电路」「功能机械」「自然与装饰」中的一个栏目，创造栏搜索照常可用。分类不影响配方、标签或使用效果。
 
-| 方法 | 效果 |
-| --- | --- |
-| `dust.inTab(ItemTab.REDSTONE_BLOCKS);` | 追加到红石方块栏末尾 |
-| `dust.afterItem(ItemTab.REDSTONE_BLOCKS, "minecraft:redstone");` | 排在原版红石粉后面 |
-| `dust.beforeItem(ItemTab.REDSTONE_BLOCKS, "minecraft:redstone_torch");` | 排在原版红石火把前面 |
-| `contact.afterItem(ItemTab.REDSTONE_BLOCKS, "minecraft:tripwire_hook");` | 排在原版绊线钩后面 |
-
-同一栏选一种写法即可，重复设置以最后一行为准。不同栏的位置互不影响。参照物要写完整物品 ID，找不到时追加到末尾。多件物品选同一位置时保留登记顺序，避免互相引用。
-
-| [ItemTab](../../tools/item/ItemTab.java) 类型 | 栏目 | 类型 | 栏目 |
-| --- | --- | --- | --- |
-| `BUILDING_BLOCKS` | 建筑方块 | `COLORED_BLOCKS` | 染色方块 |
-| `NATURAL_BLOCKS` | 自然方块 | `FUNCTIONAL_BLOCKS` | 功能方块 |
-| `REDSTONE_BLOCKS` | 红石方块 | `TOOLS_AND_UTILITIES` | 工具与实用物品 |
-| `COMBAT` | 战斗用品 | `FOOD_AND_DRINKS` | 食物与饮品 |
-| `INGREDIENTS` | 原材料 | `SPAWN_EGGS` | 刷怪蛋 |
-
-完全省略创造栏设置时，普通材料默认跟在原材料栏的钻石后面，方块物品默认跟在建筑方块栏的钻石块后面。只要写了任一条设置，物品就只出现在你明确选择的栏里。即使是原材料栏和建筑方块栏，显式调用 `inTab` 也会排在栏尾。
-
-### 在两个创造栏显示同一物品
-
-[SapphireItems.java](SapphireItems.java) 和 [SapphireBlocks.java](../block/SapphireBlocks.java) 共用同一套方法。方块通过 `item` 设置背包中的展示位置。
+在物品或方块自己的定义中选一个分组。省略设置时，物品放到材料组末尾。首次使用需导入 `dev.sapphirelogic.tools.item.CreativeSection`。
 
 ```java
-// 蓝宝石只在原材料栏，排在钻石后面
-sapphire.afterItem(ItemTab.INGREDIENTS, "minecraft:diamond");
+// 蓝晶粉放在信号组前面，给以后要插入的器件留出序号
+dust.inSection(CreativeSection.SIGNALS, 10);
 
-// 蓝宝石块在两个栏里分别跟在钻石块和红石块后面
-sapphireBlock.item.afterItem(ItemTab.BUILDING_BLOCKS, "minecraft:diamond_block");
-sapphireBlock.item.afterItem(ItemTab.REDSTONE_BLOCKS, "minecraft:redstone_block");
+// 蓝宝石块可以供电，放在蓝晶火把前面
+sapphireBlock.item.inSection(CreativeSection.SIGNALS, 15);
+
+// 同组没有写序号的物品按登记顺序追加在最后
+contact.inSection(CreativeSection.MATERIALS);
 ```
 
-每件物品只注册一次，搜索结果中也只出现一次。选择创造栏不会改变物品的用途、标签或配方。
+[分组顺序](../../tools/item/CreativeSection.java) 由[所属栏目](../../tools/item/CreativeCategory.java)分别管理。每件物品只选一个分组。组内数字越小越靠前，序号相同保留登记顺序。
+
+| 独立栏 | 从前到后的分组 |
+| --- | --- |
+| 蓝晶电路 | 信号 `SIGNALS`、节拍与纸带 `TIMING`、逻辑门 `GATES`、存储与连接 `CONNECTIONS`、零件 `MATERIALS` |
+| 功能机械 | 手册和机器 `MACHINES` |
+| 自然与装饰 | 矿物 `MINERALS`、晶体材料 `PROCESSING`、植物和粮食 `PLANTS`、遗迹 `RELICS`。组合版的刷怪蛋随生物注册，统一排在末尾 |
 
 ## 外观与背包
 

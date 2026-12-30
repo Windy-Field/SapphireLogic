@@ -10,6 +10,7 @@ public class WorkbenchPlan {
     public static final int MAX_INPUTS = 3;
     public final String result;
     public final SignalTable table;
+    public final String diagram;
     private final Map<String, String> blockProperties = new LinkedHashMap<>();
     private final List<Material> inputs = new ArrayList<>();
 
@@ -20,8 +21,14 @@ public class WorkbenchPlan {
 
     /** 有信号关系的产物可以附带一张表，普通配方保留原来的预览 */
     public WorkbenchPlan(String result, SignalTable table) {
+        this(result, table, null);
+    }
+
+    /** 带有内部接线图的设备在装配页显示专用图，其他设备仍显示物品预览 */
+    public WorkbenchPlan(String result, SignalTable table, String diagram) {
         this.result = result;
         this.table = table;
+        this.diagram = diagram;
     }
 
     /** 添加一个原料槽，数量表示装配一次需要消耗的物品数 */

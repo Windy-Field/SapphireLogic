@@ -17,6 +17,9 @@ final class BenchStyle {
     static final int PREVIOUS_X = PAD_X;
     static final int NEXT_X = PAD_X + PAD_WIDTH - ARROW_WIDTH;
     static final int INK = 0xFF353338;
+    private static final int DATA = 0xFF8CE6FF;
+    private static final int CLOCK = 0xFFFFC35E;
+    private static final int RESET = 0xFFFF9685;
     private static final float PREVIEW_SCALE = 1.5F;
     static final int NOTE = 0xFFF4EDDA;
     static final int READY = 0xFF92E6B0;
@@ -75,8 +78,36 @@ final class BenchStyle {
         graphics.pose().popMatrix();
     }
 
+    /** 放大图只保留面板外框和背包，左右两级的门和反馈线用整块工作区显示 */
+    static void drawDiagram(GuiGraphicsExtractor graphics, Font font, WorkbenchPlan plan, int left, int top) {
+        sprite(graphics, PANEL, left, top, BenchLayout.WIDTH, BenchLayout.HEIGHT);
+        int origin = left + 6;
+        int upper = top + 27;
+        sprite(graphics, texture(plan.diagram + "_logic"), origin, upper, 200, 88);
+        String key = "sapphirelogic.bench." + plan.result;
+        label(graphics, font, Component.translatable(key + ".master"), origin + 56, upper + 5, 82, NOTE);
+        label(graphics, font, Component.translatable(key + ".slave"), origin + 143, upper + 5, 82, NOTE);
+        label(graphics, font, Component.literal("D"), origin + 8, upper + 21, 8, DATA);
+        label(graphics, font, Component.literal("Q"), origin + 192, upper + 24, 8, DATA);
+        label(graphics, font, Component.literal("CLK"), origin + 22, upper + 76, 20, CLOCK);
+        label(graphics, font, Component.translatable(key + ".hint"), origin + 109, upper + 76, 145, RESET);
+    }
+
+    /** 端口图与实物同向，金色代表时钟，珊瑚色代表复位 */
+    private static void drawPins(GuiGraphicsExtractor graphics, Font font, String name, int left, int top) {
+        sprite(graphics, texture(name), left + 2, top + 2, PAD_WIDTH - 4, PAD_HEIGHT - 4);
+        label(graphics, font, Component.literal("Q"), left + 54, top + 3, 12, DATA);
+        label(graphics, font, Component.literal("D"), left + 54, top + 59, 12, DATA);
+        label(graphics, font, Component.literal("CLK"), left + 15, top + 30, 21, CLOCK);
+        label(graphics, font, Component.literal("RST"), left + 93, top + 30, 21, RESET);
+    }
+
     /** 按成品 ID 读取说明，新增装配页无需修改绘图代码 */
     static void drawDevice(GuiGraphicsExtractor graphics, Font font, WorkbenchMenu menu, int left, int top) {
+        if (menu.plan().diagram != null) {
+            drawPins(graphics, font, menu.plan().diagram, left, top);
+            return;
+        }
         String key = "sapphirelogic.bench." + menu.plan().result;
         Component description = Component.translatable(key);
         Component hint = Component.translatable(key + ".hint");

@@ -7,6 +7,6 @@ import dev.sapphirelogic.tools.logic.GateModule;
 public final class NandGateBlocks extends GateModule {
     /** 设置创造栏和背包中显示的中英文名称 */
     public NandGateBlocks() {
-        super("与非门", "NAND Gate", NandGateRecipes.assembly());
+        super("与非门", "NAND Gate", NandGateRecipes.assembly(), 30);
     }
 }

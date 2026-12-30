@@ -1,0 +1,204 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_on",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "joined_left": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_left",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "joined_right": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_right",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "clocked": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_clock",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "joined_left": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "joined_right": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "clocked": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_clock",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "joined_left": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "joined_right": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "clocked": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_clock",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "joined_left": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "joined_right": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "clocked": "true"
+      },
+      "apply": {
+        "model": "sapphirelogic:block/memory_cell_clock",
+        "y": 270
+      }
+    }
+  ]
+}

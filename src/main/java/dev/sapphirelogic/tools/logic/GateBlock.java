@@ -1,10 +1,8 @@
 package dev.sapphirelogic.tools.logic;
 
+import dev.sapphirelogic.tools.signal.SignalClock;
+import dev.sapphirelogic.tools.signal.TimedDevice;
 import dev.sapphirelogic.tools.wire.SapphireSignal;
-import dev.sapphirelogic.tools.port.Socket;
-import dev.sapphirelogic.tools.port.SocketDevice;
-import java.util.ArrayList;
-import java.util.List;
 import dev.sapphirelogic.tools.wire.WirePort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,11 +28,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** 一格内的逻辑门，从输入触点读取相邻蓝晶线或上一个门的输出 */
-public final class GateBlock extends Block implements WirePort, SocketDevice {
+public final class GateBlock extends Block implements WirePort, TimedDevice {
     private static final EnumProperty<Direction> FRONT = BlockStateProperties.HORIZONTAL_FACING;
     private static final BooleanProperty ON = BlockStateProperties.POWERED;
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 2.25, 15);
-    private static final int DELAY = 1;
     private final GateLogic logic;
 
     /** 底板和触点合计三像素高，朝向指向输出端 */
@@ -43,32 +40,6 @@ public final class GateBlock extends Block implements WirePort, SocketDevice {
         this.logic = logic;
         BlockState state = defaultBlockState().setValue(FRONT, Direction.NORTH);
         registerDefaultState(state.setValue(ON, false));
-    }
-
-    /** 只有需要区分左右输入的门才显示接线插口 */
-    @Override
-    public List<Socket> sockets(BlockState state) {
-        if (logic.inputCount() == 1) {
-            return List.of();
-        }
-        Direction front = state.getValue(FRONT);
-        Socket left = Socket.bit("A", true, false, front.getCounterClockWise(), Socket.top(front, 2.5, 2.125, 8));
-        Socket right = Socket.bit("B", true, false, front.getClockWise(), Socket.top(front, 13.5, 2.125, 8));
-        return List.of(left, right);
-    }
-
-    /** 旧线可以继续传输和拆除，粉末选点时不会读到这些旧触点 */
-    @Override
-    public List<Socket> existingSockets(BlockState state) {
-        Direction front = state.getValue(FRONT);
-        Socket output = Socket.bit("Y", false, state.getValue(ON), front, Socket.top(front, 8, 2.25, 2.5));
-        if (logic.inputCount() == 1) {
-            Socket rear = Socket.bit("A", true, false, front.getOpposite(), Socket.top(front, 8, 2, 13.5));
-            return List.of(rear, output);
-        }
-        List<Socket> existing = new ArrayList<>(sockets(state));
-        existing.add(output);
-        return existing;
     }
 
     /** 单输入门沿前后方向接线，双输入门接左右两侧和正面 */
@@ -100,18 +71,25 @@ public final class GateBlock extends Block implements WirePort, SocketDevice {
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block source,
                                    Orientation orientation, boolean moved) {
-        if (!level.isClientSide()) {
-            level.scheduleTick(pos, this, DELAY);
-        }
+        SignalClock.request(level, pos, this);
     }
 
-    /** 只有输出改变时才通知其他方块 */
+    /** 预约到期后将本门交给统一的提交阶段 */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        boolean result = evaluate(level, pos, state);
-        if (result != state.getValue(ON)) {
-            level.setBlockAndUpdate(pos, state.setValue(ON, result));
-        }
+        SignalClock.due(level, pos, state, this);
+    }
+
+    /** 单独求出下一刻的输出，不改变线路或旁边的门 */
+    @Override
+    public BlockState sample(ServerLevel level, BlockPos pos, BlockState state) {
+        return state.setValue(ON, evaluate(level, pos, state));
+    }
+
+    /** 同类门交叉反馈时，只有一个输出可以保持抑制状态 */
+    @Override
+    public boolean inhibits(BlockState state) {
+        return logic.inhibits(state.getValue(ON));
     }
 
     /** 保存旋转方向和二值输出 */

@@ -1,12 +1,16 @@
 package dev.sapphirelogic.tools.wire;
 
+import dev.sapphirelogic.tools.memory.MemoryBoard;
+import dev.sapphirelogic.tools.signal.SignalClock;
+import dev.sapphirelogic.tools.signal.TimedDevice;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.function.Predicate;
 
@@ -36,7 +40,8 @@ final class WireChunks implements ServerChunkEvents.Load, ServerChunkEvents.Unlo
     /** 利用区段调色板快速跳过没有蓝晶元件的区段 */
     @Override
     public boolean test(BlockState state) {
-        return state.getBlock() instanceof SapphireWireBlock || state.getBlock() instanceof WirePort;
+        Block block = state.getBlock();
+        return block instanceof SapphireWireBlock || block instanceof WirePort;
     }
 
     /** 只从事件携带的区块读数据，等世界刻结束时再处理更新 */
@@ -61,12 +66,23 @@ final class WireChunks implements ServerChunkEvents.Load, ServerChunkEvents.Unlo
         for (int x = 0; x < SIZE; x = x + 1) {
             for (int z = 0; z < SIZE; z = z + 1) {
                 boolean edge = x == 0 || z == 0 || x == SIZE - 1 || z == SIZE - 1;
-                if (borderOnly && !edge) {
-                    continue;
-                }
                 for (int y = 0; y < SIZE; y = y + 1) {
-                    if (test(section.getBlockState(x, y, z))) {
+                    BlockState state = section.getBlockState(x, y, z);
+                    if (!borderOnly && state.getBlock() instanceof MemoryBoard) {
+                        var cell = new BlockPos(left + x, bottom + y, front + z);
+                        SignalClock.registers(level).loaded(cell);
+                    }
+                    if (borderOnly && state.getBlock() instanceof TimedDevice) {
+                        SignalClock.forget(level, new BlockPos(left + x, bottom + y, front + z));
+                    }
+                    if (borderOnly && !edge) {
+                        continue;
+                    }
+                    if (test(state)) {
                         BlockPos pos = new BlockPos(left + x, bottom + y, front + z);
+                        if (!borderOnly && state.getBlock() instanceof SapphireWireBlock) {
+                            WireRecovery.remember(level, pos);
+                        }
                         if (edge) {
                             WireNetwork.markAround(level, pos);
                         } else {

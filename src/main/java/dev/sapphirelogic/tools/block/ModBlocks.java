@@ -26,10 +26,16 @@ public final class ModBlocks {
         BlockCatalog catalog = BlockCatalog.load();
         for (BlockDefinition entry : catalog.getAll()) {
             Identifier id = Identifier.fromNamespaceAndPath(SapphireLogic.MOD_ID, entry.id);
-            Block block = registerBlock(id, entry);
-            Item item = registerBlockItem(id, block, entry);
+            Item item = register(id, entry);
             tabs.add(entry.item, item);
         }
+    }
+
+    /** 附加模组可传入自己的注册名，沿用同一套方块和物品属性 */
+    public static Item register(Identifier id, BlockDefinition entry) {
+        entry.item.validate();
+        Block block = registerBlock(id, entry);
+        return registerBlockItem(id, block, entry);
     }
 
     /** 用方块 ID 和清单里的属性创建并注册世界中的方块 */
@@ -62,7 +68,7 @@ public final class ModBlocks {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
         Item.Properties properties = ItemPropertyFactory.create(entry.item);
         properties.setId(key);
-        // 让背包里的物品和放下的方块共用 block.sapphirelogic 开头的翻译键
+        // 让背包物品和放下的方块共用方块的翻译键
         properties.useBlockDescriptionPrefix();
         BlockItem item = new BlockItem(block, properties);
         item.registerBlocks(Item.BY_BLOCK, item);

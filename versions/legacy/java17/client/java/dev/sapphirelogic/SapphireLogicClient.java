@@ -5,8 +5,8 @@ import dev.sapphirelogic.tools.config.ConfigCommand;
 import dev.sapphirelogic.tools.config.ConfigScreen;
 import dev.sapphirelogic.tools.config.TooltipFeature;
 import dev.sapphirelogic.tools.ore.OreSpriteSource;
-import dev.sapphirelogic.tools.port.PortView;
 import dev.sapphirelogic.tools.wire.SapphireDustTint;
+import dev.sapphirelogic.tools.wire.CrossingBlock;
 import dev.sapphirelogic.tools.wire.SapphireWireBlock;
 import dev.sapphirelogic.tools.workbench.WorkbenchView;
 import net.fabricmc.api.ClientModInitializer;
@@ -22,7 +22,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
@@ -42,7 +41,6 @@ public final class SapphireLogicClient implements ClientModInitializer, ItemTool
         OreSpriteSource.register();
         WorkbenchView.registerAll();
         registerDustColor();
-        PortView.initialize();
         ItemTooltipCallback.EVENT.register(this);
         ClientCommandRegistrationCallback.EVENT.register(new ConfigCommand());
     }
@@ -82,7 +80,7 @@ public final class SapphireLogicClient implements ClientModInitializer, ItemTool
         SapphireDustTint tint = new SapphireDustTint(false);
         SapphireDustTint contact = new SapphireDustTint(true);
         for (Block block : BuiltInRegistries.BLOCK) {
-            if (block instanceof SapphireWireBlock) {
+            if (block instanceof SapphireWireBlock || block instanceof CrossingBlock) {
                 ColorProviderRegistry.BLOCK.register(tint, block);
                 BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutout());
             } else if (block instanceof GateBlock) {
