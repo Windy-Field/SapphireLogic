@@ -144,7 +144,7 @@ final class PendulumTrial implements TrialPlan {
             visit.command("tick rate " + FILM_RATE);
         }
         if (tick == 178) {
-            // 镜头越过入口两侧的告示牌，让锤头和脚下的地砖完整入画
+            // 镜头从入口前移，让锤头和脚下的地砖完整入画
             arena.view(-2, 3, 17, 0, 9, 0);
         }
         if (tick == 235) {
@@ -224,6 +224,7 @@ final class PendulumTrial implements TrialPlan {
                 if (tick >= killed + ColossusEffects.INSTANCE.defeatTicks + 5) {
                     visit.expect(boss.isRemoved(), "击败后仍然存在巨像");
                     drops();
+                    visit.checkProgress("pendulum_colossus", true);
                     finished = true;
                 }
                 return;
@@ -374,11 +375,11 @@ final class PendulumTrial implements TrialPlan {
                 }
             }
             if (measure == 1) {
-                checkDamageWindow(age);
+                checkMelee(age);
             }
             if (measure == 3 && previous == Phase.OPEN && age == period - 8) {
-                // 在机关回击前把本秒近战打满，回击仍应单独扣掉十八点
-                melee(100, 15);
+                // 回击前的近战不挤占机关伤害，机关回击也不能干扰后续近战
+                melee(20, 20);
             }
             int wanted = measure;
             if (measure == 4) {
@@ -422,25 +423,15 @@ final class PendulumTrial implements TrialPlan {
                 for (ClockProbe station : stations) {
                     visit.expect(!station.stored(), "反击后 Q 没有复位");
                 }
-                if (measure == 3) {
-                    visit.expect(!hurt(40), "机关回击刷新了玩家的近战额度");
-                } else {
-                    melee(10, 10);
-                }
+                melee(10, 10);
             }
         }
 
-        /** 第一刀打十点，十一刻后的重击只能补五点。等第一刀过期后只恢复十点 */
-        private void checkDamageWindow(int age) {
+        /** 越过原版受击冷却后再打十八点，同一秒内两次近战都应完整生效 */
+        private void checkMelee(int age) {
             if (previous == Phase.CIRCUIT && age == 13) {
-                melee(80, 5);
-            }
-            if (previous == Phase.CIRCUIT && age == 21) {
-                visit.expect(!hurt(90), "十九刻时额度提前恢复");
-            }
-            if (previous == Phase.CIRCUIT && age == 24) {
-                melee(90, 10);
-                System.out.println("CLOCK LIMIT 10+5, 19 ticks blocked, next 10");
+                melee(18, 18);
+                System.out.println("CLOCK MELEE 10+18 within 11 ticks");
             }
         }
 

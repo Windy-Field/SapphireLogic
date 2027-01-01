@@ -151,14 +151,14 @@ public final class CopperKnight extends ArenaGuardian implements WireShock.Footp
             }
             awake = true;
         }
-        List<ServerPlayer> players = level.getPlayers(this::nearby);
-        showHealth(players);
+        List<ServerPlayer> players = audience().members(level);
+        audience().show(players);
         if (!players.isEmpty() && phase() == Phase.SLEEP) {
             binding().active(true);
             change(Phase.WAKE);
         }
         if (!players.isEmpty() && phase() == Phase.WAKE) {
-            ServerPlayer target = closest(players);
+            ServerPlayer target = audience().closest(players);
             face(target);
             opening(level, elapsed);
             elapsed = elapsed + 1;
@@ -175,7 +175,7 @@ public final class CopperKnight extends ArenaGuardian implements WireShock.Footp
             stopFight();
             return;
         }
-        ServerPlayer target = closest(players);
+        ServerPlayer target = audience().closest(players);
         elapsed = elapsed + 1;
         if (phase() == Phase.TARGET) {
             prepareRush(level);
@@ -264,7 +264,7 @@ public final class CopperKnight extends ArenaGuardian implements WireShock.Footp
     private void stopFight() {
         if (phase() != Phase.SLEEP) {
             binding().active(false);
-            hideHealth();
+            audience().hide();
             setDeltaMovement(Vec3.ZERO);
             change(Phase.SLEEP);
         }
@@ -296,12 +296,15 @@ public final class CopperKnight extends ArenaGuardian implements WireShock.Footp
     }
 
     /** 旁观者和楼层外的玩家不参与本场战斗 */
-    private boolean nearby(ServerPlayer player) {
-        if (player.isSpectator() || !player.isAlive() || Math.abs(player.getY() - origin.getY()) > 5) {
+    @Override
+    protected boolean inRange(ServerPlayer player) {
+        if (origin == null) {
             return false;
         }
-        return player.position().distanceToSqr(Vec3.atCenterOf(origin)) <= RANGE * RANGE
-                && binding().permits(player);
+        if (Math.abs(player.getY() - origin.getY()) > 5) {
+            return false;
+        }
+        return player.position().distanceToSqr(Vec3.atCenterOf(origin)) <= RANGE * RANGE;
     }
 
     /** 关闭当前战斗，不给场外练习个体接触正式机柜的机会 */

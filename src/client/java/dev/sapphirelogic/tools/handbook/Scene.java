@@ -156,7 +156,26 @@ public final class Scene {
     }
 
     /** 一块可缩放的方块模型 */
-    record Cube(float x, float y, float z, float width, float height, float depth, BlockState state) implements Part {
+    static final class Cube implements Part {
+        final float x;
+        final float y;
+        final float z;
+        final float width;
+        final float height;
+        final float depth;
+        final BlockState state;
+
+        /** 用中心、三边长度和方块状态描述画面里的一块模型 */
+        Cube(float x, float y, float z, float width, float height, float depth, BlockState state) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.width = width;
+            this.height = height;
+            this.depth = depth;
+            this.state = state;
+        }
+
         /** 将方块状态交给当前游戏版本 */
         @Override
         public void draw(ScenePainter painter) {
@@ -165,7 +184,22 @@ public final class Scene {
     }
 
     /** 一件悬浮的配方原料或成品 */
-    record ModelItem(float x, float y, float z, float size, ItemStack stack) implements Part {
+    static final class ModelItem implements Part {
+        final float x;
+        final float y;
+        final float z;
+        final float size;
+        final ItemStack stack;
+
+        /** 把示例物品固定在场景的指定位置，显示大小与背包中的数量无关 */
+        ModelItem(float x, float y, float z, float size, ItemStack stack) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.size = size;
+            this.stack = stack;
+        }
+
         /** 使用原版物品模型及其材质 */
         @Override
         public void draw(ScenePainter painter) {

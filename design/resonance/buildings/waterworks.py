@@ -3,10 +3,8 @@ from buildings.approach import railings
 from buildings.storage import cabinet
 from buildings.timber import BASE, BEAM, CHAIN, EDGE, HANGING, POST, RAIL, ROOF, WOOD
 from buildings.timber import beam, spire_roof, stair
-from pipeline.inscriptions import sign
 from pipeline.manifest import NAMESPACE
 from pipeline.structure import Structure
-from pipeline.world_text import SIGNS
 from treasure.expedition import WATERWORKS
 
 LOWER = 1
@@ -16,42 +14,6 @@ TOWER = 8
 WHEEL = -4
 BRASS = "waxed_cut_copper"
 SHAFT = NAMESPACE + ":drive_shaft[facing=east,stage=1]"
-
-GATE_SIGN = SIGNS.lines("gate", [
-    ("水闸", "Sluice Gate"),
-    ("拨动梁上拉杆", "Flip the lever"),
-    ("开闸通水", "to let water in"),
-    ("水轮带动磨坊", "and run the mill")
-])
-MILL_SIGN = SIGNS.lines("mill", [
-    ("机械磨坊", "Rotary Mill"),
-    ("小麦磨成面粉", "Grind wheat"),
-    ("空手取出", "Take the flour"),
-    ("送进旁边烟熏炉", "Bake in smoker")
-])
-RESONATOR_SIGN = SIGNS.lines("resonator", [
-    ("晶体谐振器", "Resonator"),
-    ("放入紫水晶碎片", "Load amethyst"),
-    ("潜行启动振荡器", "Sneak + use"),
-    ("每周期二十刻", "20t oscillator")
-])
-DYNAMO_SIGN = SIGNS.lines("dynamo", [
-    ("蓝晶发电机", "Sapphire Dynamo"),
-    ("拿电池右键充电", "Charge a cell"),
-    ("背面铜口接电网", "Rear power out"),
-    ("上方通电制动", "Top = brake")
-])
-MOTOR_SIGN = SIGNS.lines("motor", [
-    ("蓝晶电动机", "Sapphire Motor"),
-    ("拿电池右键供电", "Use charged cell"),
-    ("拨动机顶拉杆", "Flip top lever"),
-    ("启动右侧磨坊", "to run the mill")
-])
-LIFT_SIGN = SIGNS.lines("lift", [
-    ("谐振升降台", "Resonance Lift"),
-    ("空手右键搭乘", "Use empty hand"),
-    ("潜行右键选层", "Sneak to select")
-])
 
 
 def deck(site):
@@ -98,7 +60,6 @@ def channel(site):
         site.put(-6, 2, z, stair("spruce", "east"))
         site.put(-2, 2, z, stair("spruce", "west"))
     site.box((-5, 3, 5), (-3, 3, 5), RAIL)
-    sign(site, -7, 1, -3, GATE_SIGN)
 
 
 def workshop(site):
@@ -125,8 +86,6 @@ def workshop(site):
         site.put(x, 5, -4, EDGE)
         site.put(x, 5, -5, stair(EDGE, "south"))
         site.put(x, 6, -4, ROOF)
-    sign(site, 0, 1, 2, MILL_SIGN)
-    sign(site, 4, 1, 2, RESONATOR_SIGN)
 
 
 def electric_drive(site):
@@ -137,7 +96,6 @@ def electric_drive(site):
     site.put(-8, 2, 0, NAMESPACE + ":sapphire_dynamo[facing=south,stage=1]")
     site.put(-8, 2, 1, "sapphirelogic:sapphire_dust")
     site.put(-9, 2, 1, "sapphirelogic:sapphire_lamp")
-    sign(site, -9, 1, 3, DYNAMO_SIGN)
 
     site.box((6, 1, 5), (9, 1, 5), "dark_oak_planks")
     site.put(6, 2, 5, NAMESPACE + ":sapphire_motor[facing=south,stage=1]")
@@ -145,18 +103,24 @@ def electric_drive(site):
     for x in (7, 8):
         site.put(x, 2, 5, SHAFT)
     site.put(9, 2, 5, NAMESPACE + ":stone_mill[facing=south,stage=1]")
-    sign(site, 6, 1, 7, MOTOR_SIGN)
 
 
-def landing(site, y):
-    """升降台的四个角、石框和玻璃全部按生存搭法摆放"""
-    site.box((6, y, -6), (10, y, -2), "smooth_stone")
-    site.box((7, y, -5), (9, y, -3), "light_blue_stained_glass")
-    for x in (6, 10):
-        for z in (-6, -2):
+def landing(site, y, column=TOWER, row=-2, front="south"):
+    """机头朝井道，背后四排按同一张五乘五图纸摆放，工坊默认朝南"""
+    low = row - 4
+    high = row
+    if front == "north":
+        low = row
+        high = row + 4
+    elif front != "south":
+        raise ValueError("升降台的机头应朝南或朝北")
+    site.box((column - 2, y, low), (column + 2, y, high), "smooth_stone")
+    site.box((column - 1, y, low + 1), (column + 1, y, high - 1), "light_blue_stained_glass")
+    for x in (column - 2, column + 2):
+        for z in (low, high):
             site.put(x, y, z, BRASS)
-    site.put(TOWER, y - 1, -4, "amethyst_block")
-    site.put(TOWER, y, -2, NAMESPACE + ":resonance_lift[facing=south,stage=1]")
+    site.put(column, y - 1, low + 2, "amethyst_block")
+    site.put(column, y, row, NAMESPACE + ":resonance_lift[facing=" + front + ",stage=1]")
 
 
 def tower(site):
@@ -189,7 +153,6 @@ def tower(site):
         landing(site, y)
     spire_roof(site, TOWER, UPPER + 5, -4, 4)
     site.put(TOWER, UPPER + 10, -4, "lightning_rod[facing=up]")
-    sign(site, 6, 1, 1, LIFT_SIGN)
 
 
 def build():
@@ -207,4 +170,4 @@ def build():
 def export(pack):
     """独立的教学模板只在带有机械的版本登记，由玩家或演示存档主动放置"""
     site = build()
-    pack.files["data/sapphirelogic/structure/examples/waterworks.nbt"] = site.encode()
+    pack.files["data/sapphirelogic/structure/waterworks.nbt"] = site.encode()

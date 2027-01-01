@@ -60,7 +60,7 @@ final class SpacingAudit {
 
     /** 每个随机分区只核查一个原版候选区块，同时遵守结构组之间的排除区 */
     private void grid(String name, int radius) {
-        var key = Identifier.parse("sapphirelogic:ruins/" + name);
+        var key = Identifier.parse("sapphirelogic:" + name);
         var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
         StructureSet set = registry.getValueOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, key));
         var spread = (RandomSpreadStructurePlacement) set.placement();

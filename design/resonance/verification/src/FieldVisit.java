@@ -56,7 +56,7 @@ final class FieldVisit implements TrialPlan {
     @Override
     public boolean advance(int elapsed) {
         if (elapsed == 15) {
-            command("function sapphirelogic:resonance/land");
+            command("function sapphirelogic:land");
         }
         if (loadedAt == 0) {
             var state = server.getCommandStorage().get(Identifier.parse("sapphirelogic:echo_vale"));
@@ -69,7 +69,7 @@ final class FieldVisit implements TrialPlan {
         }
         int tick = elapsed - loadedAt;
         if (tick == 407 && !welcome) {
-            command("function sapphirelogic:resonance/land");
+            command("function sapphirelogic:land");
         }
         if (tick == 138 || tick == 475) {
             census();
@@ -275,6 +275,24 @@ final class FieldVisit implements TrialPlan {
         return BuiltInRegistries.ITEM.getValue(Identifier.parse(name));
     }
 
+    /** 从当前玩家的进度存档确认正式胜利和管理员清除走了不同的结算路径 */
+    void checkProgress(String name, boolean expected) {
+        checkProgress(player, name, expected);
+    }
+
+    /** 同一个服务器的两位玩家可以分别完成或尚未完成同一条进度 */
+    void checkProgress(ServerPlayer owner, String name, boolean expected) {
+        Identifier id = Identifier.parse("sapphirelogic:" + name);
+        var entry = server.getAdvancements().get(id);
+        expect(entry != null, "找不到进度 " + name);
+        if (entry != null) {
+            var progress = owner.getAdvancements().getOrStartProgress(entry);
+            expect(progress.isDone() == expected, "进度结算不符 " + name);
+            System.out.println("VALLEY PROGRESS " + name + " completed=" + progress.isDone()
+                    + " player=" + owner.getScoreboardName());
+        }
+    }
+
     /** 累积差异，最后统一决定测试结果 */
     void expect(boolean correct, String reason) {
         if (!correct) {
@@ -285,6 +303,8 @@ final class FieldVisit implements TrialPlan {
 
     /** 测试入口始终以当前玩家为原点 */
     void command(String action) {
-        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "execute as @a at @s run " + action);
+        // 观察者移动镜头时，已经进场的队友不能跟着一起传送或换模式
+        String asViewer = "execute as " + player.getUUID() + " at @s run ";
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), asViewer + action);
     }
 }

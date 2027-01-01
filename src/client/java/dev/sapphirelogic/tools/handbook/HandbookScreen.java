@@ -73,7 +73,7 @@ public final class HandbookScreen extends GuideScreenBase {
         lastPage = selected;
         // 切换条目时只重置本页的进度，保留读者的暂停选择
         boolean play = animation == null || animation.playing || animation.ended;
-        animation = new Playback(book.pages.get(selected).lesson(), step, play);
+        animation = new Playback(book.pages.get(selected).lesson, step, play);
         buttons.clear();
         focus = -1;
     }
@@ -157,9 +157,9 @@ public final class HandbookScreen extends GuideScreenBase {
         if (tab == ITEMS) {
             showItems();
         } else if (tab == PAGES) {
-            showLessons(page.chapter());
+            showLessons(page.chapter);
         } else {
-            showChapters(page.chapter());
+            showChapters(page.chapter);
         }
     }
 
@@ -167,19 +167,19 @@ public final class HandbookScreen extends GuideScreenBase {
     private void showChapters(GuideBook.Chapter active) {
         for (int i = 0; i < book.chapters.size(); i = i + 1) {
             var chapter = book.chapters.get(i);
-            BookButton link = bookmark(i, chapter.title(), this::chapter, chapter.start());
-            link.icon = icon(chapter.icon());
+            BookButton link = bookmark(i, chapter.title, this::chapter, chapter.start);
+            link.icon = icon(chapter.icon);
             link.selected = active == chapter;
         }
     }
 
     /** 同一章中的每篇说明都使用对应的实物作为图标 */
     private void showLessons(GuideBook.Chapter chapter) {
-        for (int i = 0; i < chapter.size(); i = i + 1) {
-            int index = chapter.start() + i;
+        for (int i = 0; i < chapter.size; i = i + 1) {
+            int index = chapter.start + i;
             var page = book.pages.get(index);
-            BookButton link = bookmark(i, page.text().title, this::showPage, index);
-            link.icon = icon(GuideBook.item(page.lesson().icon));
+            BookButton link = bookmark(i, page.text.title, this::showPage, index);
+            link.icon = icon(GuideBook.item(page.lesson.icon));
             link.selected = index == selected;
         }
     }
@@ -189,9 +189,9 @@ public final class HandbookScreen extends GuideScreenBase {
         int end = Math.min(itemOffset + ROWS, book.items.size());
         for (int i = itemOffset; i < end; i = i + 1) {
             var item = book.items.get(i);
-            BookButton link = bookmark(i - itemOffset, item.icon().getHoverName().getString(), this::item, i);
-            link.icon = icon(item.icon());
-            link.selected = item.page() == selected && item.step() == animation.step;
+            BookButton link = bookmark(i - itemOffset, item.icon.getHoverName().getString(), this::item, i);
+            link.icon = icon(item.icon);
+            link.selected = item.page == selected && item.step == animation.step;
         }
         button(LEFT, FOOTER, 26, 17, "", this::shiftItems, -1).mark = BookButton.Mark.PREVIOUS;
         int right = LEFT + COLUMN - 26;
@@ -200,9 +200,9 @@ public final class HandbookScreen extends GuideScreenBase {
 
     /** 图上方保留操作顺序，下方只显示当前操作对应的说明 */
     private void drawPage(BookCanvas out, GuideBook.Page page) {
-        out.text(page.text().title, PAGE, 35, CONTENT - 87, BLUE);
-        int number = selected - page.chapter().start() + 1;
-        String pageNumber = number + " / " + page.chapter().size();
+        out.text(page.text.title, PAGE, 35, CONTENT - 87, BLUE);
+        int number = selected - page.chapter.start + 1;
+        String pageNumber = number + " / " + page.chapter.size;
         out.center(pageNumber, PAGE + CONTENT - 60, 35, 60, COPPER);
         paragraph(out, current.lead, 49, 42);
         stage(out, current);
@@ -230,8 +230,8 @@ public final class HandbookScreen extends GuideScreenBase {
             var choice = current.choices.get(i);
             int start = i * span / count;
             int end = (i + 1) * span / count;
-            BookButton control = button(PAGE + start, ACTIONS, end - start - 2, 17, choice.label(), this::choose, i);
-            control.selected = choice.active();
+            BookButton control = button(PAGE + start, ACTIONS, end - start - 2, 17, choice.label, this::choose, i);
+            control.selected = choice.active;
         }
     }
 
@@ -334,7 +334,7 @@ public final class HandbookScreen extends GuideScreenBase {
         if (current == null) {
             return title;
         }
-        return Component.literal(book.pages.get(selected).text().title + " " + current.lead + " " + current.explanation);
+        return Component.literal(book.pages.get(selected).text.title + " " + current.lead + " " + current.explanation);
     }
 
     /** 同一件物品只在首次出现在左页时测量，重载资源后重新计算 */
@@ -375,7 +375,7 @@ public final class HandbookScreen extends GuideScreenBase {
     /** 直接跳到选定物品对应的场景 */
     private void item(int index) {
         var entry = book.items.get(index);
-        open(entry.page(), entry.step());
+        open(entry.page, entry.step);
     }
 
     /** 循环浏览物品列表，不改变演示 */
@@ -393,10 +393,10 @@ public final class HandbookScreen extends GuideScreenBase {
     /** 手动选择操作或步骤 */
     private void choose(int index) {
         var choice = current.choices.get(index);
-        if (choice.jump()) {
-            animation.inspect(choice.result());
+        if (choice.jump) {
+            animation.inspect(choice.result);
         } else {
-            animation.change(choice.result());
+            animation.change(choice.result);
         }
     }
 

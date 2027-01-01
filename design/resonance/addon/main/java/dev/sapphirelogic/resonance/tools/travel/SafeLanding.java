@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,7 +25,22 @@ public final class SafeLanding {
                 || !level.getFluidState(feet.above()).isEmpty()) {
             return null;
         }
-        return DismountHelper.findSafeDismountLocation(EntityTypes.PLAYER, level, feet, true);
+        Vec3 point = DismountHelper.findSafeDismountLocation(EntityTypes.PLAYER, level, feet, true);
+        if (point == null || !free(level, point)) {
+            return null;
+        }
+        return point;
+    }
+
+    /** 祭坛、重生点和升降台共用真实玩家碰撞箱，同刻后来的人继续找相邻空位 */
+    public static boolean free(ServerLevel level, Vec3 point) {
+        var bounds = EntityTypes.PLAYER.getDimensions().makeBoundingBox(point);
+        return level.getEntitiesOfClass(Player.class, bounds, SafeLanding::occupiesSpace).isEmpty();
+    }
+
+    /** 旁观者不占位置，已移除的旧连接也不影响重新落地 */
+    private static boolean occupiesSpace(Player player) {
+        return player.isAlive() && !player.isSpectator() && !player.isRemoved();
     }
 
     /** 优先选同一层，传送台附近被封住时才检查周围露天的地面 */
@@ -105,6 +121,6 @@ public final class SafeLanding {
         if (floor.is(Blocks.MAGMA_BLOCK) || floor.is(Blocks.CACTUS) || !floor.getFluidState().isEmpty()) {
             return false;
         }
-        return floor.isFaceSturdy(level, ground, Direction.UP);
+        return floor.isFaceSturdy(level, ground, Direction.UP) && free(level, Vec3.atBottomCenterOf(feet));
     }
 }

@@ -30,7 +30,7 @@ def check_supplies(archive, logic):
         check_member(archive, ISLETS, name)
         check_processor(archive, name, 5, {block: filling})
     for original, variant in (("needle", "needle_crescent"), ("willow", "willow_bloom")):
-        pool = ROOT + "worldgen/template_pool/ruins/" + original + ".json"
+        pool = ROOT + "worldgen/template_pool/" + original + ".json"
         options = json.loads(archive.read(pool))["elements"]
         if len(options) != 2 or options[0]["weight"] != options[1]["weight"]:
             raise ValueError("两种浮岛外观应各占一半 " + original)
@@ -43,11 +43,11 @@ def check_supplies(archive, logic):
 def check_processor(archive, name, interval, expected, index=0, variant=None):
     """读取拼图真正引用的处理器，避免碰到必需箱子或留下原箱的附加数据"""
     base = ROOT + "worldgen/"
-    pool = json.loads(archive.read(base + "template_pool/ruins/" + name + ".json"))
+    pool = json.loads(archive.read(base + "template_pool/" + name + ".json"))
     element = pool["elements"][index]["element"]
     if variant:
         name = variant
-    if element["location"] != "sapphirelogic:ruins/" + name:
+    if element["location"] != "sapphirelogic:" + name:
         raise ValueError("浮岛模板引用有误 " + name)
     if element["processors"] != "sapphirelogic:supplies/" + name:
         raise ValueError("结构没有引用补给规则 " + name)

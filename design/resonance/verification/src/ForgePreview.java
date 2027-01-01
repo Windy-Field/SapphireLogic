@@ -16,7 +16,7 @@ final class ForgePreview implements TrialPlan {
     private final FieldVisit visit;
     private final boolean review;
     private final boolean kiln;
-    private final EntranceCheck entrance = new EntranceCheck(22, "foundry.switch", "foundry.control");
+    private final EntranceCheck entrance = new EntranceCheck(22, "induction_forge");
     private volatile Foundry foundry;
 
     /** 只在独立客户端制作或复查试玩副本 */

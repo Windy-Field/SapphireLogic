@@ -1,0 +1,14 @@
+// 六种游戏版本使用同一份进度定义，文件目录和图标格式按游戏版本生成
+def source = new File(project.viewerRoot, 'design/progress')
+def output = layout.buildDirectory.dir('generated/progress')
+def game = project.minecraft_version.toString()
+def progress = tasks.create('generateProgress', Exec)
+progress.group = 'fabric'
+progress.description = '生成电路进度和中英文说明'
+progress.inputs.files(new File(source, 'tree.py'), new File(source, 'circuits.py'), new File(source, 'export.py'))
+progress.inputs.property('game', game)
+progress.outputs.dir(output)
+progress.commandLine('python', '-B', new File(source, 'export.py'), game, output.get().asFile)
+
+tasks.getByName('processResources').from(progress)
+tasks.getByName('sourcesJar').from(progress)

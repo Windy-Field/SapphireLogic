@@ -43,7 +43,7 @@ final class OutpostTour implements TrialPlan {
     /** 远距离抽样时也从原版定位结果恢复箱位，每座岛都使用相同的检查 */
     static BlockPos inspectNearest(FieldVisit visit, String name, int east, int south) {
         for (Target target : DESTINATIONS) {
-            if (target.name().equals(name)) {
+            if (target.name.equals(name)) {
                 var search = new SiteSearch(visit.level, name);
                 var chunk = search.find(east, south);
                 var stop = new Stop(visit, search, chunk, target);
@@ -86,7 +86,7 @@ final class OutpostTour implements TrialPlan {
         }
         if (time == 0) {
             Target target = DESTINATIONS[index];
-            var search = new SiteSearch(visit.level, target.name());
+            var search = new SiteSearch(visit.level, target.name);
             current = new Stop(visit, search, search.find(0, 0), target);
             visit.command("time of sapphirelogic:resonance set 3200");
         }
@@ -95,7 +95,22 @@ final class OutpostTour implements TrialPlan {
     }
 
     /** 摄影机对准中线，近景可以对准室内柜架 */
-    private record Angle(int x, int y, int z, int aimY, int aimZ) {
+    private static final class Angle {
+        private final int x;
+        private final int y;
+        private final int z;
+        private final int aimY;
+        private final int aimZ;
+
+        /** 用相对建筑中心的机位和镜头高度拍摄同一座地标 */
+        private Angle(int x, int y, int z, int aimY, int aimZ) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.aimY = aimY;
+            this.aimZ = aimZ;
+        }
+
         /** 观察方向由建筑在世界里的实际朝向决定 */
         void show(Stop stop) {
             stop.view(x, y, z, 0, aimY, aimZ);
@@ -103,12 +118,33 @@ final class OutpostTour implements TrialPlan {
     }
 
     /** 每座地标的地坪深度、柜位、填充方块和两处拍摄位置 */
-    private record Target(String name, int depth, int chestX, int chestY, int chestZ, Block filling,
-                          Angle front, Angle detail) {
+    private static final class Target {
+        private final String name;
+        private final int depth;
+        private final int chestX;
+        private final int chestY;
+        private final int chestZ;
+        private final Block filling;
+        private final Angle front;
+        private final Angle detail;
+
         /** 常规地标从相对的两角拍摄 */
         Target(String name, int depth, int chestX, int chestY, int chestZ, Block filling) {
             this(name, depth, chestX, chestY, chestZ, filling, new Angle(19, 14, 32, 6, 0),
                     new Angle(-26, 18, -29, 4, 0));
+        }
+
+        /** 按地标填写地坪深度、补给箱位置、填充方块和全景及细节机位 */
+        private Target(String name, int depth, int chestX, int chestY, int chestZ, Block filling, Angle front,
+                       Angle detail) {
+            this.name = name;
+            this.depth = depth;
+            this.chestX = chestX;
+            this.chestY = chestY;
+            this.chestZ = chestZ;
+            this.filling = filling;
+            this.front = front;
+            this.detail = detail;
         }
     }
 
@@ -118,7 +154,7 @@ final class OutpostTour implements TrialPlan {
 
         /** 进入原版找到的起始区块，保留本次观察对象 */
         Stop(FieldVisit visit, SiteSearch search, ChunkPos chunk, Target target) {
-            super(visit, search, chunk, target.depth());
+            super(visit, search, chunk, target.depth);
             this.target = target;
         }
 
@@ -126,41 +162,41 @@ final class OutpostTour implements TrialPlan {
         @Override
         void inspect(int time) {
             if (time == 0) {
-                target.front().show(this);
+                target.front.show(this);
             }
             if (time == 115) {
                 inspectCache();
-                if (target.name().equals("waystation") || target.name().equals("wind_lookout")) {
+                if (target.name.equals("waystation") || target.name.equals("wind_lookout")) {
                     stairs(8, 1, 2);
                 }
-                if (target.name().equals("wind_lookout")) {
+                if (target.name.equals("wind_lookout")) {
                     climb();
                 }
-                if (target.name().equals("waystation")) {
+                if (target.name.equals("waystation")) {
                     for (int x : new int[]{-4, 4}) {
                         visit.expect(visit.level.getBlockState(at(x, 2, 1)).getBlock() instanceof BedBlock, "驿站缺少床头");
                         visit.expect(visit.level.getBlockState(at(x, 2, 2)).getBlock() instanceof BedBlock, "驿站缺少床尾");
                     }
                 }
-                if (target.name().equals("bell_tower")) {
+                if (target.name.equals("bell_tower")) {
                     stairs(14, 1, 8, -4);
                 }
-                if (target.name().equals("loom_house")) {
+                if (target.name.equals("loom_house")) {
                     stairs(12, 1, 5);
                     stairs(-12, -1, 5);
                 }
-                if (target.name().equals("tide_weir")) {
+                if (target.name.equals("tide_weir")) {
                     piers();
                 }
-                System.out.println("WILD OUTPOST " + target.name() + " " + origin + " " + turn);
-                target.detail().show(this);
+                System.out.println("WILD OUTPOST " + target.name + " " + origin + " " + turn);
+                target.detail.show(this);
             }
         }
 
         /** 返回旋转后的真实箱位，供跨区域抽样时去重 */
         private BlockPos inspectCache() {
-            BlockPos slot = at(target.chestX(), target.chestY(), target.chestZ());
-            CacheCheck.inspect(visit, slot, target.name(), target.filling());
+            BlockPos slot = at(target.chestX, target.chestY, target.chestZ);
+            CacheCheck.inspect(visit, slot, target.name, target.filling);
             return slot;
         }
 

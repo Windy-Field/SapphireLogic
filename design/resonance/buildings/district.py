@@ -1,6 +1,6 @@
 """固定教学聚落与野外生成共用同一批结构，首次抵达后不再重置机关"""
 from pipeline import notices
-from pipeline.arrival import Arrival, PREFIX, function
+from pipeline.arrival import Arrival, PREFIX, function, landing
 from buildings.islets import bloom, crescent
 from buildings.masonry import bridge
 from worldgen.relief import WORLD_ID
@@ -40,9 +40,9 @@ class District:
         if base + high[1] >= 320:
             raise ValueError("建筑超过世界高度")
         corner = f"{east + low[0]} {base + low[1]} {south + low[2]}"
-        self.pack.files["data/sapphirelogic/structure/ruins/" + model.name + ".nbt"] = model.encode()
+        self.pack.files["data/sapphirelogic/structure/" + model.name + ".nbt"] = model.encode()
         fixed = self.supplies.prepare(model, (east, base, south))
-        folder = "ruins/"
+        folder = ""
         if fixed is not model:
             folder = "fixed/"
             self.pack.files["data/sapphirelogic/structure/fixed/" + model.name + ".nbt"] = fixed.encode()
@@ -80,7 +80,7 @@ class District:
         register_island(self.pack, observatory(), 1, 210, 216)
         archipelago.export(self.pack, self.station, DECK)
         self.pack.json("tags/worldgen/structure/signal_sites", {
-            "values": ["sapphirelogic:ruins/outcrop", "sapphirelogic:ruins/needle"]
+            "values": ["sapphirelogic:outcrop", "sapphirelogic:needle"]
         })
         install.station_rewards(self.pack, DECK, self.centers)
         self.write_functions()
@@ -91,10 +91,8 @@ class District:
         station = Arrival(self.pack, "tide_station", "sl_tide_visit", "0 268 22", (-59, -34, 59, 57))
         welcome = [
             "function sapphirelogic:resonance/treasure/tide_station",
-            "tp @s 0.5 269 54.5 180 7",
-            "title @s subtitle " + notices.REPAIR,
-            "title @s title " + notices.STATION,
-            "tellraw @s " + notices.LAND,
+            landing(self.pack, "station", 0.5, 269, 54.5, 180, 7),
+            "title @s actionbar " + notices.REPAIR,
             "schedule function " + PREFIX + "watch 10t replace"
         ]
         self.supplies.finish(self.commands)
@@ -124,7 +122,6 @@ class District:
             off.append("execute if block " + pos + " minecraft:sea_lantern run setblock " + pos + " minecraft:prismarine_bricks")
         on.extend([
             "data modify storage " + STORE + " active set value 1b",
-            "title @a[distance=..90] actionbar " + notices.CONNECTED,
             "playsound minecraft:block.amethyst_block.chime block @a[distance=..60] 0 272 -4 1.6 0.7"
         ])
         off.append("data remove storage " + STORE + " active")

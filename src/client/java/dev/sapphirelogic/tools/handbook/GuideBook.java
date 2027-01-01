@@ -67,7 +67,7 @@ public final class GuideBook {
 
     /** 物品可以直接指向某页里的特定例子 */
     public void index(String item, int page, int step) {
-        if (step < 0 || step >= pages.get(page).lesson().steps) {
+        if (step < 0 || step >= pages.get(page).lesson.steps) {
             throw new IllegalArgumentException("手册物品指向不存在的演示 " + item);
         }
         items.add(new Bookmark(item(item), page, step));
@@ -140,14 +140,46 @@ public final class GuideBook {
     }
 
     /** 目录保留首尾范围，翻页时无需再次遍历整本书 */
-    record Chapter(String title, int start, int size, ItemStack icon) {
+    static final class Chapter {
+        final String title;
+        final int start;
+        final int size;
+        final ItemStack icon;
+
+        /** 记下章节的首个页码和页数，目录只需读取这一段 */
+        Chapter(String title, int start, int size, ItemStack icon) {
+            this.title = title;
+            this.start = start;
+            this.size = size;
+            this.icon = icon;
+        }
     }
 
     /** 页面连接文稿和操作，不包含玩家本次阅读的临时状态 */
-    record Page(Chapter chapter, PageText text, Lesson lesson) {
+    static final class Page {
+        final Chapter chapter;
+        final PageText text;
+        final Lesson lesson;
+
+        /** 让对应章节的文稿和演示始终成对出现 */
+        Page(Chapter chapter, PageText text, Lesson lesson) {
+            this.chapter = chapter;
+            this.text = text;
+            this.lesson = lesson;
+        }
     }
 
     /** 物品索引中的一个例子 */
-    record Bookmark(ItemStack icon, int page, int step) {
+    static final class Bookmark {
+        final ItemStack icon;
+        final int page;
+        final int step;
+
+        /** 在物品目录中点选图标时，直接跳到目标页的指定步骤 */
+        Bookmark(ItemStack icon, int page, int step) {
+            this.icon = icon;
+            this.page = page;
+            this.step = step;
+        }
     }
 }

@@ -51,6 +51,7 @@ generate.description = '生成谐振界的地形、建筑、居民和战利品'
 generate.dependsOn(catalog)
 generate.inputs.dir(catalogDir)
 generate.inputs.file(file('design/common/pixels.py'))
+generate.inputs.files(file('design/progress/tree.py'), file('design/progress/resonance.py'))
 def scripts = fileTree(folder)
 scripts.include('**/*.py')
 generate.inputs.files(scripts)

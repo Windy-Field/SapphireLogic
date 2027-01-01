@@ -477,6 +477,7 @@ final class ForgeBattle implements TrialPlan {
                 }
             }
             visit.expect(entrance != 0 && hits == 60 && lens && knight.isRemoved(), "出场、终点奖励或击败次数错误");
+            visit.checkProgress("copper_knight", true);
             System.out.println("FORGE complete hits=" + hits + " lens=" + lens);
             return true;
         }

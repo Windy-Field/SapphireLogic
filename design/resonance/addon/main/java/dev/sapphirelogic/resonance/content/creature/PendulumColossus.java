@@ -3,7 +3,6 @@ package dev.sapphirelogic.resonance.content.creature;
 import dev.sapphirelogic.resonance.tools.arena.ArenaKind;
 import dev.sapphirelogic.resonance.tools.combat.ChimeAttack;
 import dev.sapphirelogic.resonance.tools.combat.ClockDial;
-import dev.sapphirelogic.resonance.tools.combat.MeleeWindow;
 import dev.sapphirelogic.resonance.tools.creature.Family;
 import dev.sapphirelogic.resonance.tools.creature.ArenaGuardian;
 import net.minecraft.core.UUIDUtil;
@@ -45,7 +44,6 @@ public final class PendulumColossus extends ArenaGuardian {
     static final int RANGE = 23;
     private static final int EMPTY_TICKS = 120;
     public static final int LOCK_COUNT = 3;
-    private static final int VANILLA_HURT_THRESHOLD = 10;
     private static final Family FAMILY = new Family("pendulum_colossus", 2.78F, 4.82F, 3.68F);
     private static final EntityDataAccessor<Integer> PERIOD =
             SynchedEntityData.defineId(PendulumColossus.class, EntityDataSerializers.INT);
@@ -53,7 +51,6 @@ public final class PendulumColossus extends ArenaGuardian {
             SynchedEntityData.defineId(PendulumColossus.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> SAVED_BEAT =
             SynchedEntityData.defineId(PendulumColossus.class, EntityDataSerializers.INT);
-    private final MeleeWindow melee = new MeleeWindow();
     private final ClockSquad squad = new ClockSquad();
     private final ClockDial dial = new ClockDial();
     private final ChimeAttack attack = new ChimeAttack(this);
@@ -144,20 +141,11 @@ public final class PendulumColossus extends ArenaGuardian {
         if (!(source.getEntity() instanceof ServerPlayer player) || source.getDirectEntity() != player || !nearby(player)) {
             return false;
         }
-        long time = level.getGameTime();
-        float available = melee.remaining(time);
-        if (available <= 0 || !Float.isFinite(amount) || amount <= 0) {
+        // 玩家近战全部交给原版结算，保留原来的受伤冷却和同刻重击补差
+        if (!Float.isFinite(amount) || amount <= 0) {
             return false;
         }
-        // 受伤冷却期间原版只补两次攻击的差值，限制实际损失时先把它扣除的部分加回来
-        float allowed = available;
-        if (damageCooldownTime > VANILLA_HURT_THRESHOLD && !source.is(DamageTypeTags.BYPASSES_COOLDOWN)) {
-            allowed = allowed + lastHurt;
-        }
-        float before = getHealth();
-        boolean hit = super.hurtServer(level, source, Math.min(allowed, amount));
-        melee.record(time, before - getHealth());
-        return hit;
+        return super.hurtServer(level, source, amount);
     }
 
     /** 服务器决定每一拍的开始和结束，途中新加入的玩家也能看见同一位置的摆锤 */
@@ -196,8 +184,8 @@ public final class PendulumColossus extends ArenaGuardian {
             rest(level);
             return;
         }
-        List<ServerPlayer> players = level.getPlayers(this::nearby);
-        showHealth(players);
+        List<ServerPlayer> players = audience().members(level);
+        audience().show(players);
         if (players.isEmpty()) {
             if (quiet == 0) {
                 dial.silence(level);
@@ -211,15 +199,15 @@ public final class PendulumColossus extends ArenaGuardian {
         if (quiet > 0) {
             prepare(level);
         }
-        ServerPlayer nearest = closest(players);
+        ServerPlayer nearest = audience().closest(players);
         face(nearest);
         dial.tick(level, elapsed + 1, phaseDuration());
         if (phase() == Phase.WAKE || phase() == Phase.STALLED) {
-            ready(level, nearest);
+            ready(level, nearest, players.size());
         } else if (phase() == Phase.OPEN) {
-            silentBeat(level, nearest);
+            silentBeat(level, nearest, players.size());
         } else {
-            playBeat(level, nearest, players);
+            playBeat(level, players);
         }
     }
 
@@ -235,7 +223,7 @@ public final class PendulumColossus extends ArenaGuardian {
     }
 
     /** 唤醒和停摆结束时从第一拍重新开始，提前亮灯给玩家留出靠近按钮的时间 */
-    private void ready(ServerLevel level, ServerPlayer nearest) {
+    private void ready(ServerLevel level, ServerPlayer nearest, int participants) {
         int duration = phaseDuration();
         if (phase() == Phase.WAKE) {
             opening(level, elapsed);
@@ -245,18 +233,18 @@ public final class PendulumColossus extends ArenaGuardian {
         }
         elapsed = elapsed + 1;
         if (elapsed >= duration) {
-            firstBeat(level);
+            firstBeat(level, participants);
         }
     }
 
     /** 同一次蓄力只读一次生命值，以免半拍换速让玩家错过落锤时机 */
-    private void firstBeat(ServerLevel level) {
+    private void firstBeat(ServerLevel level, int participants) {
         int duration = NORMAL_BEAT;
         if (getHealth() <= getMaxHealth() / 2) {
             duration = FAST_BEAT;
         }
         if (binding().official()) {
-            squad.warn(level, this);
+            squad.warn(level, this, participants);
         }
         entityData.set(PERIOD, duration);
         entityData.set(SAVED_BEAT, 0);
@@ -266,7 +254,7 @@ public final class PendulumColossus extends ArenaGuardian {
     }
 
     /** 按钮接通后必须等存储单元真的写入才挡住攻击，一小节最多存一击 */
-    private void playBeat(ServerLevel level, ServerPlayer nearest, List<ServerPlayer> players) {
+    private void playBeat(ServerLevel level, List<ServerPlayer> players) {
         int number = beatNumber();
         if (dial.capture(level, elapsed)) {
             entityData.set(SAVED_BEAT, number);
@@ -295,7 +283,7 @@ public final class PendulumColossus extends ArenaGuardian {
             change(Phase.CHARGE);
         } else if (phase() == Phase.CHARGE) {
             wave = !blocked;
-            attack.prepare(nearest);
+            attack.prepare(players);
             dial.mark(level, 3);
             change(Phase.AIM);
         } else {
@@ -312,7 +300,7 @@ public final class PendulumColossus extends ArenaGuardian {
     }
 
     /** 第四拍没有钟声。读取仍然有效的 Q 输出，再让复位线清零，防止同一击重复结算 */
-    private void silentBeat(ServerLevel level, ServerPlayer nearest) {
+    private void silentBeat(ServerLevel level, ServerPlayer nearest, int participants) {
         Vec3 lamp = dial.read(level);
         if (lamp != null) {
             attack.rebound(level, lamp, elapsed, period());
@@ -324,7 +312,7 @@ public final class PendulumColossus extends ArenaGuardian {
         dial.silence(level);
         if (lamp == null) {
             dial.start(level, nearest.blockPosition());
-            firstBeat(level);
+            firstBeat(level, participants);
             return;
         }
         attack.interrupt(level, lamp);
@@ -366,9 +354,6 @@ public final class PendulumColossus extends ArenaGuardian {
         output.putBoolean("ClockActive", phase() != Phase.SLEEP);
         output.putInt("ClockLocks", brokenLocks());
         squad.save(output);
-        if (phase() != Phase.SLEEP) {
-            melee.save(output.child("ClockMelee"), level().getGameTime());
-        }
         output.storeNullable("ClockChallenger", UUIDUtil.CODEC, challenger);
     }
 
@@ -377,7 +362,6 @@ public final class PendulumColossus extends ArenaGuardian {
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         challenger = input.read("ClockChallenger", UUIDUtil.CODEC).orElse(null);
-        melee.read(input.childOrEmpty("ClockMelee"));
         squad.read(input);
         int lost = input.getIntOr("ClockLocks", 0);
         entityData.set(LOCKS, Math.clamp(lost, 0, LOCK_COUNT));
@@ -394,7 +378,7 @@ public final class PendulumColossus extends ArenaGuardian {
     public void beginPractice() {
         challenger = null;
         quiet = 0;
-        melee.clear();
+        attack.clear();
         squad.clear();
         entityData.set(LOCKS, 0);
         entityData.set(SAVED_BEAT, 0);
@@ -404,6 +388,7 @@ public final class PendulumColossus extends ArenaGuardian {
     /** 击败后让四个写入台和地面的拍灯一同复位 */
     @Override
     protected void closeArena() {
+        attack.clear();
         if (level() instanceof ServerLevel server) {
             dial.silence(server);
             squad.dismiss(server, this);
@@ -433,7 +418,7 @@ public final class PendulumColossus extends ArenaGuardian {
     private void rest(ServerLevel level) {
         challenger = null;
         quiet = 0;
-        hideHealth();
+        audience().hide();
         if (binding().official()) {
             dial.reset(level, binding().center());
         }
@@ -443,7 +428,7 @@ public final class PendulumColossus extends ArenaGuardian {
         if (binding().official()) {
             squad.dismiss(level, this);
         }
-        melee.clear();
+        attack.clear();
         setHealth(getMaxHealth());
         change(Phase.SLEEP);
     }
@@ -466,14 +451,11 @@ public final class PendulumColossus extends ArenaGuardian {
     }
 
     /** 生存玩家可一起挑战，创造玩家只有亲手唤醒时才会参与演示 */
-    private boolean nearby(ServerPlayer player) {
+    @Override
+    protected boolean inRange(ServerPlayer player) {
         if (player.isCreative() && !player.getUUID().equals(challenger)) {
             return false;
         }
-        if (!player.isAlive() || player.isSpectator() || player.level() != level()) {
-            return false;
-        }
-        return Math.abs(player.getY() - getY()) <= 5 && distanceToSqr(player) <= RANGE * RANGE
-                && binding().permits(player);
+        return Math.abs(player.getY() - getY()) <= 5 && distanceToSqr(player) <= RANGE * RANGE;
     }
 }

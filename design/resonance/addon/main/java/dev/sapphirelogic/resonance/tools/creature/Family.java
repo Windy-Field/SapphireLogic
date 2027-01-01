@@ -1,5 +1,6 @@
 package dev.sapphirelogic.resonance.tools.creature;
 
+import dev.sapphirelogic.resonance.tools.arena.ArenaKind;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -122,6 +123,10 @@ public final class Family {
         builder.eyeHeight(eyeLevel);
         builder.clientTrackingRange(10);
         builder.updateInterval(2);
+        boolean manual = ArenaKind.allowsManual(id);
+        if (!manual) {
+            builder.noSummon();
+        }
         if (!drops) {
             builder.noLootTable();
         }
@@ -131,7 +136,9 @@ public final class Family {
         attributes.add(Attributes.MOVEMENT_SPEED, speed);
         attributes.add(Attributes.STEP_HEIGHT, 1.0);
         FabricDefaultAttributeRegistry.register(type, attributes);
-        SpawnEggs.register(id, type);
+        if (manual) {
+            SpawnEggs.register(id, type);
+        }
         return type;
     }
 

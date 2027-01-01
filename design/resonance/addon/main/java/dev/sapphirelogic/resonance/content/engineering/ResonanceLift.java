@@ -38,9 +38,10 @@ public final class ResonanceLift extends MachineModule {
     public void bind() {
         super.bind();
         LiftCar.register();
+        LiftChoice.register();
     }
 
-    /** 每个站台独立记忆上次选定的目的层 */
+    /** 机头读取接线或搭乘者自己选择的楼层 */
     @Override
     protected MachineEntity createUnit(BlockPos pos, BlockState state) {
         return new LiftStation(pos, state);

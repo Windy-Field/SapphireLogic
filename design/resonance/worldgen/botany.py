@@ -93,11 +93,9 @@ def feature(pack, name, models, count, chance, surface="minecraft:grass_block"):
     """按模板、出现次数和支撑方块筛选落点，旋转方向由原版选择"""
     choices = []
     for model in models:
-        key = "grove/" + model.name
-        pack.files["data/sapphirelogic/structure/" + key + ".nbt"] = model.encode()
-        choices.append({"data": {"id": "sapphirelogic:" + key}, "weight": 1})
-    path = "vale/" + name
-    pack.json("worldgen/feature/" + path, {
+        pack.files["data/sapphirelogic/structure/" + model.name + ".nbt"] = model.encode()
+        choices.append({"data": {"id": "sapphirelogic:" + model.name}, "weight": 1})
+    pack.json("worldgen/feature/" + name, {
         "type": "minecraft:template", "templates": choices,
         "processors": "sapphirelogic:vale/preserve"
     })
@@ -122,7 +120,7 @@ def feature(pack, name, models, count, chance, surface="minecraft:grass_block"):
     ]
     if pack.addon:
         placement.append({"type": "sapphirelogic_resonance:outside_buildings"})
-    pack.json("worldgen/placed_feature/" + path, {"feature": "sapphirelogic:" + path, "placement": placement})
+    pack.json("worldgen/placed_feature/" + name, {"feature": "sapphirelogic:" + name, "placement": placement})
 
 
 def build_groves(pack):

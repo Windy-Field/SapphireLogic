@@ -16,7 +16,19 @@ final class HandbookClicks {
     private String before;
 
     /** 每一项都记录目标、切换后的总步数，以及正文是否应当改变 */
-    private record Press(int x, int y, int steps, boolean change) {
+    private static final class Press {
+        private final int x;
+        private final int y;
+        private final int steps;
+        private final boolean change;
+
+        /** 保存一次点击的屏幕坐标、预期步数和正文是否变化 */
+        private Press(int x, int y, int steps, boolean change) {
+            this.x = x;
+            this.y = y;
+            this.steps = steps;
+            this.change = change;
+        }
     }
 
     /** 从断线开局，再用左栏图标、文字、按钮边缘和物品索引跳转 */
@@ -81,10 +93,10 @@ final class HandbookClicks {
         String text = screen.getNarrationMessage().getString();
         if (index > 0) {
             Press last = presses.get(index - 1);
-            if (last.steps() > 0 && screen.stepCount() != last.steps()) {
+            if (last.steps > 0 && screen.stepCount() != last.steps) {
                 throw new IllegalStateException("手册没有跳到指定页 " + last);
             }
-            if (last.change() && text.equals(before)) {
+            if (last.change && text.equals(before)) {
                 throw new IllegalStateException("手册点击后正文没有变化 " + last);
             }
         }
@@ -93,7 +105,7 @@ final class HandbookClicks {
             return 0;
         }
         Press press = presses.get(index);
-        MouseButtonEvent event = trial.pointer(screen, press.x(), press.y());
+        MouseButtonEvent event = trial.pointer(screen, press.x, press.y);
         if (!event.isLeftMouse() || !screen.mouseClicked(event, false)) {
             throw new IllegalStateException("手册没有接收鼠标左键 " + press);
         }

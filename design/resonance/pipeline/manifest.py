@@ -32,14 +32,15 @@ class Addon:
             "package": "dev.sapphirelogic.resonance.tools.worldgen.mixin",
             "compatibilityLevel": "JAVA_25",
             "mixins": ["ChallengeUseMixin", "ChallengePlacementMixin", "ChallengeExplosionMixin",
-                       "ChallengePistonMixin", "ChallengeFlowMixin", "GuardianSpawnMixin", "GuardianJoinMixin"],
+                       "ChallengePistonMixin", "ChallengeFlowMixin", "GuardianSpawnMixin", "GuardianJoinMixin",
+                       "OldTemplateMixin", "OldFunctionMixin"],
             "injectors": {"defaultRequire": 1}
         })
         pack.write_json("sapphirelogic.guardian_bars.json", {
             "required": True,
             "package": "dev.sapphirelogic.resonance.tools.hud.mixin",
             "compatibilityLevel": "JAVA_25",
-            "client": ["GuardianBarMixin"],
+            "client": ["GuardianBarMixin", "ArenaHintMixin"],
             "injectors": {"defaultRequire": 1}
         })
         pack.write_json("fabric.mod.json", {

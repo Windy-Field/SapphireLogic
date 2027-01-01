@@ -38,7 +38,7 @@ public final class DynamoUnit extends PowerUnit implements ShaftLoads.Load {
         if (paused) {
             direction = 0;
         }
-        rotate(level, shaft.connected() && !shaft.opposed(), direction);
+        rotate(level, shaft.ready(), direction);
     }
 
     /** 空转的电动机不会主动送来功率，储满后其他发电机可用余量 */

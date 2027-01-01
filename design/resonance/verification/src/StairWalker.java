@@ -17,6 +17,7 @@ final class StairWalker {
     private static final int FLAGS = Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS;
     private final ServerPlayer player;
     private final ServerLevel level;
+    private int duration;
     private int lanes;
     private int treads;
     private int failures;
@@ -76,6 +77,12 @@ final class StairWalker {
 
     /** 起步后只施加水平移动和重力，抬脚、碰头、落地均由原版处理 */
     boolean cross(BlockPos start, BlockPos finish, Direction direction) {
+        return cross(start, finish, direction, STRIDE);
+    }
+
+    /** 演练跨站用时可指定每刻的水平位移，台阶与障碍仍交给原版结算 */
+    boolean cross(BlockPos start, BlockPos finish, Direction direction, double stride) {
+        duration = 0;
         Vec3 initial = Vec3.atBottomCenterOf(start);
         player.setPos(initial);
         player.setDeltaMovement(Vec3.ZERO);
@@ -90,10 +97,11 @@ final class StairWalker {
         int maxTicks = distance * 15 + 15;
         for (int tick = 0; tick < maxTicks; tick = tick + 1) {
             double moved = player.position().subtract(initial).horizontalDistance();
-            double speed = Math.min(STRIDE, Math.max(0, distance - moved));
+            double speed = Math.min(stride, Math.max(0, distance - moved));
             double before = moved;
             player.move(MoverType.SELF, new Vec3(direction.getStepX() * speed, vertical, direction.getStepZ() * speed));
             moved = player.position().subtract(initial).horizontalDistance();
+            duration = tick + 1;
             if (moved >= distance - 0.001 && Math.abs(player.getY() - finish.getY()) < 0.01) {
                 return true;
             }
@@ -109,5 +117,10 @@ final class StairWalker {
         }
         System.out.println("STAIR END " + player.position() + " expected=" + finish);
         return false;
+    }
+
+    /** 返回上一段路线实际执行的移动次数 */
+    int ticks() {
+        return duration;
     }
 }

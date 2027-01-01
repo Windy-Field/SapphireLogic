@@ -12,11 +12,50 @@ import java.util.Locale;
 import java.util.OptionalInt;
 
 /** 建筑的选址条件。采样只读取生成器的原始高度，不会提前加载周围区块 */
-public record Plot(Layer layer, int minimum, int maximum, int relief, int margin) {
+public final class Plot {
     public static final Codec<Plot> CODEC = RecordCodecBuilder.create(Plot::definition);
     private static final int LARGE_STEP = 12;
     private static final int SMALL_STEP = 5;
     private static final int LARGE_SIZE = 48;
+    private final Layer layer;
+    private final int minimum;
+    private final int maximum;
+    private final int relief;
+    private final int margin;
+
+    /** 按地标配置设置高度范围、地形起伏上限和边缘留空 */
+    public Plot(Layer layer, int minimum, int maximum, int relief, int margin) {
+        this.layer = layer;
+        this.minimum = minimum;
+        this.maximum = maximum;
+        this.relief = relief;
+        this.margin = margin;
+    }
+
+    /** 告诉存档编码器本地标位于水面、陆地还是天空 */
+    public Layer layer() {
+        return layer;
+    }
+
+    /** 返回允许放置地标的最低高度 */
+    public int minimum() {
+        return minimum;
+    }
+
+    /** 返回允许放置地标的最高高度 */
+    public int maximum() {
+        return maximum;
+    }
+
+    /** 返回地面采样点之间允许的最大高差 */
+    public int relief() {
+        return relief;
+    }
+
+    /** 返回建筑边缘需要留出的范围 */
+    public int margin() {
+        return margin;
+    }
 
     /** 只允许三种已知环境。数据包拼写错误时在加载阶段报告 */
     public enum Layer implements StringRepresentable {

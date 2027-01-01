@@ -17,7 +17,17 @@ public final class PowerBuffer extends SnapshotParticipant<PowerBuffer.Balance> 
     }
 
     /** 一次事务开始前的电量和网口用量 */
-    record Balance(long stored, long tick, long used) {
+    static final class Balance {
+        private final long stored;
+        private final long tick;
+        private final long used;
+
+        /** 同时记下剩余电量、当前游戏刻和网口用量，任何一步失败都能完整回退 */
+        Balance(long stored, long tick, long used) {
+            this.stored = stored;
+            this.tick = tick;
+            this.used = used;
+        }
     }
 
     private final PowerUnit owner;
@@ -90,9 +100,9 @@ public final class PowerBuffer extends SnapshotParticipant<PowerBuffer.Balance> 
     /** 任何一端取消事务时复原全部变化 */
     @Override
     protected void readSnapshot(Balance value) {
-        stored = value.stored();
-        tick = value.tick();
-        used = value.used();
+        stored = value.stored;
+        tick = value.tick;
+        used = value.used;
     }
 
     /** 只有双方提交后才把变化写入区块，试探不会触发比较器 */

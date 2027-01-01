@@ -24,7 +24,10 @@ import net.minecraft.world.phys.Vec3;
 
 /** 独立客户端验收：从主世界的实体机关开始，全程不调用创造模式进村函数 */
 final class DawnTrial implements TrialPlan {
-    private static final int[] SHOTS = {88, 168, 272, 382, 484, 568, 755, 898, 1120, 1330, 1460, 1630, 1820, 1985, 2076, 2234, 2432, 2590, 2695};
+    private static final int[] SHOTS = {
+            88, 168, 272, 382, 484, 568, 755, 898, 1120, 1330,
+            1460, 1630, 1820, 1985, 2076, 2234, 2432, 2590, 2695
+    };
     private static final int WORK_WINDOW = 1500;
     private static final int WALK_HOME = 980;
     private final FarmTrial farm;

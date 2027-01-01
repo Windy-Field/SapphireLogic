@@ -55,7 +55,7 @@ final class TradeVisit implements TrialPlan {
     @Override
     public boolean advance(int elapsed) {
         if (elapsed == 16) {
-            trip.command("function sapphirelogic:resonance/land");
+            trip.command("function sapphirelogic:land");
         }
         if (readyAt == 0) {
             var storage = trip.level.getServer().getCommandStorage();

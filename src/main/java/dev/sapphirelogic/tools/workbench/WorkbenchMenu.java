@@ -1,5 +1,6 @@
 package dev.sapphirelogic.tools.workbench;
 
+import dev.sapphirelogic.tools.progress.CircuitProgress;
 import dev.sapphirelogic.SapphireLogic;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,7 +10,6 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,7 +34,7 @@ public final class WorkbenchMenu extends WorkbenchSlots {
 
     /** 根据当前工作台的配方创建原料槽、成品槽和标准玩家背包 */
     WorkbenchMenu(WorkbenchBlock bench, int id, Inventory inventory, ContainerLevelAccess access) {
-        super(bench.menuType, id);
+        super(bench.menuType, id, inventory);
         this.bench = bench;
         this.access = access;
         for (WorkbenchPlan plan : bench.plans) {
@@ -75,6 +75,7 @@ public final class WorkbenchMenu extends WorkbenchSlots {
     }
 
     /** 原料槽的数量也就是成品槽的下标 */
+    @Override
     public int inputCount() {
         return outputIndex;
     }
@@ -146,13 +147,7 @@ public final class WorkbenchMenu extends WorkbenchSlots {
 
     /** 服务端只接收按钮编号，产物、消耗数量和工作台距离全部重新核对 */
     @Override
-    public boolean clickMenuButton(Player player, int buttonId) {
-        if (!(player instanceof ServerPlayer) || player.containerMenu != this) {
-            return false;
-        }
-        if (player.isSpectator() || !stillValid(player)) {
-            return false;
-        }
+    protected boolean press(Player player, int buttonId) {
         if (buttonId >= fillButton(0)) {
             int target = buttonId - fillButton(0);
             WorkbenchFill fill = new WorkbenchFill(this, target, player);
@@ -161,7 +156,6 @@ public final class WorkbenchMenu extends WorkbenchSlots {
             }
             selected.set(target);
             fillRevision.set(fillRevision.get() + 1);
-            broadcastChanges();
             return true;
         }
         if (buttonId >= SELECT) {
@@ -170,7 +164,6 @@ public final class WorkbenchMenu extends WorkbenchSlots {
                 return false;
             }
             selected.set(index);
-            broadcastChanges();
             return true;
         }
         if (buttonId != ASSEMBLE || !canAssemble()) {
@@ -187,6 +180,7 @@ public final class WorkbenchMenu extends WorkbenchSlots {
             output.grow(1);
             contents.setChanged();
         }
+        CircuitProgress.assembled(player, plan());
         player.level().playSound(null, player.blockPosition(), SoundEvents.SMITHING_TABLE_USE,
                 SoundSource.BLOCKS, SOUND_VOLUME, SOUND_PITCH);
         return true;
@@ -194,43 +188,16 @@ public final class WorkbenchMenu extends WorkbenchSlots {
 
     /** 沿用原版工作台的距离和方块检查 */
     @Override
-    public boolean stillValid(Player player) {
+    protected boolean inReach(Player player) {
         return stillValid(access, player, bench);
-    }
-
-    /** Shift 点击时，玩家背包只向原料区域移动物品 */
-    @Override
-    public ItemStack quickMoveStack(Player player, int index) {
-        if (index < 0 || index >= slots.size()) {
-            return ItemStack.EMPTY;
-        }
-        Slot source = getSlot(index);
-        ItemStack stack = source.getItem();
-        if (stack.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        ItemStack original = stack.copy();
-        boolean moved;
-        if (index <= outputIndex) {
-            moved = moveItemStackTo(stack, outputIndex + 1, slots.size(), true);
-        } else {
-            moved = moveItemStackTo(stack, 0, outputIndex, false);
-        }
-        if (!moved) {
-            return ItemStack.EMPTY;
-        }
-        if (stack.isEmpty()) {
-            source.setByPlayer(ItemStack.EMPTY);
-        } else {
-            source.setChanged();
-        }
-        source.onTake(player, stack);
-        return original;
     }
 
     /** 关闭时返还原料和未领取的成品，背包放不下时由原版处理掉落 */
     @Override
     public void removed(Player player) {
+        if (!owns(player)) {
+            return;
+        }
         super.removed(player);
         if (player instanceof ServerPlayer) {
             clearContainer(player, contents);

@@ -1,9 +1,12 @@
 package dev.sapphirelogic.resonance.check;
 
+import dev.sapphirelogic.resonance.content.engineering.LiftRoute;
+import dev.sapphirelogic.resonance.content.engineering.ResonanceLift;
 import dev.sapphirelogic.resonance.content.engineering.WaterWheel;
 import dev.sapphirelogic.resonance.tools.content.ValleyBlocks;
 import dev.sapphirelogic.resonance.tools.engineering.MachineBlock;
 import dev.sapphirelogic.resonance.tools.engineering.MachineEntity;
+import dev.sapphirelogic.resonance.tools.engineering.StructurePattern;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -23,7 +27,7 @@ final class WorksYard {
     final ServerLevel level;
     final Player player;
 
-    /** 取得本次隔离游戏的唯一玩家 */
+    /** 取得本机玩家，其他测试玩家按需要单独加入 */
     WorksYard(MinecraftServer server) {
         visit = new FieldVisit(server, false);
         level = visit.level;
@@ -43,6 +47,28 @@ final class WorksYard {
         visit.command("fill -12 160 -12 12 160 12 minecraft:spruce_planks");
         visit.command("fill -12 160 -8 12 160 -8 minecraft:waxed_cut_copper");
         visit.command("fill -12 160 5 12 160 5 minecraft:waxed_cut_copper");
+    }
+
+    /** 站台前缘朝着外部井道，正中方块下放一块紫水晶 */
+    void lift(BlockPos station, Direction facing) {
+        for (int back = 0; back <= 4; back = back + 1) {
+            for (int right = -2; right <= 2; right = right + 1) {
+                boolean side = Math.abs(right) == 2;
+                boolean end = back == 0 || back == 4;
+                Block tile = AltarFixture.state("minecraft:light_blue_stained_glass").getBlock();
+                if (side && end) {
+                    tile = AltarFixture.state("minecraft:cut_copper").getBlock();
+                } else if (side || end) {
+                    tile = Blocks.SMOOTH_STONE;
+                }
+                BlockPos point = StructurePattern.at(station, facing, right, 0, back);
+                level.setBlockAndUpdate(point, tile.defaultBlockState());
+            }
+        }
+        BlockPos base = StructurePattern.at(station, facing, 0, -1, 2);
+        level.setBlockAndUpdate(base, Blocks.AMETHYST_BLOCK.defaultBlockState());
+        machine(station, ResonanceLift.ID, facing);
+        visit.expect(LiftRoute.complete(visit.level, station, facing), "站台旋转失败 " + facing);
     }
 
     /** 传动和发电试验都使用同一段空水道，水源由各自的试验放置 */
@@ -65,17 +91,22 @@ final class WorksYard {
 
     /** 模拟手持物品或空手使用方块，沿用实际交互回调 */
     void click(BlockPos pos, ItemStack stack, boolean shift) {
+        click(player, pos, stack, shift);
+    }
+
+    /** 指定本次操作者，每次按键只改动他手里的物品 */
+    void click(Player actor, BlockPos pos, ItemStack stack, boolean shift) {
         var hand = InteractionHand.MAIN_HAND;
         var state = level.getBlockState(pos);
         var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
-        player.setItemInHand(hand, stack);
-        player.setShiftKeyDown(shift);
+        actor.setItemInHand(hand, stack);
+        actor.setShiftKeyDown(shift);
         if (stack.isEmpty()) {
-            state.useWithoutItem(level, player, hit);
+            state.useWithoutItem(level, actor, hit);
         } else {
-            state.useItemOn(stack, level, player, hand, hit);
+            state.useItemOn(stack, level, actor, hand, hit);
         }
-        player.setShiftKeyDown(false);
+        actor.setShiftKeyDown(false);
     }
 
     /** 取得安装包实际登记的材料 */

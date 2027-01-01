@@ -52,7 +52,7 @@ final class SupplyTour implements TrialPlan {
     @Override
     public boolean advance(int tick) {
         if (tick == 15) {
-            visit.command("function sapphirelogic:resonance/land");
+            visit.command("function sapphirelogic:land");
             stage = 1;
         }
         if (tick > 800) {
@@ -65,7 +65,7 @@ final class SupplyTour implements TrialPlan {
             sample("sky_dock", Blocks.SPRUCE_PLANKS, 0.2);
             sample("tide_station", Blocks.DARK_PRISMARINE, 0.2);
             verifyReturn("echo_vale", frame, -23, 49, -24, 26, -4, 9);
-            visit.command("function sapphirelogic:resonance/enter");
+            visit.command("function sapphirelogic:enter");
             stage = 2;
         }
         if (stage == 2 && ready("tide_station")) {

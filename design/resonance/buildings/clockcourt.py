@@ -1,23 +1,19 @@
-"""钟庭的地面表盘、四角存储电路和入口指引"""
+"""钟庭的地面表盘和四角存储电路"""
 import math
 
 from buildings import clockhand, clocktower
 from buildings.approach import approach
 from buildings.clocktower import towers, galleries, clock
 from buildings.masonry import COPPER, DUST, GREEN, LAMP, LEVER, LIGHT, TEAL, TRIM
-from buildings.names import STRUCTURE_NAMES
 from pipeline.inhabitants import Occupant
-from pipeline.inscriptions import lettering
 from pipeline.manifest import NAMESPACE
 from pipeline.structure import Structure
-from pipeline.world_text import SIGNS
 
 GROUND = -1
 FLOOR = 1
 RADIUS = 24
 STATION = 9
 MARK_RADIUS = 6
-SIGN_ROW = 18
 PULSE = "sapphirelogic:sapphire_button[face=floor,facing=north,powered=false]"
 RESET = "sapphirelogic:sapphire_lever[face=floor,facing=north,powered=true]"
 COVERED = DUST + "[covered=true]"
@@ -25,7 +21,6 @@ PAVING = "polished_tuff"
 EDGE = "deepslate_tiles"
 BAND = "waxed_weathered_cut_copper"
 CAP = "waxed_chiseled_copper"
-PILLAR = "chiseled_tuff_bricks"
 BIOMES = ["sapphirelogic:chime_ridges", "sapphirelogic:verdigris_flats", "sapphirelogic:copper_braids"]
 # 当人面向南时，左手朝东。其余三座照着第一座旋转，不做镜像，以免翻转时钟口
 FACINGS = ("south", "west", "north", "east")
@@ -42,7 +37,6 @@ def court():
     for turn, facing in enumerate(FACINGS):
         station(site, turn, facing)
         beat_lights(site, turn)
-    inscriptions(site)
     site.occupants.append(Occupant(NAMESPACE + ":pendulum_colossus", (0.5, FLOOR + 1, 0.5)))
     clockhand.assemble(site, clocktower.CLOCK_HEIGHT, clocktower.CLOCK_ROW)
     return site
@@ -157,23 +151,3 @@ def beat_lights(site, turn):
         x, z = rotate(-index, MARK_RADIUS, turn)
         site.put(x, FLOOR - 1, z, LEVER)
         site.put(x, FLOOR, z, LAMP)
-
-
-def inscriptions(site):
-    """不挡住正门台阶，进场时能读完敲钟和存招的方法"""
-    wake = SIGNS.lines("court.wake", [
-        STRUCTURE_NAMES["clock_court"],
-        ("手持紫水晶碎片", "Use an amethyst"),
-        ("右键钟摆巨像开战", "shard on the"),
-        ("和平难度无法唤醒", "colossus to fight")
-    ])
-    counter = SIGNS.lines("court.lamp", [
-        ("三声钟响", "Three chimes"),
-        ("在亮灯的一角", "At a lit corner"),
-        ("按金座上的按钮", "press the button"),
-        ("第四拍回击", "Counter on four")
-    ])
-    for column, lines in ((-4, wake), (4, counter)):
-        site.pillar(column, SIGN_ROW, GROUND, 2, PILLAR)
-        site.put(column, 3, SIGN_ROW, "dark_oak_sign[rotation=0]")
-        lettering(site, (column, 3, SIGN_ROW), lines, "yellow")

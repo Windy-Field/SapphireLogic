@@ -47,14 +47,16 @@ public final class ResonanceGuide implements GuideModule {
                 new Lesson("memory_cell", 5, TideStation::program),
                 new Lesson(ID + "beacon_ray_spawn_egg", 4, 72, ClockGuide::dock),
                 new Lesson(ID + "pendulum_colossus_spawn_egg", ClockGuide.STEPS, ClockGuide.DURATION, ClockGuide::court),
-                new Lesson(ID + "copper_knight_spawn_egg", ForgeGuide.STEPS, ForgeGuide.DURATION, ForgeGuide::show)));
+                new Lesson(ID + "copper_knight_spawn_egg", ForgeGuide.STEPS, ForgeGuide.DURATION, ForgeGuide::show),
+                new Lesson("minecraft:name_tag", ListenerGuide.STEPS, ListenerGuide.DURATION, ListenerGuide::show)));
         materials(book, first);
         eggs(book, first + 3, Travel.MERCHANTS);
         eggs(book, first + 6, Wildlife.ANIMALS);
         eggs(book, first + 7, Wildlife.ENEMIES);
-        book.index(ID + "beacon_ray_spawn_egg", book.pageCount() - 3, 0);
-        book.index(ID + "pendulum_colossus_spawn_egg", book.pageCount() - 2, 0);
-        book.index(ID + "copper_knight_spawn_egg", book.pageCount() - 1, 0);
+        book.index(ID + "beacon_ray_spawn_egg", book.pageCount() - 4, 0);
+        book.index(ID + "pendulum_colossus_spawn_egg", book.pageCount() - 3, 0);
+        book.index(ID + "copper_knight_spawn_egg", book.pageCount() - 2, 0);
+        book.index("minecraft:name_tag", book.pageCount() - 1, 0);
     }
 
     /** 每种材料指向第一次需要它的场景或对应产物 */

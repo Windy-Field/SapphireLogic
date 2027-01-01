@@ -26,7 +26,10 @@ public final class GameBridge {
     /** 空白模板用于启动测试，真实电路在单独的测试区构建 */
     @GameTest(maxTicks = 12000)
     public void signals(GameTestHelper game) {
-        game.onEachTick(new Experiment(game));
+        Experiment experiment = new Experiment(game);
+        ProgressCheck progress = new ProgressCheck(game);
+        progress.verify(game);
+        game.onEachTick(experiment);
     }
 
     /** 触电验证只用原版牛和铁傀儡，避免测试世界依赖附加模组 */

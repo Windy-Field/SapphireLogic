@@ -60,7 +60,7 @@ abstract class ReaderBody extends BaseEntityBlock implements WirePort {
     protected InteractionResult open(Level level, BlockPos pos, Player player) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ReaderEntity reader) {
             if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty() && !player.isSpectator()) {
-                reader.press(ReaderMenu.PLAY);
+                reader.press(ReaderMenu.PLAY, player);
             } else {
                 player.openMenu(reader);
             }

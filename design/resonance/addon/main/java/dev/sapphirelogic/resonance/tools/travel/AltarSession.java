@@ -8,21 +8,21 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.UUID;
 
 /** 同一祭坛只启动一台时钟和一组粒子，每名玩家分别累计四个周期 */
 public final class AltarSession {
     private static final int REQUIRED_BEATS = 4;
     private static final int MIN_STEP_TICKS = 5;
+    private static final int PROGRESS_INTERVAL = 20;
     private final ServerLevel level;
     private final BlockPos center;
     private final BlockPos clockPos;
     private final CrystalClock clock;
     private final boolean automatic;
-    private final Map<UUID, Charge> visitors = new HashMap<>();
+    private final Map<ServerPlayer, Charge> visitors = new IdentityHashMap<>();
     private boolean high;
     private long lastChime = Long.MIN_VALUE;
     private int displayed = AltarLight.STOP;
@@ -43,13 +43,13 @@ public final class AltarSession {
 
     /** 后来的玩家从自己的第一拍开始，不能跳过前面几拍 */
     public void enter(ServerPlayer player) {
-        visitors.put(player.getUUID(), new Charge());
+        visitors.put(player, new Charge());
         AltarEffects.progress(player, 0, REQUIRED_BEATS);
     }
 
     /** 创造模式改用回程命令时，退出自己的蓄能，不打断同伴 */
     public void leave(ServerPlayer player) {
-        visitors.remove(player.getUUID());
+        visitors.remove(player);
     }
 
     /** 仅在有参与者时检查结构并读取真实上升沿，返回是否还需要继续更新 */
@@ -62,11 +62,12 @@ public final class AltarSession {
             high = powered;
         }
         int strongest = 0;
-        Iterator<Map.Entry<UUID, Charge>> iterator = visitors.entrySet().iterator();
+        Iterator<Map.Entry<ServerPlayer, Charge>> iterator = visitors.entrySet().iterator();
         while (iterator.hasNext()) {
-            Map.Entry<UUID, Charge> entry = iterator.next();
-            ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-            if (player == null) {
+            Map.Entry<ServerPlayer, Charge> entry = iterator.next();
+            ServerPlayer player = entry.getKey();
+            // 重连后账号相同，实体已经换了，不能把旧的四拍进度直接交过去
+            if (player.hasDisconnected() || player.isRemoved() || server.getPlayerList().getPlayer(player.getUUID()) != player) {
                 iterator.remove();
             } else if (!intact || player.level() != level || !AltarPattern.standing(player, center)) {
                 AltarEffects.tell(player, "cancelled");
@@ -123,7 +124,7 @@ public final class AltarSession {
                 return trip.finished(server, player);
             }
             ticksSinceBeat = ticksSinceBeat + 1;
-            if (ticksSinceBeat % 20 == 0) {
+            if (ticksSinceBeat % PROGRESS_INTERVAL == 0) {
                 AltarEffects.progress(player, beats, REQUIRED_BEATS);
             }
             if (!pulse || ticksSinceBeat < MIN_STEP_TICKS) {

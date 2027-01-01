@@ -184,9 +184,11 @@ final class ArenaTrial implements TrialPlan {
             visit.expect(boss.phase() == Phase.WAKE && player.getOffhandItem().getCount() == 1, "副手碎片不能开战");
             boss.setHealth(1);
             boss.hurtServer(level, player.damageSources().playerAttack(player), 2);
+            visit.checkProgress("pendulum_colossus", true);
             visit.expect("won".equals(record.state()), "正常击杀没有结算");
         } else {
             original.hurtServer(level, original.damageSources().genericKill(), Float.MAX_VALUE);
+            visit.checkProgress("copper_knight", false);
             visit.expect("removed".equals(record.state()), "管理员清除被算作正常击败");
             visit.expect(!original.shouldDropExperience(), "清除仍能提供经验");
         }
@@ -197,6 +199,11 @@ final class ArenaTrial implements TrialPlan {
 
     /** 根据方块被点击的面计算命中点，走实际玩家交互路径 */
     private void rejectEgg(ArenaKind kind, BlockPos pos, Direction face) {
+        if (kind.naturalOnly) {
+            var id = Identifier.parse(kind.guardian + "_spawn_egg");
+            visit.expect(!BuiltInRegistries.ITEM.containsKey(id), "自然守卫不应注册刷怪蛋");
+            return;
+        }
         ItemStack stack = egg(kind);
         var player = visit.player;
         Vec3 point = Vec3.atCenterOf(pos).relative(face, 0.5);

@@ -8,6 +8,7 @@ from zipfile import ZipFile
 from archive_checks import CHINESE_TEXT, check_languages, item_name, read_json, require
 from basic_checks import check_basics
 from wire_checks import check_insulation
+from progress_checks import check_circuits, check_resonance
 
 LICENSE = Path(__file__).resolve().parents[1] / "LICENSE"
 RESONANCE = "sapphirelogic_resonance"
@@ -17,7 +18,7 @@ RESOURCE = "data/" + RESONANCE + "/"
 METADATA = "fabric.mod.json"
 GEM = "sapphirelogic:sapphire"
 DIMENSION = "data/sapphirelogic/dimension/resonance.json"
-SANCTUM = "data/sapphirelogic/worldgen/structure/ruins/resonance_sanctum.json"
+SANCTUM = "data/sapphirelogic/worldgen/structure/resonance_sanctum.json"
 CORE = RESONANCE + ":resonance_core"
 FRAGMENT = RESONANCE + ":core_fragment"
 
@@ -119,7 +120,7 @@ def check_handbook(archive, info, suffix, languages):
 def check_addon_entries(addon, inner):
     """开发客户端和正式组合版共用这道检查，缺失类时在启动之前指出具体入口"""
     check_plugin_entries(addon, inner, ("sapphirelogic:viewer", "sapphirelogic:jade_client", "sapphirelogic:handbook"))
-    check_volume(addon, ASSETS, 26)
+    check_volume(addon, ASSETS, 27)
 
 
 def check_challenges(addon, inner, languages):
@@ -129,9 +130,11 @@ def check_challenges(addon, inner, languages):
     bars = "sapphirelogic.guardian_bars.json"
     require(bars in inner["mixins"], "守卫血条没有在组合版登记")
     display = read_json(addon, bars)
-    require(display.get("client") == ["GuardianBarMixin"] and not display.get("mixins"), "血条只能在客户端加载")
-    bar_class = display["package"].replace(".", "/") + "/GuardianBarMixin.class"
-    require(bar_class in addon.namelist(), "缺少血条分段的客户端实现")
+    overlays = ["GuardianBarMixin", "ArenaHintMixin"]
+    require(display.get("client") == overlays and not display.get("mixins"), "守卫血条与开战说明只能在客户端加载")
+    for mixin in overlays:
+        path = display["package"].replace(".", "/") + "/" + mixin + ".class"
+        require(path in addon.namelist(), "缺少守卫界面 " + mixin)
     guard = read_json(addon, config)
     guards = (
         "ChallengeUseMixin", "ChallengePlacementMixin", "ChallengePistonMixin", "ChallengeExplosionMixin", "ChallengeFlowMixin",
@@ -142,12 +145,12 @@ def check_challenges(addon, inner, languages):
         location = guard["package"].replace(".", "/") + "/" + mixin + ".class"
         require(location in addon.namelist(), "挑战区保护缺少实现 " + location)
     for name in ("clock_court", "induction_forge", "induction_forge_vault",
-                 "induction_forge_timed", "induction_forge_vault_timed"):
-        require(addon.read("data/sapphirelogic/structure/ruins/" + name + ".nbt"), "缺少地标 " + name)
-    for name in ("clockwork", "clockwork_open"):
+                 "induction_forge_timed", "induction_forge_vault_timed", "last_station"):
+        require(addon.read("data/sapphirelogic/structure/" + name + ".nbt"), "缺少地标 " + name)
+    for name in ("clockwork", "clockwork_open", "listener", "listener_open", "listener_lights"):
         require(addon.read(ASSETS + "textures/entity/" + name + ".png"), "守卫缺少铜甲材质 " + name)
     for words in languages.values():
-        for name in ("beacon_ray", "clockwork_soldier", "pendulum_colossus", "copper_knight"):
+        for name in ("beacon_ray", "clockwork_soldier", "pendulum_colossus", "copper_knight", "listener"):
             require(words.get("entity." + RESONANCE + "." + name), "生物缺少名称 " + name)
 
 
@@ -202,7 +205,7 @@ def check_passage(addon):
     files = set(addon.namelist())
     ruins = read_json(addon, SANCTUM)
     require(ruins.get("dimension") == "minecraft:overworld", "共鸣遗迹必须生成在主世界")
-    require("data/sapphirelogic/structure/resonance/return_altar.nbt" in files, "组合版缺少回程祭坛")
+    require("data/sapphirelogic/structure/return_altar.nbt" in files, "组合版缺少回程祭坛")
     corners = read_json(addon, RESOURCE + "tags/block/altar_corners.json")
     require(len(corners["values"]) == 8, "切制铜块的氧化或涂蜡状态有遗漏")
     for name in ("resonance_core", "core_fragment"):
@@ -260,6 +263,7 @@ def check_combined(archive, info, version, game):
         check_addon_entries(addon, inner)
         languages = check_languages(addon, ASSETS)
         check_challenges(addon, inner, languages)
+        check_resonance(addon, languages)
         for labels in languages.values():
             for station in ("stone_mill", "resonance_kiln"):
                 title = labels.get("emi.category.sapphirelogic." + station)
@@ -304,6 +308,7 @@ def check_edition(path, edition, version, game):
         check_handbook(archive, info, suffix, languages)
         check_reader(archive, suffix, game)
         check_memory(archive, suffix, languages)
+        check_circuits(archive, suffix, game)
         check_basics(archive, suffix, game, languages)
         check_insulation(archive, suffix, game, languages)
         check_survival(archive, suffix)

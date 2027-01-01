@@ -11,13 +11,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
-/** 拍摄自然生成的钟庭，最后把玩家留在入口，读档时核对物品、巨像和入口标牌 */
+/** 拍摄自然生成的钟庭，最后把玩家留在入口，读档时核对物品、巨像和开战小字 */
 final class ClockPreview implements TrialPlan {
     private static final int[] SHOTS = {110, 168, 218, 268, 328, 393, 449, 502, 564, 607};
     private final FieldVisit visit;
     private final boolean review;
     private volatile Court court;
-    private final EntranceCheck entrance = new EntranceCheck(18, "court.wake", "court.lamp");
+    private final EntranceCheck entrance = new EntranceCheck(18, "clock_court");
 
     /** 试玩档和读档副本分别在独立目录运行 */
     ClockPreview(MinecraftServer server, boolean review) {

@@ -10,6 +10,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -32,7 +33,8 @@ public final class ChimeAttack {
     private static final DustParticleOptions CYAN = new DustParticleOptions(0x49F7FF, 1.2F);
     private final Mob source;
     private final Set<UUID> passed = new HashSet<>();
-    private Vec3 target;
+    private final TargetRotation rotation = new TargetRotation();
+    private final List<Vec3> targets = new ArrayList<>();
 
     /** 每座守卫各自记录落点和已经越过波纹的玩家 */
     public ChimeAttack(Mob source) {
@@ -40,9 +42,19 @@ public final class ChimeAttack {
     }
 
     /** 第二拍落下后锁定第三拍的落点，玩家走开后光圈留在原地 */
-    public void prepare(ServerPlayer player) {
+    public void prepare(List<ServerPlayer> players) {
         passed.clear();
-        target = player.position();
+        targets.clear();
+        for (ServerPlayer player : rotation.select(players)) {
+            targets.add(player.position());
+        }
+    }
+
+    /** 战斗重开时清掉之前的波纹、落点和选人顺序 */
+    public void clear() {
+        passed.clear();
+        targets.clear();
+        rotation.clear();
     }
 
     /** 青线、金环和紫圈分别提前一拍标出三种攻击。已存入电路的那一招不再预警 */
@@ -54,10 +66,12 @@ public final class ChimeAttack {
             drawLine(level, slope, false);
         } else if (phase == Clockwork.Phase.CHARGE) {
             circle(level, source.position(), 3.3, AMBER, 32);
-        } else if (target != null) {
-            circle(level, target, STRIKE_RADIUS, VIOLET, 26);
-            // 中心标记贴着地面，避免上升的药水粒子挡住第一人称视野
-            level.sendParticles(VIOLET, target.x, target.y + 0.12, target.z, 3, 0.15, 0.02, 0.15, 0);
+        } else {
+            for (Vec3 target : targets) {
+                circle(level, target, STRIKE_RADIUS, VIOLET, 26);
+                // 中心标记贴着地面，避免上升的药水粒子挡住第一人称视野
+                level.sendParticles(VIOLET, target.x, target.y + 0.12, target.z, 3, 0.15, 0.02, 0.15, 0);
+            }
         }
     }
 
@@ -125,18 +139,32 @@ public final class ChimeAttack {
 
     /** 紫色标记只伤到仍站在光圈里的玩家，命中时不召唤闪电或破坏地面 */
     public void strike(ServerLevel level, List<ServerPlayer> players) {
-        if (target == null) {
+        if (targets.isEmpty()) {
             return;
         }
         source.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.3F, 0.75F);
-        circle(level, target, STRIKE_RADIUS, VIOLET, 42);
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.x, target.y + 0.4, target.z, 48, 0.8, 0.6, 0.8, 0.13);
+        for (Vec3 target : targets) {
+            circle(level, target, STRIKE_RADIUS, VIOLET, 42);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.x, target.y + 0.4, target.z, 48, 0.8, 0.6, 0.8, 0.13);
+        }
+        // 先按玩家遍历，同一人踩到几个重叠的紫圈也只受一次落锤伤害
         for (ServerPlayer player : players) {
-            Vec3 delta = player.position().subtract(target);
-            if (Math.abs(delta.y) <= 2 && delta.horizontalDistance() <= STRIKE_RADIUS && clear(level, player)) {
+            if (inStrike(player) && clear(level, player)) {
                 player.hurtServer(level, source.damageSources().mobAttack(source), STRIKE_DAMAGE);
             }
         }
+        targets.clear();
+    }
+
+    /** 只在落锤时读取实际位置，锁定后可以横移离开危险区 */
+    private boolean inStrike(ServerPlayer player) {
+        for (Vec3 target : targets) {
+            Vec3 delta = player.position().subtract(target);
+            if (Math.abs(delta.y) <= 2 && delta.horizontalDistance() <= STRIKE_RADIUS) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 空拍中让一簇蓝光从输出灯飞向摆锤，玩家能顺着光看清回击来自哪一台 */

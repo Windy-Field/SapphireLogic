@@ -309,7 +309,20 @@ public final class BoardRouter {
     }
 
     /** 相同代价下优先选择离目标更近的一步，最后按坐标消除顺序差异 */
-    private record Step(int position, int side, int cost, int estimate) implements Comparable<Step> {
+    private static final class Step implements Comparable<Step> {
+        private final int position;
+        private final int side;
+        private final int cost;
+        private final int estimate;
+
+        /** 给候选格保存进入方向、已经付出的代价和预计总长度 */
+        private Step(int position, int side, int cost, int estimate) {
+            this.position = position;
+            this.side = side;
+            this.cost = cost;
+            this.estimate = estimate;
+        }
+
         /** 比较待检查的格子，优先取出预计总长度最短的一格 */
         @Override
         public int compareTo(Step other) {

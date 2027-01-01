@@ -42,7 +42,6 @@ def register_structure(pack, model, grid, plot, biomes=None, weight=1, extent=64
     # 更换带地下室的新图纸时，定位命令、群系和存档里的结构名不变
     if registry_name is None:
         registry_name = model.name
-    name = "ruins/" + registry_name
     key = ROOT + registry_name
     element = {
         "element_type": "minecraft:single_pool_element",
@@ -61,8 +60,8 @@ def register_structure(pack, model, grid, plot, biomes=None, weight=1, extent=64
         choice["location"] = ROOT + version.name
         choice["processors"] = processors(pack, version)
         pool["elements"].append({"element": choice, "weight": 1})
-        pack.files["data/sapphirelogic/structure/ruins/" + version.name + ".nbt"] = version.encode(extent)
-    pack.json("worldgen/template_pool/" + name, pool)
+        pack.files["data/sapphirelogic/structure/" + version.name + ".nbt"] = version.encode(extent)
+    pack.json("worldgen/template_pool/" + registry_name, pool)
     if biomes is None:
         biomes = []
         for region in REGIONS:
@@ -78,10 +77,10 @@ def register_structure(pack, model, grid, plot, biomes=None, weight=1, extent=64
     if dimension:
         entry["dimension"] = dimension
     plot.apply(pack, entry, lower, extent)
-    pack.files["data/sapphirelogic/structure/ruins/" + model.name + ".nbt"] = model.encode(extent)
-    pack.json("worldgen/structure/" + name, entry)
+    pack.files["data/sapphirelogic/structure/" + model.name + ".nbt"] = model.encode(extent)
+    pack.json("worldgen/structure/" + registry_name, entry)
     grid.include(registry_name, weight)
-    # 独立数据包没有附加模组的语言表，未命名的小岛也沿用原来的显示方式
-    if pack.addon and registry_name in STRUCTURE_NAMES:
+    # 为所有可定位的建筑提供双语名称，独立预览包没有语言表
+    if pack.addon:
         chinese, english = STRUCTURE_NAMES[registry_name]
-        pack.addon.text("structure.sapphirelogic.ruins." + registry_name, chinese, english)
+        pack.addon.text("structure.sapphirelogic." + registry_name, chinese, english)

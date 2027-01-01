@@ -27,11 +27,11 @@ public final class WheelHub extends MachineEntity {
         var result = channel.measure(level, worldPosition, front());
         int previous = stage();
         braking = commanded(level);
-        int direction = result.direction();
+        int direction = result.direction;
         if (braking) {
             direction = 0;
         }
-        drive(level, result.clear(), direction);
+        drive(level, result.clear, direction);
         if (previous != stage()) {
             Transmission.changed(level, worldPosition, front().getAxis());
         }

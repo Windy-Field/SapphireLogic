@@ -5,6 +5,9 @@ import sys
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from progress import resonance
+from pipeline.project import MINECRAFT
 from pipeline.arrival import departure
 from creatures.coat import materials
 from buildings.district import District
@@ -106,6 +109,7 @@ def generate(pack):
     if pack.addon:
         for group in (SIGNS, STORIES, NOTICES):
             group.register(pack.addon)
+        resonance.register(pack, MINECRAFT)
         pack.addon.write(pack)
     pack.export()
 

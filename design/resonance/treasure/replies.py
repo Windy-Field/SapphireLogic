@@ -61,7 +61,7 @@ def reply(pack):
         lines.append(f"execute if entity @s[y_rotation={yaw}] run setblock {box} {block}{metadata} keep")
     lines.append(f"execute unless block {box} {material} run return fail")
     lines.append("tag @s add " + OPENED)
-    lines.append("tellraw @a[distance=..75] " + notices.CLICK)
+    lines.append("title @a[distance=..75] actionbar " + notices.CLICK)
     function(pack, "station/reply", lines)
 
 

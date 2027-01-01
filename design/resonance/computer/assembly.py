@@ -16,7 +16,7 @@ from computer.routing import Router, WEST, NORTH, EAST, SOUTH
 from computer.symmetry import inspect_front
 from computer.testbench import Bench
 from pipeline import notices
-from pipeline.arrival import Arrival
+from pipeline.arrival import Arrival, landing
 from pipeline.structure import Structure
 from pipeline.tiles import write_tiles
 from worldgen.courts import register_court
@@ -176,8 +176,8 @@ def export_machine(pack):
     # 已经建好的旧教学站只有上层，不能把玩家送到尚不存在的下层看台
     floor = "block 256 253 43 minecraft:spruce_planks"
     visit.write("computer", "256.5 294 0.5 0 20", [
-        "execute if " + floor + " run tp @s 256.5 254 43.5 180 8",
-        "execute unless " + floor + " run tp @s 256.5 265 43.5 180 -8",
+        "execute if " + floor + " run " + landing(pack, "lower", 256.5, 254, 43.5, 180, 8),
+        "execute unless " + floor + " run " + landing(pack, "upper", 256.5, 265, 43.5, 180, -8),
         "title @s title " + notices.COURT,
         "execute if " + floor + " run tellraw @s " + notices.ARITHMETIC,
         "execute unless " + floor + " run tellraw @s " + notices.ORIGINAL

@@ -39,11 +39,17 @@ final class WheelChannel {
     }
 
     /** 空间被占用和没有净水流需要不同的提示 */
-    record Flow(boolean clear, int direction) {
-        private static final Flow BLOCKED = new Flow(false, 0);
-        private static final Flow STILL = new Flow(true, 0);
-        private static final Flow FORWARD = new Flow(true, 1);
-        private static final Flow BACKWARD = new Flow(true, -1);
+    enum Flow {
+        BLOCKED(false, 0), STILL(true, 0), FORWARD(true, 1), BACKWARD(true, -1);
+
+        final boolean clear;
+        final int direction;
+
+        /** 空间被挡住时轮子也会停，但提示要和水流抵消区分开 */
+        Flow(boolean clear, int direction) {
+            this.clear = clear;
+            this.direction = direction;
+        }
     }
 
     /** 同一竖列只查询一次已加载区块，空气格不再额外读取流体 */

@@ -73,7 +73,7 @@ final class CalculatorTrial implements TrialPlan {
     @Override
     public boolean advance(int tick) {
         if (tick == 18 && !reviewing) {
-            visit.command("function sapphirelogic:resonance/computer");
+            visit.command("function sapphirelogic:computer");
         }
         if (installed == 0) {
             var storage = server.getCommandStorage().get(Identifier.parse("sapphirelogic:tide_computer"));

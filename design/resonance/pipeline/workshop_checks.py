@@ -72,7 +72,7 @@ def check_wild_plants(archive, labels):
             path = state["model"].split(":")[1]
             read(archive, ASSETS + "models/" + path)
             archive.getinfo(ASSETS + "textures/" + path + ".png")
-        features = read(archive, "data/sapphirelogic/worldgen/placed_feature/vale/" + plant)
+        features = read(archive, "data/sapphirelogic/worldgen/placed_feature/" + plant)
         attempts = 1
         protected = False
         for rule in features["placement"]:
@@ -118,7 +118,7 @@ def check_machines(archive, labels):
     minimum, maximum = template.bounds()
     if minimum != [-11, -9, -9] or maximum != [12, 23, 9]:
         raise ValueError("试玩图纸边界改变，请核对水面与底座坐标")
-    if archive.read("data/sapphirelogic/structure/examples/waterworks.nbt") != template.encode():
+    if archive.read("data/sapphirelogic/structure/waterworks.nbt") != template.encode():
         raise ValueError("湖畔水工坊模板未更新")
 
 

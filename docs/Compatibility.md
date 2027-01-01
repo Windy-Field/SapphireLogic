@@ -1,10 +1,10 @@
 # 模组联动
 
-[English](Compatibility.en.md) · [返回首页](../README.md) · [六版依赖对照](../versions/README.md) · [开发和测试](../src/compatTest/README.md)
+[English](Compatibility.en.md) · [返回首页](../README.md) · [多人联机](Multiplayer.md) · [六版依赖对照](../versions/README.md) · [开发和测试](../src/compatTest/README.md)
 
 只装 Fabric API 和一个蓝晶逻辑安装包即可游玩。需要提示框时另装 Jade，需要配方查询时在 JEI、REI、EMI 中选一种，按下载页补齐前置。查看器不需要装在专用服务器上。26.4 的 EMI 使用 Port Forward 版。
 
-在语言设置中选择简体中文或 English (US)。新生成的水工坊和演算庭标牌、遗迹手记、箱名及任务提示跟随每位玩家的客户端语言。原版成书的纯文本署名和书名元数据保留中英双语。旧存档中已经写成纯文字的标牌和书不会被改写。
+在语言设置中选择简体中文或 English (US)。演算庭标牌、守卫开战说明、遗迹手记和箱名跟随每位玩家的客户端语言。载入谐振界旧区块时只清理原装上蜡、发光且文案匹配的教学牌。玩家改写的牌子、计算机控制标签和已经写成纯文字的书保留原样。
 
 ## 看电路
 

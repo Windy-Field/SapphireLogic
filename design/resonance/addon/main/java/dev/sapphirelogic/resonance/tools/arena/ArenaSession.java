@@ -14,6 +14,7 @@ public final class ArenaSession {
     private static final String READY = "ready";
     private static final String ACTIVE = "active";
     private static final String WON = "won";
+    private static final String RESCUED = "rescued";
     private static final String REMOVED = "removed";
     public final BlockPos center;
     public final UUID owner;
@@ -30,7 +31,8 @@ public final class ArenaSession {
     /** 读档时保留上一轮的状态和供电期限 */
     private ArenaSession(BlockPos center, String structure, UUID owner, String state, ForgeCycle cycle) {
         this.center = center;
-        this.structure = structure;
+        // 旧场次单独保存了建筑名，读档时同步迁移，保留守卫编号和战斗状态
+        this.structure = structure.replace("sapphirelogic:ruins/", "sapphirelogic:");
         this.owner = owner;
         this.state = state;
         this.cycle = cycle;
@@ -48,7 +50,22 @@ public final class ArenaSession {
 
     /** 战胜与管理员清除都会封存本轮，未知状态也不允许重复结算 */
     public boolean closed() {
-        return !READY.equals(state) && !ACTIVE.equals(state);
+        return !READY.equals(state) && !ACTIVE.equals(state) && !rescued();
+    }
+
+    /** 接回的零号保留原有场地名额，不能再激活或领取第二份奖励 */
+    public boolean rescued() {
+        return RESCUED.equals(state);
+    }
+
+    /** 先登记和平结局，再由正式场地给参与者发放纪念品 */
+    boolean rescue() {
+        if (!current() || rescued()) {
+            return false;
+        }
+        state = RESCUED;
+        changed();
+        return true;
     }
 
     /** 只在开战或休眠的边界写入，不因血条每刻更新而重复存档 */
@@ -57,7 +74,7 @@ public final class ArenaSession {
         if (fighting) {
             next = ACTIVE;
         }
-        if (current() && !state.equals(next)) {
+        if (current() && !rescued() && !state.equals(next)) {
             state = next;
             changed();
         }
@@ -65,7 +82,7 @@ public final class ArenaSession {
 
     /** 先封存再给本次有效击败发奖，后续死亡回调不会再次得到许可 */
     public boolean finish(boolean victory) {
-        if (!current()) {
+        if (!current() || rescued() && victory) {
             return false;
         }
         state = REMOVED;

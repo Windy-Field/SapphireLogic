@@ -24,7 +24,7 @@ REQUIRED_WIDTH = 6
 
 def check_template(archive, site, extent=48):
     """直接读取安装包内的模板，确认图纸的改动已随模组打包"""
-    path = ROOT + "structure/ruins/" + site.name + ".nbt"
+    path = ROOT + "structure/" + site.name + ".nbt"
     if gzip.decompress(archive.read(path)) != gzip.decompress(site.encode(extent)):
         raise ValueError("安装包内的模板没有更新 " + path)
 
@@ -37,14 +37,14 @@ def check_resident(site, name):
 
 def check_member(archive, group, name):
     """确认候选区可重复、间距合理且建筑确实参与抽取"""
-    path = ROOT + "worldgen/structure_set/ruins/" + group + ".json"
+    path = ROOT + "worldgen/structure_set/" + group + ".json"
     settings = json.loads(archive.read(path))
     placement = settings["placement"]
     if placement["type"] != "minecraft:random_spread" or "count" in placement:
         raise ValueError("结构数量受到限制 " + name)
     if placement["spacing"] <= placement["separation"]:
         raise ValueError("区块间距不正确 " + name)
-    key = "sapphirelogic:ruins/" + name
+    key = "sapphirelogic:" + name
     for entry in settings["structures"]:
         if entry["structure"] == key and entry["weight"] > 0:
             return
@@ -69,7 +69,7 @@ def check_landmarks(archive, materials):
     for landmark in LANDMARKS:
         site = landmark.build()
         materials(site)
-        name = "ruins/" + site.name
+        name = site.name
         rule = json.loads(archive.read(ROOT + "worldgen/structure/" + name + ".json"))
         if rule["biomes"] != ["sapphirelogic:" + landmark.region]:
             raise ValueError("地标误入其他群系 " + name)
@@ -101,7 +101,7 @@ def check_computer(archive, logic):
     """检查原版包不带计算机，模组包的每个片段都能由首次抵达函数放置"""
     files = set(archive.namelist())
     folder = ROOT + "structure/computer/"
-    entry = ROOT + "function/resonance/computer"
+    entry = ROOT + "function/computer"
     pieces = set()
     for path in files:
         if path.startswith(folder) and path.endswith(".nbt"):
@@ -112,7 +112,7 @@ def check_computer(archive, logic):
         suffix = ".json"
         if kind == "structure":
             suffix = ".nbt"
-        path = ROOT + kind + "/ruins/tide_court" + suffix
+        path = ROOT + kind + "/tide_court" + suffix
         if (path in files) != logic:
             raise ValueError("自然演算庭文件与版本不匹配 " + path)
     if not logic:
@@ -182,7 +182,7 @@ def check_machine(pack, archives, forbidden):
     commands = write_tiles(pack, site, "computer", ORIGIN)
     model = gzip.decompress(site.encode(EXTENT))
     for archive in archives:
-        saved = archive.read(ROOT + "structure/ruins/tide_court.nbt")
+        saved = archive.read(ROOT + "structure/tide_court.nbt")
         if gzip.decompress(saved) != model:
             raise ValueError("自然生成的主板不同于教学版")
         check_member(archive, SKYLINE, "tide_court")

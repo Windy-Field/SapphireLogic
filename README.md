@@ -1,14 +1,18 @@
 # 蓝晶逻辑 · SapphireLogic
 
-基于 Fabric 的 Minecraft Java 版数字电路模组，当前版本 `1.19.0`。
+基于 Fabric 的 Minecraft Java 版数字电路模组。当前版本为 [1.21.0](https://github.com/Windy-Field/SapphireLogic/releases/tag/v1.21.0)。
 
-[下载与安装](#安装与版本) · [玩家指南](docs/Playing.md) · [谐振界](design/resonance/README.md) · [更新记录](docs/Versions.md) · [English](docs/Compatibility.en.md)
+[下载与安装](#安装与版本) · [玩家指南](docs/Playing.md) · [多人联机](docs/Multiplayer.md) · [谐振界](design/resonance/README.md) · [更新记录](docs/Versions.md) · [English](docs/Compatibility.en.md)
 
 蓝晶信号只分 `1` 和 `0`，沿途区块保持加载时不会随距离衰减，和原版红石线紧挨着铺设也不会串电。模组同时支持用蓝晶粉、蓝晶火把直接替换部分原版配方中的红石材料。
 
-| 四位寄存器与上升沿锁存 | 云上双层演算庭 |
+| 四位寄存器与输出灯组 | 云上双层演算庭 |
 | :---: | :---: |
-| [![四位寄存器保持 1101，输入已改为 0010](docs/screenshots/memory/hold.png)](docs/screenshots/memory/hold.png) | [![双塔、算盘与中央电路板](docs/screenshots/arithmetic-court.png)](docs/screenshots/arithmetic-court.png) |
+| [![从左到右的四个存储单元和对应的蓝晶指示灯](docs/screenshots/memory/register.png)](docs/screenshots/memory/register.png) | [![双塔、算盘与中央电路板](docs/screenshots/arithmetic-court.png)](docs/screenshots/arithmetic-court.png) |
+
+1.21.0 在谐振界加入[末班站](design/resonance/listener/README.md)。乘吊篮到高台，对照报务员的八盏眼灯选择 D、R、U 三个呼号。十八轮后，机器会切换到红色求救信号。
+
+拿到蓝宝石后按 `L` 打开[进度页](docs/Playing.md#进度)。给四位寄存器写入 `1101`，空手右键就能读出 `13`。组合版新增谐振界进度，定位演算庭可直接输入 `/locate structure sapphirelogic:tide_court`。
 
 ## 版本区别
 
@@ -17,7 +21,7 @@
 | 版本 | 支持游戏版本 | 内容 |
 | --- | --- | --- |
 | 基础版 | 1.18.2 – 26.4 | 蓝晶电路、逻辑门、存储器、读带机、接线柱、延时器、绝缘盖板与游戏内手册 |
-| 组合版 | 26.4 | 包含全部基础版内容，另加谐振界维度、村落、水力与电力机械、双层演算庭及两场 Boss 战 |
+| 组合版 | 26.4 | 包含全部基础版内容，另加谐振界维度、村落、水力与电力机械、双层演算庭及三场 Boss 战 |
 
 ## 主要内容
 
@@ -40,26 +44,35 @@
 - **回声谷与水力机械**：沿河分布着回声村（磨坊师、校钟师、农夫、渔夫、织工五种商人）、水轮磨坊、机械水闸、蓝晶发电机 / 电动机 / 电池以及[晶体谐振器](design/resonance/machine/Waterworks.md#晶体谐振器)。
 - **探索与生态**：包含多种新群系、可采收移栽的暮铃花 / 琥珀芦 / 风羽草，以及辉角鹿、铜背甲虫、灯绒蛾、苇尾獭、暮铃雀、芦背龟、掠风隼、鸣晶蝠、铜钟守卫等生物。
 - **十三号潮汐站与演算庭**：高空生成由三座桥连接的[潮汐站](design/resonance/README.md#从三处野外站点找出十三)和双塔结构的[演算庭](design/resonance/computer/README.md)。演算庭上层是用蓝晶门搭建的四位程序机，下层是支持四则运算、平方、开方、正弦和余弦的十进制计算器。
-- **首领挑战**：[引电锻场](design/resonance/README.md#引电锻场)的铜甲骑士仅受触电伤害，需要控制机柜与裸线陷阱；[钟庭](design/resonance/README.md#钟庭)的钟摆巨像结合了钟面节拍、存储单元反击与发条兵波次。和平难度下两者保持沉睡。
+- 在[引电锻场](design/resonance/README.md#引电锻场)引导铜甲骑士踩上带电的裸线，在[钟庭](design/resonance/README.md#钟庭)用存储台反击钟摆巨像，在[末班站](design/resonance/listener/README.md)给报务员回电。三位守卫在和平难度下沉睡。
 
-| 水轮磨坊 | 十三号潮汐站 | 引电锻场与钟庭 |
+| 回声村 | 水轮磨坊 | 十三号潮汐站 |
 | :---: | :---: | :---: |
-| [![回声谷水轮磨坊与石桥](docs/screenshots/works/water-mill.jpg)](docs/screenshots/works/water-mill.jpg) | [![完整潮汐站俯瞰](docs/screenshots/station.png)](docs/screenshots/station.png) | [![钟庭双塔和钟摆巨像](docs/screenshots/clock-court.png)](docs/screenshots/clock-court.png) |
+| [![回声村的铜顶屋舍与石桥](docs/screenshots/village.png)](docs/screenshots/village.png) | [![回声谷水轮磨坊与石桥](docs/screenshots/works/water-mill.jpg)](docs/screenshots/works/water-mill.jpg) | [![完整潮汐站俯瞰](docs/screenshots/station.png)](docs/screenshots/station.png) |
+
+### 和队友一起挑战守卫
+
+| [引电锻场 · 铜甲骑士](design/resonance/README.md#引电锻场) | [钟庭 · 钟摆巨像](design/resonance/README.md#钟庭) | [末班站 · 报务员](design/resonance/listener/README.md) |
+| :---: | :---: | :---: |
+| [![两位玩家隔着锻场的电线迎战持盾骑士](docs/screenshots/multiplayer/knight.png)](docs/screenshots/multiplayer/knight.png) | [![巨像抬锤，两位玩家分别撤向钟盘两侧](docs/screenshots/multiplayer/colossus.png)](docs/screenshots/multiplayer/colossus.png) | [![两个玩家面对报务员，眼灯中段四格连亮](docs/screenshots/multiplayer/signalman.png)](docs/screenshots/multiplayer/signalman.png) |
+| 一人引它冲锋，一人给脚下的线通电 | 一人去亮台存下一击，队友趁停摆近战 | 一人读灯报号，离目标最近的队友按键 |
+
+组队后守卫血量不变，追踪弹和落锤最多同时锁定三人，发条兵两人起翻倍。钟摆巨像近战按原版结算。报务员仍是全队每轮合计最多打掉 15 点。[联机指南](docs/Multiplayer.md)列出了哪些进度各自领取、哪些机关要轮流使用。
 
 ## 安装与版本
 
-需要 [Fabric Loader](https://fabricmc.net/use/installer/) `0.20.1` 或更高版本，以及对应游戏版本的 [Fabric API](https://modrinth.com/mod/fabric-api/versions)。从下表或 [1.19.0 Release](https://github.com/Windy-Field/SapphireLogic/releases/tag/v1.19.0) 下载一个 JAR 放入 `mods` 目录：
+想挑战报务员，请选择 **26.4 组合版**。联机时，服务端和每位玩家都安装同一份对应游戏版本的模组。
+
+需要 [Fabric Loader](https://fabricmc.net/use/installer/) `0.20.1` 或更高版本，以及对应游戏版本的 [Fabric API](https://modrinth.com/mod/fabric-api/versions)。从下表或 [1.21.0 Release](https://github.com/Windy-Field/SapphireLogic/releases/tag/v1.21.0) 下载一个 JAR 放入 `mods` 目录：
 
 | Minecraft Java 版 | Java | 基础版 | 组合版 |
 | --- | --- | --- | --- |
-| 26.4 | 25 | [基础版 26.4](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.19.0/sapphirelogic-basic-1.19.0%2B26.4.jar) | [组合版 26.4](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.19.0/sapphirelogic-combined-1.19.0%2B26.4.jar) |
-| 1.21.1 | 21 | [基础版 1.21.1](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.19.0/sapphirelogic-basic-1.19.0%2B1.21.1.jar) | — |
-| 1.20.1 | 17 | [基础版 1.20.1](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.19.0/sapphirelogic-basic-1.19.0%2B1.20.1.jar) | — |
-| 1.19.4 | 17 | [基础版 1.19.4](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.19.0/sapphirelogic-basic-1.19.0%2B1.19.4.jar) | — |
-| 1.19.2 | 17 | [基础版 1.19.2](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.19.0/sapphirelogic-basic-1.19.0%2B1.19.2.jar) | — |
-| 1.18.2 | 17 | [基础版 1.18.2](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.19.0/sapphirelogic-basic-1.19.0%2B1.18.2.jar) | — |
-
-联机时客户端和服务端须使用同一版本。
+| 26.4 | 25 | [基础版 26.4](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-basic-1.21.0%2B26.4.jar) | [组合版 26.4](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-combined-1.21.0%2B26.4.jar) |
+| 1.21.1 | 21 | [基础版 1.21.1](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-basic-1.21.0%2B1.21.1.jar) | — |
+| 1.20.1 | 17 | [基础版 1.20.1](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-basic-1.21.0%2B1.20.1.jar) | — |
+| 1.19.4 | 17 | [基础版 1.19.4](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-basic-1.21.0%2B1.19.4.jar) | — |
+| 1.19.2 | 17 | [基础版 1.19.2](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-basic-1.21.0%2B1.19.2.jar) | — |
+| 1.18.2 | 17 | [基础版 1.18.2](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-basic-1.21.0%2B1.18.2.jar) | — |
 
 **升级提醒**
 - 升级前请先备份存档，移出旧版 JAR 与独立的谐振界数据包；已进入过谐振界的存档需继续使用组合版。

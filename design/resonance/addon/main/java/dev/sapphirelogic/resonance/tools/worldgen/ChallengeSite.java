@@ -24,7 +24,7 @@ public final class ChallengeSite {
     }
 
     /** 相邻场地之间不能互用机关 */
-    private static PoolElementStructurePiece find(ServerLevel level, BlockPos pos, ArenaKind kind) {
+    static PoolElementStructurePiece find(ServerLevel level, BlockPos pos, ArenaKind kind) {
         ArenaSite site = ArenaSite.at(level, pos);
         if (site == null || site.kind != kind) {
             return null;

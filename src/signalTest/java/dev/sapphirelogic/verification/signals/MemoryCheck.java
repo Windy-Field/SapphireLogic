@@ -1,6 +1,7 @@
 package dev.sapphirelogic.verification.signals;
 
 import dev.sapphirelogic.tools.memory.MemoryBoard;
+import dev.sapphirelogic.tools.memory.RegisterCheck;
 import dev.sapphirelogic.tools.memory.RegisterLinks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,6 +46,9 @@ final class MemoryCheck {
             for (Circuit row : rows) {
                 install(row);
             }
+            RegisterCheck extra = new RegisterCheck(shift.level, GameBridge.block("memory_cell"),
+                    GameBridge.block("sapphire_block"));
+            extra.verify();
             installShift();
             installSeparate();
         }

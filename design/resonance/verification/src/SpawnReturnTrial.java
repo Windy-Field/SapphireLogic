@@ -55,7 +55,7 @@ final class SpawnReturnTrial implements TrialPlan {
         }
         if (tick == 25) {
             prepare();
-            visit.command("function sapphirelogic:resonance/land");
+            visit.command("function sapphirelogic:land");
             next = tick + 100;
             return false;
         }
@@ -90,7 +90,7 @@ final class SpawnReturnTrial implements TrialPlan {
 
     /** 生存模式执行旧命令必须无效，创造模式则允许不经祭坛直接回程 */
     private void beginReturn() {
-        String leave = "function sapphirelogic:resonance/leave";
+        String leave = "function sapphirelogic:leave";
         if (command) {
             visit.command("gamemode creative");
             visit.command(leave);

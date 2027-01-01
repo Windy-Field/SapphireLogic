@@ -70,19 +70,40 @@ public final class MachineMesh {
     /** 直边分板时只分轮箍，水斗等配件只安装一次 */
     private void append(List<ModelPart.Cube> cubes, WheelSlice slice) {
         for (Piece piece : pieces) {
-            if (slice.panel > 0 && !piece.band()) {
+            if (slice.panel > 0 && !piece.band) {
                 continue;
             }
             var cube = piece.create(slice);
-            if (slice.rotated || piece.band()) {
-                slice.place(cube, piece.band());
+            if (slice.rotated || piece.band) {
+                slice.place(cube, piece.band);
             }
             cubes.add(cube);
         }
     }
 
     /** 材质四周留有重复的边缘，缩小采样时也不会串入邻近的颜色 */
-    private record Piece(int color, float x, float y, float z, float width, float height, float depth, boolean band) {
+    private static final class Piece {
+        private final int color;
+        private final float x;
+        private final float y;
+        private final float z;
+        private final float width;
+        private final float height;
+        private final float depth;
+        private final boolean band;
+
+        /** 把颜色、起点和尺寸保存在一起，轮箍还能按切片去掉不可见的端面 */
+        private Piece(int color, float x, float y, float z, float width, float height, float depth, boolean band) {
+            this.color = color;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.width = width;
+            this.height = height;
+            this.depth = depth;
+            this.band = band;
+        }
+
         /** 使用原版立方体的纹理展开方式，只为轮箍去掉不可见的两个端面 */
         ModelPart.Cube create(WheelSlice slice) {
             float left = x;

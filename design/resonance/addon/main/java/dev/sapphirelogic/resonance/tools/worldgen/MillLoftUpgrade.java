@@ -31,7 +31,7 @@ import java.util.Set;
 /** 已生成的村庄不会重建，只在旧磨坊原有的两列木梯上方补开一排楼板 */
 public final class MillLoftUpgrade implements ServerChunkEvents.FullChunkStatusChange,
         ServerTickEvents.EndTick, ServerLifecycleEvents.ServerStopped {
-    private static final Identifier VILLAGE = Identifier.parse("sapphirelogic:ruins/echo_village");
+    private static final Identifier VILLAGE = Identifier.parse("sapphirelogic:echo_village");
     private static final Identifier ENTRY = Identifier.parse("sapphirelogic:echo_vale");
     private static final BlockPos FIXED = new BlockPos(9, 68, -23);
     private static final int STEPS = 5;

@@ -20,10 +20,10 @@ final class SiteSearch {
     private final ServerLevel level;
     private final Holder<Structure> site;
 
-    /** 名称只写结构在 ruins 下的路径 */
+    /** 结构名与玩家在定位命令里输入的名称一致 */
     SiteSearch(ServerLevel level, String name) {
         this.level = level;
-        var id = Identifier.parse("sapphirelogic:ruins/" + name);
+        var id = Identifier.parse("sapphirelogic:" + name);
         var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         site = registry.getOrThrow(ResourceKey.create(Registries.STRUCTURE, id));
     }

@@ -20,7 +20,7 @@ import java.util.List;
 final class HandbookTrial implements TrialPlan {
     private static final int START = 50;
     private static final int WAIT = 5;
-    private static final int[] LIGHT_PAGES = {2, 15, 17, 22, 23, 26, 32, 33, 34, 35, 38, 46, 47, 48, 49};
+    private static final int[] LIGHT_PAGES = {2, 15, 17, 22, 23, 26, 32, 33, 34, 35, 38, 46, 47, 48, 49, 50};
     private static final int ANGLES = 7;
     private final FieldVisit visit;
     private final boolean everyStep;
@@ -166,7 +166,7 @@ final class HandbookTrial implements TrialPlan {
                 startReopen(screen);
                 int expectedPages = 23;
                 if (visit.level != null) {
-                    expectedPages = 49;
+                    expectedPages = 50;
                 }
                 if (page != expectedPages) {
                     error = "书页数量不符合版别";

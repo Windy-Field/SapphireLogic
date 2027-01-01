@@ -5,10 +5,10 @@ import dev.sapphirelogic.resonance.tools.arena.ArenaKind;
 import dev.sapphirelogic.resonance.tools.arena.ArenaRegistry;
 import dev.sapphirelogic.resonance.tools.combat.Clockwork;
 import dev.sapphirelogic.resonance.tools.combat.GuardianEffects;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
@@ -19,16 +19,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
 
 /** 遗迹守卫共用的场地边界、碰撞限制、血条和退场动作 */
 public abstract class ArenaGuardian extends ValeAnimal implements Clockwork {
@@ -37,10 +37,14 @@ public abstract class ArenaGuardian extends ValeAnimal implements Clockwork {
     private static final Phase[] PHASES = Phase.values();
     private static final EntityDataAccessor<Long> START =
             SynchedEntityData.defineId(ArenaGuardian.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<BlockPos> LOW =
+            SynchedEntityData.defineId(ArenaGuardian.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<BlockPos> HIGH =
+            SynchedEntityData.defineId(ArenaGuardian.class, EntityDataSerializers.BLOCK_POS);
     private final GuardianEffects effects;
     private final ArenaBinding binding;
     private boolean reward;
-    private ServerBossEvent bar;
+    private final ArenaAudience audience = new ArenaAudience(this);
 
     /** 按最终体型确定碰撞箱，只给参与本场挑战的玩家显示血条 */
     protected ArenaGuardian(EntityType<? extends ArenaGuardian> type, Level level, GuardianEffects effects,
@@ -79,7 +83,7 @@ public abstract class ArenaGuardian extends ValeAnimal implements Clockwork {
 
     /** 不删除来源冲突的旧个体，暂停时也不能挡住正常的近战操作 */
     public final void suspendGuardian() {
-        hideHealth();
+        audience.hide();
         setInvisible(true);
         noPhysics = true;
         setDeltaMovement(Vec3.ZERO);
@@ -135,6 +139,33 @@ public abstract class ArenaGuardian extends ValeAnimal implements Clockwork {
         super.defineSynchedData(data);
         data.define(ACTION, Phase.SLEEP.ordinal());
         data.define(START, 0L);
+        data.define(LOW, BlockPos.ZERO);
+        data.define(HIGH, BlockPos.ZERO);
+    }
+
+    /** 确认原生身份后只同步一次实际边界，场外试打、未认领和存疑的守卫都没有入口提示 */
+    public final void setArenaBounds(BoundingBox box) {
+        entityData.set(LOW, new BlockPos(box.minX(), box.minY(), box.minZ()));
+        entityData.set(HIGH, new BlockPos(box.maxX(), box.maxY(), box.maxZ()));
+    }
+
+    /** 客户端依据同一份场地范围和动作决定是否显示开战方式 */
+    public final boolean awaiting(Player viewer) {
+        if (phase() != Phase.SLEEP || !isAlive() || isInvisible() || viewer.level() != level()) {
+            return false;
+        }
+        if (viewer.isSpectator() || !viewer.isAlive()) {
+            return false;
+        }
+        BlockPos low = entityData.get(LOW);
+        BlockPos high = entityData.get(HIGH);
+        if (low.equals(high)) {
+            return false;
+        }
+        BlockPos pos = viewer.blockPosition();
+        return pos.getX() >= low.getX() && pos.getX() <= high.getX()
+                && pos.getY() >= low.getY() && pos.getY() <= high.getY()
+                && pos.getZ() >= low.getZ() && pos.getZ() <= high.getZ();
     }
 
     /** 返回当前动作 */
@@ -191,7 +222,7 @@ public abstract class ArenaGuardian extends ValeAnimal implements Clockwork {
     /** 离开世界或被击败时及时清理客户端血条 */
     @Override
     public void onRemoval(Entity.RemovalReason reason) {
-        hideHealth();
+        audience.hide();
         if (reason.shouldDestroy() && binding.official()) {
             binding.finish(false);
             closeArena();
@@ -202,9 +233,7 @@ public abstract class ArenaGuardian extends ValeAnimal implements Clockwork {
     /** 玩家换维度或断线后不再保留上一场的血条 */
     @Override
     public void stopSeenByPlayer(ServerPlayer player) {
-        if (bar != null) {
-            bar.removePlayer(player);
-        }
+        audience.leave(player);
         super.stopSeenByPlayer(player);
     }
 
@@ -221,9 +250,7 @@ public abstract class ArenaGuardian extends ValeAnimal implements Clockwork {
         super.die(source);
         if (dead) {
             setDeltaMovement(Vec3.ZERO);
-            if (bar != null) {
-                bar.setProgress(0);
-            }
+            audience.defeated();
             showPhase(Phase.DEFEAT);
         }
     }
@@ -242,6 +269,22 @@ public abstract class ArenaGuardian extends ValeAnimal implements Clockwork {
 
     /** 刷怪蛋或指令带来的旧进度只属于原来的守卫 */
     public abstract void beginPractice();
+
+    /** 选敌、血条与结算共用这一台守卫的名单 */
+    public final ArenaAudience audience() {
+        return audience;
+    }
+
+    /** 先检查连接和维度，再使用各场地自己的楼层、范围与登记规则 */
+    public final boolean nearby(ServerPlayer player) {
+        if (player.level() != level() || !player.isAlive() || player.isRemoved() || player.hasDisconnected()) {
+            return false;
+        }
+        return !player.isSpectator() && inRange(player) && binding.permits(player);
+    }
+
+    /** 具体守卫各自定义活动半径和允许参战的楼层 */
+    protected abstract boolean inRange(ServerPlayer player);
 
     /** 只有正式守卫可在战斗结束时复位自己的机关 */
     protected abstract void closeArena();
@@ -271,27 +314,9 @@ public abstract class ArenaGuardian extends ValeAnimal implements Clockwork {
         if (level() instanceof ServerLevel server) {
             effects.defeat(server, this, deathTime);
             if (deathTime == 6) {
-                hideHealth();
+                audience.hide();
             }
         }
-    }
-
-    /** 玩家离场、难度重置和死亡都从这里清理观察者 */
-    protected void hideHealth() {
-        if (bar != null) {
-            bar.removeAllPlayers();
-        }
-    }
-
-    /** 按距离选择本轮攻击的目标 */
-    protected ServerPlayer closest(List<ServerPlayer> players) {
-        ServerPlayer nearest = players.getFirst();
-        for (ServerPlayer player : players) {
-            if (distanceToSqr(player) < distanceToSqr(nearest)) {
-                nearest = player;
-            }
-        }
-        return nearest;
     }
 
     /** 转向最近的玩家，已落在地面的标记仍保持原位 */
@@ -304,27 +329,14 @@ public abstract class ArenaGuardian extends ValeAnimal implements Clockwork {
         setYHeadRot(yaw);
     }
 
-    /** 血条只发给当前场内的玩家 */
-    protected void showHealth(List<ServerPlayer> players) {
-        if (players.isEmpty()) {
-            hideHealth();
-            return;
-        }
-        // 在读档完成后再取实体的永久编号，客户端用这个编号找到对应的守卫
-        if (bar == null) {
-            bar = new ServerBossEvent(getUUID(), getDisplayName(),
-                    BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
-        } else if (bar.getPlayers().isEmpty()) {
-            bar.setName(getDisplayName());
-        }
-        bar.setProgress(getHealth() / getMaxHealth());
-        for (ServerPlayer viewer : List.copyOf(bar.getPlayers())) {
-            if (!players.contains(viewer)) {
-                bar.removePlayer(viewer);
-            }
-        }
-        for (ServerPlayer player : players) {
-            bar.addPlayer(player);
-        }
+    /** 默认血条显示完整生命比例，分阶段的守卫可以单独换算当前阶段 */
+    protected float healthProgress() {
+        return getHealth() / getMaxHealth();
     }
+
+    /** 现有守卫沿用紫色，特殊阶段可以改变颜色而不改名字 */
+    protected BossEvent.BossBarColor barColor() {
+        return BossEvent.BossBarColor.PURPLE;
+    }
+
 }

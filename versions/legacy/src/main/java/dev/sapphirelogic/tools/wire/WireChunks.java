@@ -84,6 +84,9 @@ final class WireChunks implements ServerChunkEvents.Load, ServerChunkEvents.Unlo
                             WireRecovery.remember(level, pos);
                         }
                         if (edge) {
+                            if (!borderOnly) {
+                                SignalClock.registers(level).borderLoaded(pos);
+                            }
                             WireNetwork.markAround(level, pos);
                         } else {
                             WireNetwork.mark(level, pos);

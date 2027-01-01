@@ -34,12 +34,12 @@
 
 | Minecraft | Fabric API 测试版本 | Mod Menu 测试版本 | 安装包 |
 | --- | --- | --- | --- |
-| 26.4 | 0.169.3+26.4 | 22.0.0-rc.2 | `sapphirelogic-basic-1.19.0+26.4.jar` 或 `sapphirelogic-combined-1.19.0+26.4.jar` |
-| 1.21.1 | 0.116.19+1.21.1 | 11.0.5 | `sapphirelogic-basic-1.19.0+1.21.1.jar` |
-| 1.20.1 | 0.92.13+1.20.1 | 7.2.2 | `sapphirelogic-basic-1.19.0+1.20.1.jar` |
-| 1.19.4 | 0.87.2+1.19.4 | 6.3.1 | `sapphirelogic-basic-1.19.0+1.19.4.jar` |
-| 1.19.2 | 0.77.0+1.19.2 | 4.1.2 | `sapphirelogic-basic-1.19.0+1.19.2.jar` |
-| 1.18.2 | 0.77.0+1.18.2 | 3.2.5 | `sapphirelogic-basic-1.19.0+1.18.2.jar` |
+| 26.4 | 0.169.3+26.4 | 22.0.0-rc.2 | `sapphirelogic-basic-1.21.0+26.4.jar` 或 `sapphirelogic-combined-1.21.0+26.4.jar` |
+| 1.21.1 | 0.116.19+1.21.1 | 11.0.5 | `sapphirelogic-basic-1.21.0+1.21.1.jar` |
+| 1.20.1 | 0.92.13+1.20.1 | 7.2.2 | `sapphirelogic-basic-1.21.0+1.20.1.jar` |
+| 1.19.4 | 0.87.2+1.19.4 | 6.3.1 | `sapphirelogic-basic-1.21.0+1.19.4.jar` |
+| 1.19.2 | 0.77.0+1.19.2 | 4.1.2 | `sapphirelogic-basic-1.21.0+1.19.2.jar` |
+| 1.18.2 | 0.77.0+1.18.2 | 3.2.5 | `sapphirelogic-basic-1.21.0+1.18.2.jar` |
 
 请用对应版本的新世界试用，不要用旧版游戏打开新版存档。已有世界中的蓝晶矿石需要去新生成的区块寻找。
 

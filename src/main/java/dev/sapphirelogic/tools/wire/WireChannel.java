@@ -6,7 +6,21 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 同一个坐标可能有两根线，遍历时用坐标和层次共同标记一段线路 */
-record WireChannel(BlockPos pos, boolean upper) {
+final class WireChannel {
+    private final BlockPos pos;
+    private final boolean upper;
+
+    /** 固定坐标，避免复用的可移动坐标改变已经放进集合的线路 */
+    WireChannel(BlockPos pos, boolean upper) {
+        this.pos = pos.immutable();
+        this.upper = upper;
+    }
+
+    /** 读方块和通知邻居时，使用这段线实际所在的位置 */
+    BlockPos pos() {
+        return pos;
+    }
+
     /** 只从实际接触的水平面进入。普通粉线仍然走原有的连接规则 */
     static WireChannel enter(BlockPos point, BlockState state, Direction face) {
         if (state.getBlock() instanceof SapphireWireBlock) {
@@ -38,6 +52,21 @@ record WireChannel(BlockPos pos, boolean upper) {
             return null;
         }
         return enter(target, level.getBlockState(target), side.getOpposite());
+    }
+
+    /** 两条线只有坐标和所在层都相同时才是同一段，环路靠这个判断停止重复访问 */
+    @Override
+    public boolean equals(Object other) {
+        if (!(other instanceof WireChannel channel)) {
+            return false;
+        }
+        return upper == channel.upper && pos.equals(channel.pos);
+    }
+
+    /** 让同一块盖板上的上下层在访问集合中占据不同位置 */
+    @Override
+    public int hashCode() {
+        return 31 * pos.hashCode() + Boolean.hashCode(upper);
     }
 
     /** 写回本段电平，保留另一层已经计算好的结果 */

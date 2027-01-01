@@ -59,7 +59,7 @@ final class RoomTour extends SiteFrame implements TrialPlan {
     @Override
     public boolean advance(int tick) {
         if (tick == 15) {
-            visit.command("function sapphirelogic:resonance/land");
+            visit.command("function sapphirelogic:land");
         }
         if (start == 0) {
             var storage = server.getCommandStorage().get(Identifier.parse("sapphirelogic:echo_vale"));

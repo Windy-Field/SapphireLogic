@@ -2,7 +2,7 @@
 from pipeline.manifest import NAMESPACE
 from worldgen.relief import SEA_LEVEL
 
-ROOT = "sapphirelogic:ruins/"
+ROOT = "sapphirelogic:"
 VILLAGE = "echo_village"
 SKYLINE = "high_islands"
 ISLETS = "low_islands"
@@ -35,7 +35,7 @@ class RegionGrid:
     def write(self, pack):
         """不带空中站的原版预览不输出空的岛屿组"""
         if self.entries:
-            pack.json("worldgen/structure_set/ruins/" + self.name, {
+            pack.json("worldgen/structure_set/" + self.name, {
                 "placement": self.placement,
                 "structures": self.entries
             })
@@ -63,7 +63,7 @@ class Sites:
             self.sanctums.write(pack)
             pack.addon.main.append("dev.sapphirelogic.resonance.content.worldgen.ExpeditionSites")
         else:
-            pack.json("worldgen/structure_set/ruins/" + PROTECTED, {
+            pack.json("worldgen/structure_set/" + PROTECTED, {
                 "placement": {"type": "minecraft:dimension_origin"}, "structures": []
             })
             self.villages.avoid(PROTECTED, 16)

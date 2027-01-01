@@ -18,7 +18,47 @@ public final class ProcessTable {
     private final List<Step> steps = new ArrayList<>();
 
     /** 每次加工消耗一个输入，完成后一次交付全部产物 */
-    public record Step(TagKey<Item> input, Identifier output, int count, int ticks, int highTicks) {
+    public static final class Step {
+        private final TagKey<Item> input;
+        private final Identifier output;
+        private final int count;
+        private final int ticks;
+        private final int highTicks;
+
+        /** 将原料、单次产量、加工时长和脉冲要求合为一条配方 */
+        public Step(TagKey<Item> input, Identifier output, int count, int ticks, int highTicks) {
+            this.input = input;
+            this.output = output;
+            this.count = count;
+            this.ticks = ticks;
+            this.highTicks = highTicks;
+        }
+
+        /** 返回这种原料允许使用的物品标签 */
+        public TagKey<Item> input() {
+            return input;
+        }
+
+        /** 返回成品编号，便于在注册完成后查找实物 */
+        public Identifier output() {
+            return output;
+        }
+
+        /** 返回一次完成时应交付的件数 */
+        public int count() {
+            return count;
+        }
+
+        /** 返回加工总时长，脉冲配方则是一个完整周期的游戏刻数 */
+        public int ticks() {
+            return ticks;
+        }
+
+        /** 返回一个周期内要求通电的刻数，普通加工为零 */
+        public int highTicks() {
+            return highTicks;
+        }
+
         /** 模组初始化的先后顺序不固定，真正查看或加工时才解析物品 */
         public Item result() {
             return BuiltInRegistries.ITEM.getValue(output);

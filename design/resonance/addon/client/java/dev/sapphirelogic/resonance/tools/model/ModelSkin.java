@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 public final class ModelSkin {
     public static final ModelSkin COAT = new ModelSkin("coat", "bright");
     public static final ModelSkin COPPER = new ModelSkin("clockwork", "clockwork_open");
+    public static final ModelSkin LISTENER = new ModelSkin("listener", "listener_open");
     private final Identifier normal;
     private final Identifier bright;
 

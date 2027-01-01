@@ -71,7 +71,7 @@ final class ValleyAlbum implements TrialPlan {
             System.out.println("VALLEY REFILL uses=" + uses);
         }
         if (tick == 80) {
-            visit.command("function sapphirelogic:resonance/land");
+            visit.command("function sapphirelogic:land");
         }
         if (tick == 160) {
             visit.census();

@@ -26,7 +26,7 @@ public final class Demo {
     Demo(GuideBook book, GuideBook.Page page, Playback animation, float partialTick) {
         this.book = book;
         playback = animation;
-        parts = page.text().parts;
+        parts = page.text.parts;
         step = animation.step;
         tick = animation.tick;
         float fraction = 0;
@@ -131,6 +131,18 @@ public final class Demo {
     }
 
     /** 每个可点位置只表示跳到某一步或写入一个实验值 */
-    record Choice(String label, int result, boolean jump, boolean active) {
+    static final class Choice {
+        final String label;
+        final int result;
+        final boolean jump;
+        final boolean active;
+
+        /** 把按钮上的文字、选中状态和触发动作需要的参数放在一起 */
+        Choice(String label, int result, boolean jump, boolean active) {
+            this.label = label;
+            this.result = result;
+            this.jump = jump;
+            this.active = active;
+        }
     }
 }

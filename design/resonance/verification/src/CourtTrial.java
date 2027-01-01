@@ -40,11 +40,15 @@ public final class CourtTrial implements ClientModInitializer, ClientTickEvents.
     private int lastPhoto;
     private volatile TrialPlan survey;
     private TourRecorder recorder;
+    private PartyClient party;
     private boolean cameraReady;
 
     /** 客户端负责存档和截图，服务端负责查找原版结构并读回信号 */
     @Override
     public void onInitializeClient() {
+        if (Boolean.getBoolean("court.loopback")) {
+            party = new PartyClient(FIELD.startsWith("PartyGuest"));
+        }
         ClientTickEvents.END_CLIENT_TICK.register(this);
         ServerTickEvents.END_SERVER_TICK.register(this);
         if (FIELD.startsWith("Motion")) {
@@ -71,6 +75,9 @@ public final class CourtTrial implements ClientModInitializer, ClientTickEvents.
                 SDLVideo.SDL_HideWindow(handle);
             }
             System.out.println("COMPAT LANGUAGE " + game.getLanguageManager().getSelected());
+            if (party != null && party.join(game)) {
+                return;
+            }
             if (!REVIEW.isEmpty()) {
                 if (!REVIEW.matches("CloudReview[0-9]+") && !REVIEW.matches("ValleyReview[0-9]+")) {
                     throw new IllegalArgumentException("读档检查只允许指定测试副本");
@@ -111,6 +118,9 @@ public final class CourtTrial implements ClientModInitializer, ClientTickEvents.
             game.createWorldOpenFlows().createFreshLevel(folder, settings, options, new Terrain(), new TitleScreen());
             return;
         }
+        if (party != null && party.update(game)) {
+            return;
+        }
         if (!REVIEW.isEmpty() && !confirmed && game.gui.screen() instanceof BackupConfirmScreen) {
             confirmCopy((BackupConfirmScreen) game.gui.screen());
         }
@@ -132,13 +142,15 @@ public final class CourtTrial implements ClientModInitializer, ClientTickEvents.
         }
         boolean capture = recorder != null || FIELD.startsWith("Sanctum") || FIELD.startsWith("Altar")
                 || FIELD.startsWith("SpawnReturn") || FIELD.startsWith("ReturnUpgrade");
-        boolean arena = FIELD.startsWith("Clock") || FIELD.startsWith("Forge") || FIELD.startsWith("Soldier")
+        boolean arena = FIELD.startsWith("VenueHints") || FIELD.startsWith("Party") || FIELD.startsWith("Listener")
+                || FIELD.startsWith("Clock") || FIELD.startsWith("Forge") || FIELD.startsWith("Soldier")
                 || FIELD.startsWith("Insulation") || FIELD.startsWith("Crossing");
-        if ((capture || arena) && !cameraReady && game.gui.screen() == null && frame > 30) {
+        if (party == null && (capture || arena) && !cameraReady && game.gui.screen() == null && frame > 30) {
             game.gui.setScreen(new CameraScreen());
             cameraReady = true;
         }
-        boolean showBar = FIELD.startsWith("ViewerAlbum") || FIELD.startsWith("HandbookMotion")
+        boolean showBar = FIELD.startsWith("Progress") || FIELD.startsWith("ViewerAlbum")
+                || FIELD.startsWith("HandbookMotion")
                 || FIELD.startsWith("ClockBattle") || FIELD.contains("Hud");
         if (REEL || FIELD.contains("Hud") || FIELD.startsWith("ViewerAlbum")) {
             // 截图时避开传送回显和新手教程，仍保留真实血条和查看器界面
@@ -212,7 +224,8 @@ public final class CourtTrial implements ClientModInitializer, ClientTickEvents.
         }
         try {
             if (survey == null) {
-                survey = TrialPlan.create(server, FIELD, !REVIEW.isEmpty());
+                var catalog = new TrialCatalog(server, FIELD, !REVIEW.isEmpty());
+                survey = catalog.create();
             }
             int next = frame + 1;
             finished = survey.advance(next);

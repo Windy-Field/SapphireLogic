@@ -81,6 +81,7 @@ java {
 }
 
 apply from: '../../gradle/reader.gradle'
+apply from: '../../gradle/progress.gradle'
 
 // 各版本只维护自己的差异。优先读取版本目录，最后从主工程补齐通用逻辑和材质
 def shared = file('../legacy')

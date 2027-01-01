@@ -4,6 +4,7 @@ import dev.sapphirelogic.resonance.tools.travel.AltarLight;
 import dev.sapphirelogic.resonance.tools.travel.AltarPattern;
 import dev.sapphirelogic.resonance.tools.travel.AltarSession;
 import dev.sapphirelogic.resonance.tools.travel.Passage;
+import dev.sapphirelogic.resonance.tools.travel.PreviewLoading;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -15,18 +16,20 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /** 玩家站在共鸣门芯上才会检查祭坛，独立振荡器保留原有交互 */
 public final class AmethystPassage implements ModInitializer,
         ServerTickEvents.EndTick, ServerLifecycleEvents.ServerStopping {
     private static final String RETURN_REQUEST = "sl_vale_return";
+    private static final int VILLAGE_RETRY = 20;
+    private final PreviewLoading previews = new PreviewLoading();
     private boolean checkedVillage;
     private final Map<GlobalPos, AltarSession> active = new HashMap<>();
-    private final Map<ServerPlayer, GlobalPos> standing = new WeakHashMap<>();
-    private final Map<ServerPlayer, Passage> returning = new WeakHashMap<>();
+    private final Map<ServerPlayer, GlobalPos> standing = new IdentityHashMap<>();
+    private final Map<ServerPlayer, Passage> returning = new IdentityHashMap<>();
 
     /** 仅在组合版注册传送和个人回程数据 */
     @Override
@@ -41,11 +44,16 @@ public final class AmethystPassage implements ModInitializer,
     @Override
     public void onEndTick(MinecraftServer server) {
         // 只在桥西区块已加载时检查旧村，不主动申请区块票
-        if (!checkedVillage && server.getTickCount() % 20 == 0) {
+        standing.keySet().removeIf(AmethystPassage::departed);
+        returning.keySet().removeIf(AmethystPassage::departed);
+        if (!checkedVillage && server.getTickCount() % VILLAGE_RETRY == 0) {
             checkedVillage = Passage.checkVillage(server);
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (!returnByCommand(server, player)) {
+            if (previews.check(player)) {
+                returning.remove(player);
+                standing.remove(player);
+            } else if (!returnByCommand(server, player)) {
                 checkStep(player);
             }
         }
@@ -64,6 +72,7 @@ public final class AmethystPassage implements ModInitializer,
             altar.close();
         }
         active.clear();
+        previews.clear();
         standing.clear();
         returning.clear();
         checkedVillage = false;
@@ -122,6 +131,11 @@ public final class AmethystPassage implements ModInitializer,
         }
         standing.put(player, key);
         session.enter(player);
+    }
+
+    /** 断线和重生都会更换玩家实体，不能让上一条连接的行程留在服务器里 */
+    private static boolean departed(ServerPlayer player) {
+        return player.isRemoved() || player.hasDisconnected();
     }
 
     /** 两个维度各自使用同一种祭坛 */

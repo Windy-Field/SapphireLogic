@@ -286,7 +286,7 @@ The clock was already high when reset was released. Switch it off and on to writ
 
 ### 05.02 Four-bit register
 
-Place four cells side by side facing the same way. With both hands empty, sneak-use each seam. Connected gold and red traces share the clock and reset.
+Place four cells facing the same way. Sneak-use a seam with empty hands. Tap the center if only one side can join.
 
 **Control terminals**
 
@@ -294,7 +294,7 @@ Each cell has its own data and output. Straight parallel dust lines can touch. S
 
 **After writing**
 
-With CLK held high, change any input. The lamps hold their pattern. Cycle CLK and only the edited bits will change.
+Use any cell with an empty hand to read 1101 as 13. Change D while CLK stays high. The lamps hold until the next rising edge.
 
 **Register reset**
 
@@ -804,15 +804,15 @@ You can mix common copper wires when crafting motors, dynamos and cells. For a p
 
 ### 10.03 Resonance lift
 
-Build a five-by-five landing on each floor. Align all controllers vertically and face them outward. The active copper corner weights add up to the destination.
+Align the 5 × 5 landings. Face each controller the same way. Sneak and right-click with an empty hand to set your own floor. Right-click again to ride.
 
 **Landing layout**
 
-Use glass for the middle nine tiles and an amethyst block under the center. For floor 13, activate corners 8, 4 and 1.
+Use glass for the middle nine tiles and amethyst under the center. Wired corners override your choice. Power 8, 4 and 1 for floor 13.
 
 **Floor 13**
 
-That floor must exist. Stand on the controller and send a rising edge to depart. Holding it high will not launch another trip.
+Build the landing first. Stand on the controller and send a rising edge. A steady signal will not repeat. Wait for the car to dock before calling it again.
 
 ## 11 Crystal processing
 
@@ -1020,7 +1020,7 @@ The lit marker moves one place clockwise as each attack begins. The first chime 
 
 **Dodge**
 
-Jump over the golden wave after the second chime. A violet circle marks where you stood. Step out before the hammer falls on the third chime.
+Jump over the golden wave after the second chime. Violet marks lock onto up to three positions. Step clear before the third chime.
 
 **Store**
 
@@ -1032,11 +1032,11 @@ On beat four the lights go out. Your stored blow deals 18 damage and stops the p
 
 **Melee**
 
-Only melee and counters deal damage. Together, players can deal 15 melee damage per 20 ticks. You cannot build in the court.
+Melee hits use normal damage and hurt cooldowns. Counters deal an extra 18. Ranged attacks fail, and the court is protected.
 
 **Troops**
 
-The marks at 150, 100 and 50 health each call 4 to 6 soldiers. The next wave waits until at most two remain.
+At 150, 100 and 50 health, watch for sparks. Expect 4 to 6 soldiers solo, or 8, 10 or 12 in a group. Make room for the next wave.
 
 **Tape**
 
@@ -1081,3 +1081,31 @@ Two shocks take one segment off the bar, 3 health per hit. The knight steps away
 **Shield**
 
 Leave the red circle before the shield lands. At half health the knight gives less warning before a charge.
+
+### 12.10 The Signalman
+
+Approach the machine at the Last Station. Match its eight lights to a panel above a gold button. Use the lift with an empty hand.
+
+**Left · D**
+
+Dash dot dot. Four lights come first. Press D within 16 seconds. The circuit sends all eight beats at 10 ticks each.
+
+**Rear · R**
+
+Dot dash dot. Four lights in the middle. Watch both wrists. One hook aims at you, one cuts you off. Strafe to break free before the next squeeze.
+
+**Right · U**
+
+Dot dot dash. Four lights at the end. Cross the high bridge to get back to D. A fresh call can come from any of the three stations.
+
+**Open armor**
+
+Wait at the copper rim. A reply opens the armor. Strike within 5 seconds. Deal 15 damage per round for 18 rounds. Partial hits carry over.
+
+**Salvo**
+
+Salvos fire every 6–8s. Dots scatter, dashes line up. Up to three players get a pair each. One tracks, one leads. Turn in the last second.
+
+**SOS**
+
+The two center lights signal a dot. All eight signal a dash. At 120 health all attacks work without a cap. Read the manifest below R.

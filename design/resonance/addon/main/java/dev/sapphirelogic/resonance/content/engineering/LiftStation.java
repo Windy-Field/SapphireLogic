@@ -23,7 +23,7 @@ public final class LiftStation extends MachineEntity {
     // 面向控制器站在外侧，近排左、远排左、远排右、近排右依次是 8、4、2、1
     private static final int[] LATERAL = {-2, -2, 2, 2};
     private static final int[] DEPTH = {0, 4, 4, 0};
-    private int selection = UNSET;
+    private int legacyHeight = UNSET;
     private boolean high;
     private boolean ready;
     private long runningUntil;
@@ -37,6 +37,9 @@ public final class LiftStation extends MachineEntity {
     /** 没有选择线时用手柄指定目标，有选择线时角点决定楼层 */
     @Override
     public void operate(ServerLevel level, Player player) {
+        if (player.isSpectator() || !player.isAlive() || player.level() != level || isRemoved()) {
+            return;
+        }
         if (!LiftRoute.complete(level, worldPosition, front())) {
             tell(player, "lift_frame");
             return;
@@ -52,13 +55,14 @@ public final class LiftStation extends MachineEntity {
         }
         int here = floors.indexOf(worldPosition);
         int code = address(level);
+        int selection = LiftChoice.selected(player, worldPosition, legacyHeight);
         if (player.isShiftKeyDown()) {
-            choose(player, floors, here, code);
+            choose(player, floors, here, code, selection);
             return;
         }
         int next = code;
         if (code == UNSET) {
-            next = destination(floors, here);
+            next = destination(floors, here, selection);
         }
         if (next >= floors.size()) {
             tell(player, "invalid_floor");
@@ -92,12 +96,12 @@ public final class LiftStation extends MachineEntity {
     }
 
     /** 记住目标的实际高度，临时拆去别的楼层时不会把乘客送错地方 */
-    private void choose(Player player, List<BlockPos> floors, int here, int code) {
+    private void choose(Player player, List<BlockPos> floors, int here, int code, int selection) {
         if (code != UNSET) {
             player.sendOverlayMessage(Component.translatable("works.sapphirelogic_resonance.address", code));
             return;
         }
-        int next = destination(floors, here);
+        int next = destination(floors, here, selection);
         if (selection == floors.get(next).getY()) {
             next = (next + 1) % floors.size();
             if (next == here) {
@@ -105,12 +109,12 @@ public final class LiftStation extends MachineEntity {
             }
         }
         selection = floors.get(next).getY();
-        setChanged();
+        LiftChoice.remember(player, worldPosition, selection);
         player.sendOverlayMessage(Component.translatable("works.sapphirelogic_resonance.floor", next, selection));
     }
 
     /** 未手动指定时优先上行，顶层默认返回上一层 */
-    private int destination(List<BlockPos> floors, int here) {
+    private int destination(List<BlockPos> floors, int here, int selection) {
         if (selection != UNSET) {
             for (int index = 0; index < floors.size(); index = index + 1) {
                 if (floors.get(index).getY() == selection && index != here) {
@@ -146,7 +150,7 @@ public final class LiftStation extends MachineEntity {
 
     /** 轿厢、乘客与落脚点全部通过检查后再启程 */
     private void depart(ServerLevel level, Player player, BlockPos target, int number) {
-        if (player.isPassenger() || player.isSleeping() || player.isSpectator()) {
+        if (player.isPassenger() || player.isSleeping()) {
             return;
         }
         var from = LiftRoute.berth(worldPosition, front());
@@ -181,7 +185,9 @@ public final class LiftStation extends MachineEntity {
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putInt("SelectedHeight", selection);
+        if (legacyHeight != UNSET) {
+            output.putInt("SelectedHeight", legacyHeight);
+        }
         output.putLong("RunningUntil", runningUntil);
         output.putInt("TravelDirection", direction);
     }
@@ -190,7 +196,7 @@ public final class LiftStation extends MachineEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        selection = input.getIntOr("SelectedHeight", UNSET);
+        legacyHeight = input.getIntOr("SelectedHeight", UNSET);
         runningUntil = input.getLongOr("RunningUntil", 0);
         direction = input.getIntOr("TravelDirection", 0);
         ready = false;

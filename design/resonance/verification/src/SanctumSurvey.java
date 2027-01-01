@@ -21,7 +21,7 @@ final class SanctumSurvey {
     private static final int REGION_RADIUS = 16;
     private static final int SAMPLE_GAP = 320;
     private static final int SAMPLE_RADIUS = 4;
-    private static final Identifier ID = Identifier.parse("sapphirelogic:ruins/resonance_sanctum");
+    private static final Identifier ID = Identifier.parse("sapphirelogic:resonance_sanctum");
     private final ServerLevel level;
     private final StructureSet sites;
     private final ChunkGeneratorStructureState state;

@@ -1,11 +1,13 @@
 package dev.sapphirelogic.resonance.tools.arena;
 
 import dev.sapphirelogic.resonance.tools.creature.ArenaGuardian;
+import dev.sapphirelogic.tools.progress.CircuitProgress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -43,6 +45,9 @@ public final class ArenaBinding {
         if (!(entity instanceof ArenaGuardian guardian)) {
             return false;
         }
+        if (guardian.binding().kind.naturalOnly) {
+            return true;
+        }
         if (guardian.binding().restoring) {
             return false;
         }
@@ -64,6 +69,11 @@ public final class ArenaBinding {
         return true;
     }
 
+    /** 提示只需要场地种类，不向客户端传送场地登记表或玩家信息 */
+    public ArenaKind kind() {
+        return kind;
+    }
+
     /** 仅在首次载入和位置变化时检查边界，平时直接核对本场记录 */
     public boolean update(ServerLevel level) {
         if (suspended) {
@@ -78,6 +88,10 @@ public final class ArenaBinding {
                 returnHome();
             }
             return true;
+        }
+        if (training && kind.naturalOnly) {
+            suspend();
+            return false;
         }
         if (training) {
             return checkPractice(level);
@@ -128,6 +142,19 @@ public final class ArenaBinding {
         return guardian.blockPosition();
     }
 
+    /** 以模板实际旋转方向还原左右报台，试打场地默认朝北 */
+    public Rotation rotation() {
+        if (site == null) {
+            return Rotation.NONE;
+        }
+        return site.piece.getRotation();
+    }
+
+    /** 和平接回后保留实体及其归属，不能按普通击杀重复结算 */
+    public boolean rescue() {
+        return kind == ArenaKind.STATION && official() && settle(true);
+    }
+
     /** 供控制柜核验本场守卫，旧场次不能使用新一轮按钮 */
     public ArenaSession session() {
         return session;
@@ -135,7 +162,32 @@ public final class ArenaBinding {
 
     /** 只在确认这只守卫仍属于本场时提交结算 */
     public boolean finish(boolean victory) {
-        return official() && session.finish(victory);
+        if (!official()) {
+            return false;
+        }
+        if (!victory) {
+            return session.finish(false);
+        }
+        return settle(false);
+    }
+
+    /** 先记下同一场的参战者，再封存唯一结局。救援和击破都只给当前名单发一次进度 */
+    private boolean settle(boolean rescued) {
+        ServerLevel level = (ServerLevel) guardian.level();
+        List<ServerPlayer> participants = guardian.audience().members(level);
+        boolean accepted;
+        if (rescued) {
+            accepted = session.rescue();
+        } else {
+            accepted = session.finish(true);
+        }
+        if (!accepted) {
+            return false;
+        }
+        for (ServerPlayer player : participants) {
+            CircuitProgress.award(player, kind.guardian.getPath());
+        }
+        return true;
     }
 
     /** 记录开战和休眠，不给场外练习写世界记录 */
@@ -169,7 +221,7 @@ public final class ArenaBinding {
             if (kind == ArenaKind.FORGE) {
                 home = input.read("ForgeCenter", BlockPos.CODEC).orElse(null);
                 legacy = home != null;
-            } else {
+            } else if (kind == ArenaKind.CLOCK) {
                 legacy = input.getInt("ClockLocks").isPresent();
             }
         }
@@ -180,7 +232,7 @@ public final class ArenaBinding {
 
     /** 管理员只能从对应建筑的同类个体中人工指定，不能把试打个体变成奖励来源 */
     boolean candidate(ArenaSite location) {
-        return !training && kind == location.kind && location.bounds.contains(guardian.position());
+        return !kind.naturalOnly && !training && kind == location.kind && location.bounds.contains(guardian.position());
     }
 
     /** 只有管理员重开场次时可以临时允许明确指定的新守卫入场 */
@@ -211,7 +263,7 @@ public final class ArenaBinding {
         BlockPos position = guardian.blockPosition();
         ArenaSite location = ArenaSite.at(level, position);
         if (location == null) {
-            if (home != null && !legacy || ArenaSite.overlapping(level, guardian.getBoundingBox()) != null) {
+            if (kind.naturalOnly || home != null && !legacy || ArenaSite.overlapping(level, guardian.getBoundingBox()) != null) {
                 suspend();
                 return false;
             }
@@ -241,7 +293,7 @@ public final class ArenaBinding {
             attach(location, registry.claim(location, original));
             return true;
         }
-        if (original == null && legacy && legacyOrigin(location)) {
+        if (original == null && !kind.naturalOnly && legacy && legacyOrigin(location)) {
             if (!location.residentsReady(level)) {
                 retry = RETRY;
                 return false;
@@ -281,6 +333,7 @@ public final class ArenaBinding {
         site = location;
         home = location.center;
         session = record;
+        guardian.setArenaBounds(location.piece.getBoundingBox());
         legacy = false;
         training = false;
         if (suspended) {

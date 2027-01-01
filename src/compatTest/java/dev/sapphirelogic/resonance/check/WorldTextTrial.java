@@ -13,8 +13,9 @@ import java.io.IOException;
 
 /** 在新世界放置正式的水工坊，并用遗迹战利品表生成一本原版手记 */
 final class WorldTextTrial implements TrialPlan {
-    private static final BlockPos RESONATOR_SIGN = new BlockPos(52, 182, 34);
-    private static final String SIGN_TITLE = "sign.sapphirelogic.resonator.1";
+    private static final BlockPos OLD_GUIDE = new BlockPos(52, 182, 34);
+    private static final BlockPos CONTROL_SIGN = new BlockPos(26, 210, 39);
+    private static final String SIGN_TITLE = "sign.sapphirelogic.steps.1";
     private static final String BOOK_NAME = "story.sapphirelogic.sanctum.title";
     private static final String FIRST_PAGE = "story.sapphirelogic.sanctum.page.1";
     private static final int SIGN_PHOTO = 125;
@@ -43,12 +44,17 @@ final class WorldTextTrial implements TrialPlan {
             visit.command("tp @s 52.5 181.3 36.3 180 15");
         }
         if (tick == 62) {
-            visit.command("place template sapphirelogic:examples/waterworks 37 172 23");
+            visit.command("place template sapphirelogic:waterworks 37 172 23");
+            visit.command("place template sapphirelogic:computer/part_7 0 180 32 none none 1 0 strict");
+            visit.expect(visit.player.level().isEmptyBlock(OLD_GUIDE), "水工坊残留教学牌");
             visit.command("loot give @s loot sapphirelogic:chests/resonance/resonance_sanctum");
             visit.command("tp @s 52.5 181.3 36.3 180 15");
         }
+        if (tick == 107) {
+            visit.command("tp @s 26.5 210 41.7 180 21");
+        }
         if (tick == 200) {
-            visit.expect(checked && opened, "客户端未能读到标牌和手记");
+            visit.expect(checked && opened, "客户端未能读到计算机控制标签和手记");
             return visit.report();
         }
         return false;
@@ -62,7 +68,7 @@ final class WorldTextTrial implements TrialPlan {
         }
         Minecraft game = Minecraft.getInstance();
         try {
-            if (!checked && game.level.getBlockEntity(RESONATOR_SIGN) instanceof SignBlockEntity sign) {
+            if (!checked && game.level.getBlockEntity(CONTROL_SIGN) instanceof SignBlockEntity sign) {
                 checkSign(sign);
                 WorldTextLayout.check(game, sign.getMaxTextLineWidth());
                 checked = true;

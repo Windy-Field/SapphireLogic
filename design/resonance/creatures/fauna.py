@@ -3,7 +3,7 @@ from pipeline.manifest import NAMESPACE
 from creatures.aprons import uniforms
 from creatures import eggs
 from pipeline.arrival import function
-from treasure.pools import item, pool, tape
+from treasure.pools import item, pool, special, tape
 
 PACKAGE = "dev.sapphirelogic.resonance.content.creature."
 
@@ -14,6 +14,7 @@ class Species:
     def __init__(self, path, animal, model, chinese, english, category="creature"):
         """注册路径也是语言文件和生成规则使用的名称"""
         self.path = path
+        self.creative_egg = True
         self.animal = animal
         self.model = model
         self.chinese = chinese
@@ -113,7 +114,7 @@ def frontier_species():
 
 
 def keepers():
-    """逐光鳐和两位守卫随建筑生成，不占野外随机生成的位置"""
+    """逐光鳐和三位守卫随建筑生成，不占野外随机生成的位置"""
     ray = Species("beacon_ray", "BeaconRay", "BeaconRayModel", "逐光鳐", "Beacon Ray")
     statue = Species("pendulum_colossus", "PendulumColossus", "ColossusView",
                      "钟摆巨像", "Pendulum Colossus", "monster")
@@ -123,7 +124,13 @@ def keepers():
     knight.drops.append(pool([item("sapphirelogic_resonance:resonant_lens")]))
     knight.drops.append(pool([item("sapphirelogic:insulating_cover", 4, 8)]))
     knight.drops.append(pool([item("sapphirelogic:copper_wire", 3, 6)]))
-    return [ray, statue, knight]
+    listener = Species("listener", "Listener", "ListenerView", "报务员", "The Signalman", "monster")
+    listener.creative_egg = False
+    hammer = special("iron_nugget", "last_hammer", ("缺角的发报锤", "Chipped Telegraph Key"),
+                     [("最后两个短点没能发出", "Two dots short of a reply")])
+    listener.drops.append(pool([hammer]))
+    listener.drops.append(pool([item("sapphirelogic_resonance:resonant_sapphire", 1, 2)]))
+    return [ray, statue, knight, listener]
 
 
 def population():
@@ -209,7 +216,8 @@ def register(pack, addon):
             addon.client.append(view)
         key = "entity." + NAMESPACE + "." + animal.path
         addon.text(key, animal.chinese, animal.english)
-        eggs.register(pack, addon, animal)
+        if animal.creative_egg:
+            eggs.register(pack, addon, animal)
         if animal.drops:
             table = {"type": "minecraft:entity", "pools": animal.drops}
             pack.write_json(f"data/{NAMESPACE}/loot_table/entities/{animal.path}.json", table)

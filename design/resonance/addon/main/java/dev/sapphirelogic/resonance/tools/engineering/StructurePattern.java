@@ -21,7 +21,19 @@ public final class StructurePattern {
     private final List<Cell> cells = new ArrayList<>();
 
     /** 一格只保存相对位置和材料标签，便于整合包补充可用木料或石材 */
-    private record Cell(int right, int height, int back, TagKey<Block> material) {
+    private static final class Cell {
+        private final int right;
+        private final int height;
+        private final int back;
+        private final TagKey<Block> material;
+
+        /** 按机头的朝向记录偏移和材料要求，旋转整台机器后仍能用同一张图核对 */
+        private Cell(int right, int height, int back, TagKey<Block> material) {
+            this.right = right;
+            this.height = height;
+            this.back = back;
+            this.material = material;
+        }
     }
 
     /** 在定义图形前先说明每个符号允许放哪些方块 */
@@ -54,12 +66,12 @@ public final class StructurePattern {
     /** 检查实际朝向下的每个支撑位置。未加载的一端不会触发强制加载 */
     public boolean matches(ServerLevel level, BlockPos origin, Direction facing) {
         for (Cell cell : cells) {
-            BlockPos pos = at(origin, facing, cell.right(), cell.height(), cell.back());
+            BlockPos pos = at(origin, facing, cell.right, cell.height, cell.back);
             if (!SapphireSignal.loaded(level, pos)) {
                 return false;
             }
             BlockState state = level.getBlockState(pos);
-            if (!state.is(cell.material())) {
+            if (!state.is(cell.material)) {
                 return false;
             }
         }

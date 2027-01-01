@@ -8,7 +8,7 @@ from pipeline.timer_checks import check_timers
 from pipeline.validation import ROOT, check_member, check_resident, check_template
 from worldgen.distribution import ROADS
 
-FORGE = "ruins/induction_forge"
+FORGE = "induction_forge"
 PANEL = foundry_wires.CONTROL_ROW
 TRACKS = foundry_wires.TRACKS
 

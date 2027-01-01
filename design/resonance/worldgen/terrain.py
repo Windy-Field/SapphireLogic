@@ -72,9 +72,9 @@ class Region:
         stages[2].append("minecraft:amethyst_geode")
         stages[6] = minerals
         for plant in self.plants:
-            key = "minecraft:" + plant
-            if plant.startswith("vale/"):
-                key = "sapphirelogic:" + plant
+            key = plant
+            if ":" not in plant:
+                key = "minecraft:" + plant
             stages[9].append(key)
         carvers = ["minecraft:cave", "minecraft:canyon"]
         if self.name == "echo_vale":
@@ -94,29 +94,29 @@ class Region:
 REGIONS = [
     Region("echo_vale", (ANY, ANY, ANY, 0, 1), "#65bda1", "#3b9998", "#249ebb", []),
     Region("gleam_fields", (MILD, [-2.0, 0.05], LAND, 0, 0), "#6fc794", "#439689", "#2475af",
-           ["vale/sparse", "vale/needles"] + MEADOW, extra_climate=BANK),
+           ["sapphirelogic:sparse", "sapphirelogic:needles"] + MEADOW, extra_climate=BANK),
     Region("resonant_grove", (CANOPY, [0.05, 2.0], LAND, 0, 0), "#439894", "#327f9b", "#27789b",
-           ["vale/bells", "vale/needles"] + MOSS),
+           ["sapphirelogic:bells", "sapphirelogic:needles"] + MOSS),
     Region("verdigris_flats", (WARM, [-2.0, -0.08], LAND, 0, 0), "#c59858", "#ca6e47", "#2f898c",
-           ["vale/sparse", "vale/needles", "patch_grass_savanna"]),
+           ["sapphirelogic:sparse", "sapphirelogic:needles", "patch_grass_savanna"]),
     Region("copper_braids", (WARM, [-0.08, 0.08], SLOPE, 0, 0), "#cfa353", "#db602e", "#389e9d",
-           ["vale/umbrellas", "flower_plains", "patch_grass_savanna"],
+           ["sapphirelogic:umbrellas", "flower_plains", "patch_grass_savanna"],
            extra_climate=(WARM, [0.08, 2.0], [MARSH[1], SLOPE[1]], 0, 0)),
     Region("chime_ridges", ([-2.0, 0.08], [-0.08, 2.0], HIGH, 0, 0), "#759c91", "#728cc8", "#5779be",
-           ["vale/forks", "vale/needles", "flower_meadow", "patch_grass_meadow"]),
+           ["sapphirelogic:forks", "sapphirelogic:needles", "flower_meadow", "patch_grass_meadow"]),
     Region("mirror_shoals", (ANY, ANY, [-0.63, -0.14], 0, 0), "#79c6af", "#69a8be", "#2cacc6",
-           ["vale/water_bloom", "seagrass_normal"]),
+           ["sapphirelogic:water_bloom", "seagrass_normal"]),
     Region("silent_depths", (ANY, ANY, ANY, 1, ANY), "#344c64", "#314963", "#264475", ["glow_lichen"]),
     Region("shattered_spires", ([0.08, 2.0], ANY, HIGH, 0, 0), "#668eab", "#6e8bc5", "#4468ae",
-           ["vale/needles", "trees_snowy", "patch_grass_meadow"]),
+           ["sapphirelogic:needles", "trees_snowy", "patch_grass_meadow"]),
     Region("memory_sea", (ANY, ANY, [-2.0, -0.63], 0, 0), "#3baca6", "#368883", "#204f98",
            ["seagrass_normal", "kelp_cold"]),
     Region("dusk_glade", ([-2.0, CANOPY[0]], [0.05, 2.0], LAND, 0, 0), "#679e93", "#8966ad", "#4179b8",
-           ["vale/twilight", "vale/dusk_bell"] + MOSS),
+           ["sapphirelogic:twilight", "sapphirelogic:dusk_bell"] + MOSS),
     Region("amber_fen", (WARM, [0.08, 2.0], MARSH, 0, 0), "#a9b565", "#669050", "#419b94",
-           ["vale/willows", "vale/amber_reed", "vale/water_bloom"] + MEADOW),
+           ["sapphirelogic:willows", "sapphirelogic:amber_reed", "sapphirelogic:water_bloom"] + MEADOW),
     Region("wind_terraces", ([-2.0, 0.08], [-2.0, -0.08], HIGH, 0, 0), "#72adac", "#5986a5", "#4982c0",
-           ["vale/wind_flutes", "vale/windplume", "flower_meadow", "patch_grass_meadow"])
+           ["sapphirelogic:wind_flutes", "sapphirelogic:windplume", "flower_meadow", "patch_grass_meadow"])
 ]
 
 

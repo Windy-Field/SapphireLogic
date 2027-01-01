@@ -75,7 +75,7 @@ final class LakeDeck extends SiteFrame {
     /** 用游戏自带的模板放置命令，只把坐标记在演示世界 */
     void assemble() {
         var start = origin.offset(CORNER);
-        visit.command("place template sapphirelogic:examples/waterworks " + start.toShortString().replace(",", ""));
+        visit.command("place template sapphirelogic:waterworks " + start.toShortString().replace(",", ""));
         System.out.println("WORKS ORIGIN " + origin);
     }
 

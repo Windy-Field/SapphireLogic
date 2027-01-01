@@ -3,6 +3,7 @@ String classicNames(String text) {
     text = text.replace('import net.minecraft.client.gui.GuiGraphics;', 'import dev.sapphirelogic.tools.legacy.GuiGraphics;')
     text = text.replace('player.level()', 'player.level')
     text = text.replace('user.level()', 'user.level')
+    text = text.replace('victim.level()', 'victim.level')
     text = text.replace('import net.minecraft.world.level.material.MapColor;', 'import net.minecraft.world.level.material.MaterialColor;')
     text = text.replace('MapColor ', 'MaterialColor ')
     text = text.replace('MapColor.byId(', 'MaterialColor.byId(')
@@ -83,7 +84,6 @@ String readerNames(String text) {
     text = text.replace('ResourceLocation.fromNamespaceAndPath("sapphirelogic_resonance", "blank_tape")',
         'ResourceLocation.tryParse("sapphirelogic_resonance:blank_tape")')
     text = text.replace('getIntOr(PATTERN, 0)', 'getInt(PATTERN)')
-    text = text.replace('PAPER_X, PAPER_Y, Section.INPUT', 'PAPER_X, PAPER_Y')
     text = text.replace('GuiGraphicsExtractor', 'GuiGraphics')
     text = text.replace('graphics.text(', 'graphics.drawString(')
     text = text.replace('Button.Builder<?>', 'Button.Builder')
@@ -99,6 +99,13 @@ tasks.named('collectSources') {
         for (File source in fileTree(destinationDir).matching { include '**/*.java' }) {
             String original = source.getText('UTF-8')
             String text = original
+            // 旧版沿用资源位置类型，1.20.1 及以前用完整方法名查找进度
+            if (source.name == 'CircuitProgress.java') {
+                text = text.replace('Identifier', 'ResourceLocation')
+                if (minecraft_version != '1.21.1') {
+                    text = text.replace('getAdvancements().get(id)', 'getAdvancements().getAdvancement(id)')
+                }
+            }
             if (source.path.contains(File.separator + 'compat' + File.separator)) {
                 text = text.replace('import net.minecraft.resources.Identifier;', 'import net.minecraft.resources.ResourceLocation;')
                 text = text.replace('public Identifier get', 'public ResourceLocation get')
@@ -113,6 +120,11 @@ tasks.named('collectSources') {
             // 1.20.1 及以前的中键选取回调只传入方块读取接口
             if (source.name == 'WirePlatform.java' && minecraft_version != '1.21.1') {
                 text = text.replace('getCloneItemStack(LevelReader level', 'getCloneItemStack(BlockGetter level')
+            }
+            // 老版本槽位没有区域参数，装配台和读带机的背包校验仍然共用本体代码
+            if (source.name == 'WorkbenchSlots.java' || source.name == 'ReaderMenu.java') {
+                text = text.replace(', Section.INPUT)', ')')
+                text = text.replace(', Section.RESULT)', ')')
             }
             if (source.parentFile.name == 'machine') {
                 text = readerNames(text)

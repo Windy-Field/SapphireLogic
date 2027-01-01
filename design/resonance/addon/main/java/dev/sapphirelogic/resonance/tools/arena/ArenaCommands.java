@@ -88,7 +88,7 @@ final class ArenaCommands {
         }
         var level = source.getLevel();
         ArenaSession session = ArenaRegistry.get(level).find(site.center);
-        if (!site.residentsReady(level) || session != null && !session.closed()) {
+        if (site.kind.naturalOnly || !site.residentsReady(level) || session != null && !session.closed()) {
             return refuse(source);
         }
         for (var actor : level.getEntitiesOfClass(ArenaGuardian.class, site.bounds)) {

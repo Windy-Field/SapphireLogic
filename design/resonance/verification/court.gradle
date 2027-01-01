@@ -1,5 +1,6 @@
 import org.gradle.api.invocation.Gradle
 import org.gradle.api.tasks.Copy
+import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.api.tasks.bundling.Jar
 
@@ -32,8 +33,8 @@ class CourtSession implements Action<Gradle> {
             output = new File(compat, plan)
         }
         File game = new File(output, "game")
-        // 各个场景编译同一套验收代码，只有运行包、日志、世界和画面需要隔离
-        File classes = new File(project.projectDir, "build/resonance/verification/classes")
+        // 两个测试进程可能同时编译。把测试类和各自的安装包放在一起，避免增量编译互相清理
+        File classes = new File(output, "classes")
         def addon = project.tasks.getByName("buildResonance")
         def compile = project.tasks.create("compileCourtTrial", JavaCompile)
         compile.source(new File(sources, "src"))
@@ -46,6 +47,16 @@ class CourtSession implements Action<Gradle> {
         compile.classpath = compile.classpath + project.configurations.getByName("valeEnergy")
         compile.options.encoding = "UTF-8"
         compile.options.compilerArgs.add("-proc:none")
+        // 使用客户端实际烘焙的几何体检查装甲接缝和眼灯，独立检查不需要启动游戏窗口
+        def model = project.tasks.create("checkSignalmanModel", JavaExec)
+        model.group = "verification"
+        model.dependsOn(compile)
+        model.classpath = project.files(classes) + compile.classpath + project.sourceSets.client.runtimeClasspath
+        model.javaLauncher.set(project.tasks.getByName("runClient").javaLauncher)
+        model.mainClass.set("dev.sapphirelogic.resonance.check.SignalmanModelCheck")
+        File modelFolder = new File(project.projectDir, "build/resonance/verification")
+        modelFolder.mkdirs()
+        model.workingDir(modelFolder)
         def jar = project.tasks.create("packCourtTrial", Jar)
         jar.dependsOn(compile)
         jar.from(classes)
@@ -114,6 +125,20 @@ class CourtSession implements Action<Gradle> {
         if (project.hasProperty("courtBackground")) {
             client.systemProperty("court.background", "true")
         }
+        // 双客户端只使用临时世界，端口由房主进程向本机系统申请
+        if (plan != null && (plan.startsWith("PartyHost") || plan.startsWith("PartyGuest"))) {
+            if (!packaged || language == null || project.hasProperty("courtReview")) {
+                throw new GradleException("双客户端需要安装包和独立语言目录，禁止载入现有存档")
+            }
+            client.systemProperty("court.loopback", "true")
+            if (project.isCombined) {
+                client.systemProperty("court.station", "true")
+            }
+            if (plan.startsWith("PartyGuest")) {
+                client.systemProperty("court.port", project.property("partyPort"))
+                client.args("--username", "SapphireGuest")
+            }
+        }
         if (project.hasProperty("courtFilm")) {
             client.systemProperty("court.film", "true")
         }
@@ -127,7 +152,9 @@ class CourtSession implements Action<Gradle> {
             client.systemProperty("court.review", project.property("courtReview"))
         }
         // 资料页需要较大的实机原图，显式取景尺寸优先于普通测试窗口
-        if (project.hasProperty("courtAlbum")) {
+        if (plan != null && plan.startsWith("Listener") && project.hasProperty("courtFilm")) {
+            client.args("--width", "1280", "--height", "720")
+        } else if (project.hasProperty("courtAlbum")) {
             client.args("--width", "1824", "--height", "1140")
         } else if (plan != null && (plan.startsWith("Icons") || plan.startsWith("Memory")
                 || plan.startsWith("Viewer") || plan.startsWith("BenchAlbum")
@@ -220,6 +247,15 @@ class CheckCourtLog implements Action<Task> {
         }
         if (task.project.hasProperty("valeLife")) {
             expected = "VALLEY FINISHED failures=0"
+        }
+        String plan = task.project.findProperty("valeLife")
+        if (plan != null && (plan.startsWith("PartyHost") || plan.startsWith("PartyGuest"))) {
+            if (!output.contains("PARTY LINK assembled ")) {
+                throw new GradleException("本客户端没有取到预期成品，详见 " + log)
+            }
+            if (task.project.isCombined && !output.contains("PARTY LINK open ")) {
+                throw new GradleException("本客户端没有收到报务员开甲状态，详见 " + log)
+            }
         }
         if (!output.contains(expected)) {
             throw new GradleException("实机检查未通过，详见 " + log)

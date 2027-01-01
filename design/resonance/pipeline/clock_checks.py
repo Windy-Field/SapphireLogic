@@ -10,8 +10,8 @@ from worldgen.distribution import ROADS
 
 def check_clock(archive, creatures, logic):
     """栈台在独立预览里保留灯路，巨像和逐光鳐只加载到完整模组"""
-    rule = ROOT + "worldgen/structure/ruins/clock_court.json"
-    template = ROOT + "structure/ruins/clock_court.nbt"
+    rule = ROOT + "worldgen/structure/clock_court.json"
+    template = ROOT + "structure/clock_court.nbt"
     for path in (rule, template):
         if (path in archive.namelist()) != creatures:
             raise ValueError("钟庭与安装版本不符 " + path)

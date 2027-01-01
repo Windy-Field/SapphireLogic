@@ -78,11 +78,10 @@ def vent(name, height):
 
 def patch(pack, name, fallback, groups):
     """每簇落在实际地面上。纯数据包改种原版野花，不依赖附加模组的方块"""
-    path = "vale/" + name
     state = {"id": "minecraft:" + fallback}
     if pack.addon:
         state = {"id": NAMESPACE + ":" + name, "properties": {"age": "2"}}
-    pack.json("worldgen/feature/" + path, {"type": "minecraft:simple_block", "to_place": state})
+    pack.json("worldgen/feature/" + name, {"type": "minecraft:simple_block", "to_place": state})
     tests = [
         {"type": "minecraft:matching_block_tag", "tag": "minecraft:air"},
         {"type": "minecraft:matching_blocks", "blocks": SOILS, "offset": [0, -1, 0]}
@@ -99,7 +98,7 @@ def patch(pack, name, fallback, groups):
     ]
     if pack.addon:
         placement.append({"type": NAMESPACE + ":outside_buildings"})
-    pack.json("worldgen/placed_feature/" + path, {"feature": "sapphirelogic:" + path, "placement": placement})
+    pack.json("worldgen/placed_feature/" + name, {"feature": "sapphirelogic:" + name, "placement": placement})
 
 
 def register(pack):

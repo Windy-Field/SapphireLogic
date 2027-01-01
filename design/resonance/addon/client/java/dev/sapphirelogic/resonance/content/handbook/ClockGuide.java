@@ -237,12 +237,12 @@ final class ClockGuide {
             phase = Phase.CIRCUIT;
             age = age % duration;
             scene.item(4, 2.2F + demo.drop(), 0, "minecraft:iron_sword", 2.6F);
-            demo.status(demo.text("近战   15 / 20 刻", "Melee   15 / 20 ticks"));
+            demo.status(demo.text("近战   原版伤害", "Melee   Normal damage"));
         }
         Specimen.colossus(scene, phase, demo.time, age, duration, saved, locks);
     }
 
-    /** 三段依次展示四人、五人和六人的队列，火花提示和第一声钟响共用该段的拍长 */
+    /** 按单人模式演示三种队列，火花提示和第一声钟响共用该段的拍长 */
     private static void reinforcements(Demo demo) {
         Scene scene = demo.scene;
         scene.view(14, 5.7F, 0.8F);

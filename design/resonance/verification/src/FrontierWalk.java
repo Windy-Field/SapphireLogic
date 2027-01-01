@@ -58,7 +58,17 @@ final class FrontierWalk implements TrialPlan, Predicate<Holder<Biome>> {
     }
 
     /** 群系、对应的野生植物和采样高度 */
-    private record Garden(String name, String plant, int height) {
+    private static final class Garden {
+        private final String name;
+        private final String plant;
+        private final int height;
+
+        /** 把群系名与要寻找的植物配对，高度用于确定搜索起点 */
+        private Garden(String name, String plant, int height) {
+            this.name = name;
+            this.plant = plant;
+            this.height = height;
+        }
     }
 
     /** 交给原版定位查询的目标条件 */
@@ -131,16 +141,16 @@ final class FrontierWalk implements TrialPlan, Predicate<Holder<Biome>> {
 
     /** 在远离固定入口的地点查找，避免把教学站的景观当作野外植物 */
     private void locate() {
-        var key = Identifier.parse("sapphirelogic:" + garden.name());
+        var key = Identifier.parse("sapphirelogic:" + garden.name);
         biome = ResourceKey.create(Registries.BIOME, key);
-        plant = BuiltInRegistries.BLOCK.getValue(Identifier.parse("sapphirelogic_resonance:" + garden.plant()));
-        var origin = new BlockPos(1520, garden.height(), -1536);
+        plant = BuiltInRegistries.BLOCK.getValue(Identifier.parse("sapphirelogic_resonance:" + garden.plant));
+        var origin = new BlockPos(1520, garden.height, -1536);
         var found = visit.level.findClosestBiome3d(this, origin, 3200, 18, 48);
         if (found == null || !(plant instanceof WildCrop)) {
-            throw new IllegalStateException("无法定位群系或缺少植物 " + garden.name());
+            throw new IllegalStateException("无法定位群系或缺少植物 " + garden.name);
         }
         anchor = found.getFirst();
-        System.out.println("FRONTIER BIOME " + garden.name() + " " + anchor);
+        System.out.println("FRONTIER BIOME " + garden.name + " " + anchor);
         String destination = anchor.getX() + " 119 " + anchor.getZ() + " 0 76";
         visit.command("execute in sapphirelogic:resonance run tp @s " + destination);
     }
@@ -166,7 +176,7 @@ final class FrontierWalk implements TrialPlan, Predicate<Holder<Biome>> {
             }
         }
         if (plants.isEmpty()) {
-            throw new IllegalStateException("自然生成区没有成熟植株 " + garden.plant());
+            throw new IllegalStateException("自然生成区没有成熟植株 " + garden.plant);
         }
         int best = -1;
         BlockPos center = plants.getFirst();
@@ -182,7 +192,7 @@ final class FrontierWalk implements TrialPlan, Predicate<Holder<Biome>> {
                 center = candidate;
             }
         }
-        System.out.println("FRONTIER PLANTS " + garden.plant() + " count=" + plants.size() + " center=" + center);
+        System.out.println("FRONTIER PLANTS " + garden.plant + " count=" + plants.size() + " center=" + center);
         return center;
     }
 
@@ -211,7 +221,7 @@ final class FrontierWalk implements TrialPlan, Predicate<Holder<Biome>> {
         visit.expect(drops == 2, "采收和挖掘应各掉落一株 " + drops);
         level.setBlock(patch, plant.defaultBlockState(), Block.UPDATE_ALL);
         visit.expect(level.getBlockState(patch).getValue(WildCrop.AGE) == 0, "移栽没有回到幼苗");
-        System.out.println("FRONTIER HARVEST " + garden.plant() + " drops=" + drops + " meal=" + meal.getCount());
+        System.out.println("FRONTIER HARVEST " + garden.plant + " drops=" + drops + " meal=" + meal.getCount());
         visit.command("gamemode spectator");
     }
 

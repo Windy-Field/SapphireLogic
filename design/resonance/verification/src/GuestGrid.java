@@ -32,7 +32,17 @@ final class GuestGrid {
     private EnergyStorage box;
 
     /** 来访模组的两个真实样品，分别用于检验铜口和手持充电 */
-    record Guest(String mod, String block, String cell) {
+    static final class Guest {
+        private final String mod;
+        private final String block;
+        private final String cell;
+
+        /** 用同一模组的储能方块和电池分别验证供电及手持充电 */
+        Guest(String mod, String block, String cell) {
+            this.mod = mod;
+            this.block = block;
+            this.cell = cell;
+        }
     }
 
     /** 两次测量都在同一条水轮轴的背面进行 */
@@ -58,7 +68,7 @@ final class GuestGrid {
             return;
         }
         current = sample;
-        var id = Identifier.fromNamespaceAndPath(sample.mod(), sample.block());
+        var id = Identifier.fromNamespaceAndPath(sample.mod, sample.block);
         var block = BuiltInRegistries.BLOCK.getValue(id);
         yard.visit.expect(block != Blocks.AIR, "找不到储能箱 " + id);
         yard.level.setBlock(receiving, block.defaultBlockState(), Block.UPDATE_ALL);
@@ -71,7 +81,7 @@ final class GuestGrid {
             return;
         }
         box = EnergyStorage.SIDED.find(yard.level, receiving, Direction.SOUTH);
-        yard.visit.expect(box != null && box.supportsInsertion(), current.mod() + " 的储能箱不接受电能");
+        yard.visit.expect(box != null && box.supportsInsertion(), current.mod + " 的储能箱不接受电能");
         if (box != null) {
             start = yard.level.getGameTime();
             stored = box.getAmount();
@@ -88,9 +98,9 @@ final class GuestGrid {
             long ticks = yard.level.getGameTime() - start;
             long gained = box.getAmount() - stored;
             long expected = source + ticks * 8 - machine().buffer().stored();
-            System.out.println("POWER GRID " + current.mod() + " ticks=" + ticks + " moved=" + gained
+            System.out.println("POWER GRID " + current.mod + " ticks=" + ticks + " moved=" + gained
                     + " expected=" + expected + " stored=" + box.getAmount());
-            yard.visit.expect(gained > 0 && gained == expected, current.mod() + " 储能箱收支不平");
+            yard.visit.expect(gained > 0 && gained == expected, current.mod + " 储能箱收支不平");
         }
         yard.level.removeBlock(receiving, false);
         box = null;
@@ -101,7 +111,7 @@ final class GuestGrid {
         if (current == null) {
             return;
         }
-        var key = Identifier.fromNamespaceAndPath(current.mod(), current.cell());
+        var key = Identifier.fromNamespaceAndPath(current.mod, current.cell);
         var cell = new ItemStack(BuiltInRegistries.ITEM.getValue(key));
         long before = machine().buffer().stored();
         yard.click(dynamo, cell, false);
@@ -123,10 +133,10 @@ final class GuestGrid {
             return;
         }
         current = sample;
-        var chest = Identifier.fromNamespaceAndPath(sample.mod(), sample.block());
+        var chest = Identifier.fromNamespaceAndPath(sample.mod, sample.block);
         var state = BuiltInRegistries.BLOCK.getValue(chest).defaultBlockState();
         yard.level.setBlock(dynamo.north(3), state, Block.UPDATE_ALL);
-        var key = Identifier.fromNamespaceAndPath(sample.mod(), "copper_cable");
+        var key = Identifier.fromNamespaceAndPath(sample.mod, "copper_cable");
         var item = BuiltInRegistries.ITEM.getValue(key);
         for (int step = 0; step <= 1; step = step + 1) {
             var stack = new ItemStack(item);
@@ -153,9 +163,9 @@ final class GuestGrid {
             return;
         }
         box = EnergyStorage.SIDED.find(yard.level, dynamo.north(3), Direction.SOUTH);
-        yard.visit.expect(box != null && box.getAmount() > 0, "铜缆没有向箱子传电 " + current.mod());
+        yard.visit.expect(box != null && box.getAmount() > 0, "铜缆没有向箱子传电 " + current.mod);
         if (box != null) {
-            System.out.println("POWER CABLE " + current.mod() + " stored=" + box.getAmount());
+            System.out.println("POWER CABLE " + current.mod + " stored=" + box.getAmount());
         }
         yard.machine(dynamo.north(4), SapphireMotor.ID, Direction.NORTH);
     }
@@ -167,8 +177,8 @@ final class GuestGrid {
         }
         var motor = (PowerUnit) yard.level.getBlockEntity(dynamo.north(4));
         long received = motor.buffer().stored();
-        System.out.println("POWER ROUND " + current.mod() + " motor=" + received);
-        yard.visit.expect(received > 0, current.mod() + " 无法给电动机供电");
+        System.out.println("POWER ROUND " + current.mod + " motor=" + received);
+        yard.visit.expect(received > 0, current.mod + " 无法给电动机供电");
         for (int offset = 4; offset > 0; offset = offset - 1) {
             yard.level.removeBlock(dynamo.north(offset), false);
         }
@@ -183,6 +193,6 @@ final class GuestGrid {
 
     /** 独立安装时只执行通用能源和蓝晶设备的试验 */
     private boolean loaded(Guest guest) {
-        return FabricLoader.getInstance().isModLoaded(guest.mod());
+        return FabricLoader.getInstance().isModLoaded(guest.mod);
     }
 }

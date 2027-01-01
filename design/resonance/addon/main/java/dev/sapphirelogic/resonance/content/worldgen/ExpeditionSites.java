@@ -4,6 +4,7 @@ import dev.sapphirelogic.resonance.tools.worldgen.Foundation;
 import dev.sapphirelogic.resonance.tools.worldgen.Landmark;
 import dev.sapphirelogic.resonance.tools.worldgen.MillLoftUpgrade;
 import dev.sapphirelogic.resonance.tools.worldgen.OutsideBuildings;
+import dev.sapphirelogic.resonance.tools.worldgen.StructureNames;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,6 +17,7 @@ public final class ExpeditionSites implements ModInitializer {
     /** 具体建筑、群系和间距由数据包决定 */
     @Override
     public void onInitialize() {
+        StructureNames.register();
         MillLoftUpgrade.register();
         Registry.register(BuiltInRegistries.STRUCTURE_TYPE, id("landmark"), Landmark.TYPE);
         Registry.register(BuiltInRegistries.STRUCTURE_PIECE, id("foundation"), Foundation.TYPE);

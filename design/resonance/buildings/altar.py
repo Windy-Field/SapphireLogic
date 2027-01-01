@@ -6,7 +6,7 @@ from pipeline.manifest import NAMESPACE
 
 CENTER = (-20, 66, 11)
 STORAGE = "sapphirelogic:echo_vale"
-TEMPLATE = "sapphirelogic:resonance/return_altar"
+TEMPLATE = "sapphirelogic:return_altar"
 SOIL = ("grass_block", "gravel", "dirt", "coarse_dirt", "rooted_dirt", "dirt_path")
 MEADOW = ("short_grass", "allium", "oxeye_daisy", "pink_tulip", "flowering_azalea",
           "fern", "azure_bluet", "cornflower", "dandelion", "poppy")
@@ -15,7 +15,7 @@ MEADOW = ("short_grass", "allium", "oxeye_daisy", "pink_tulip", "flowering_azale
 def place(pack, site):
     """新村下沉一格，先清出上下通道，再接回石桥小路"""
     pattern = village_altar()
-    pack.files["data/sapphirelogic/structure/resonance/return_altar.nbt"] = pattern.encode()
+    pack.files["data/sapphirelogic/structure/return_altar.nbt"] = pattern.encode()
     x, y, z = CENTER
     checks = []
     old_checks = []

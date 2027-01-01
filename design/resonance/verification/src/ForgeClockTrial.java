@@ -302,8 +302,8 @@ final class ForgeClockTrial implements TrialPlan {
         private void overview(int x, int height, int z) {
             var point = at(x, height, z);
             float yaw = turn.rotate(Direction.NORTH).toYRot();
-            visit.command("execute in sapphirelogic:resonance run tp @s " + (point.getX() + 0.5) + " " + point.getY() + " " + (point.getZ() + 0.5)
-                    + " " + yaw + " 90");
+            String position = (point.getX() + 0.5) + " " + point.getY() + " " + (point.getZ() + 0.5);
+            visit.command("execute in sapphirelogic:resonance run tp @s " + position + " " + yaw + " 90");
         }
 
         /** 只刷新战斗层，已经隐藏的整片屋架不需要反复遍历 */

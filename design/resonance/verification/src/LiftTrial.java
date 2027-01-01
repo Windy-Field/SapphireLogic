@@ -2,8 +2,6 @@ package dev.sapphirelogic.resonance.check;
 
 import dev.sapphirelogic.resonance.content.engineering.LiftCar;
 import dev.sapphirelogic.resonance.content.engineering.LiftRoute;
-import dev.sapphirelogic.resonance.content.engineering.ResonanceLift;
-import dev.sapphirelogic.resonance.tools.engineering.StructurePattern;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -168,33 +166,13 @@ final class LiftTrial implements TrialPlan {
     /** 构建三层竖直站台，试验区域额外摆放其余三个朝向 */
     private void build() {
         yard.floor();
-        pad(BOTTOM, FRONT);
-        pad(MIDDLE, FRONT);
-        pad(TOP, FRONT);
-        pad(BOTTOM.west(6), Direction.EAST);
-        pad(BOTTOM.east(6), Direction.WEST);
-        pad(BOTTOM.south(7), Direction.NORTH);
+        yard.lift(BOTTOM, FRONT);
+        yard.lift(MIDDLE, FRONT);
+        yard.lift(TOP, FRONT);
+        yard.lift(BOTTOM.west(6), Direction.EAST);
+        yard.lift(BOTTOM.east(6), Direction.WEST);
+        yard.lift(BOTTOM.south(7), Direction.NORTH);
         visit.command("tp @s 6.5 168 8.5 144 36");
-    }
-
-    /** 站台前缘朝着外部井道，正中方块下放一块紫水晶 */
-    private void pad(BlockPos station, Direction facing) {
-        for (int back = 0; back <= 4; back = back + 1) {
-            for (int right = -2; right <= 2; right = right + 1) {
-                boolean side = Math.abs(right) == 2;
-                boolean end = back == 0 || back == 4;
-                Block tile = registered("minecraft:light_blue_stained_glass");
-                if (side && end) {
-                    tile = registered("minecraft:cut_copper");
-                } else if (side || end) {
-                    tile = Blocks.SMOOTH_STONE;
-                }
-                put(StructurePattern.at(station, facing, right, 0, back), tile);
-            }
-        }
-        put(StructurePattern.at(station, facing, 0, -1, 2), Blocks.AMETHYST_BLOCK);
-        yard.machine(station, ResonanceLift.ID, facing);
-        visit.expect(LiftRoute.complete(visit.level, station, facing), "站台旋转失败 " + facing);
     }
 
     /** 读取真实注册表中的方块 */

@@ -2,6 +2,7 @@ package dev.sapphirelogic.resonance.content.engineering;
 
 import dev.sapphirelogic.resonance.tools.engineering.MachineBlock;
 import dev.sapphirelogic.resonance.tools.engineering.StructurePattern;
+import dev.sapphirelogic.resonance.tools.travel.SafeLanding;
 import dev.sapphirelogic.tools.wire.SapphireSignal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -120,7 +121,8 @@ public final class LiftRoute {
                 }
                 var ground = level.getBlockState(pos.below());
                 if (ground.isFaceSturdy(level, pos.below(), Direction.UP)
-                        && level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above())) {
+                        && level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above())
+                        && SafeLanding.free(level, Vec3.atBottomCenterOf(pos))) {
                     return pos;
                 }
             }

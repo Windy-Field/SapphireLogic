@@ -9,6 +9,7 @@ from pipeline.manifest import NAMESPACE, VERSION
 from pipeline.wording import check_messages
 from pipeline.room_checks import check_buildings, check_village
 from pipeline.clock_checks import check_clock
+from pipeline.station_checks import check_station
 from pipeline.forge_checks import check_forge
 from pipeline.workshop_checks import check_workshop
 from pipeline.sanctum_checks import check_sanctums
@@ -35,12 +36,7 @@ from treasure.rewards import VALLEY, STATIONS, BRIDGE, PYRAMID, DUNGEON
 
 DESIGN = Path(__file__).resolve().parent
 OUTPUT = DESIGN.parents[1] / "build" / "resonance"
-PLACE_TITLES = {
-    "notice.sapphirelogic.station": "tide_station",
-    "notice.sapphirelogic.court": "tide_court",
-    "sign.sapphirelogic.court.wake.1": "clock_court",
-    "sign.sapphirelogic.foundry.switch.1": "induction_forge"
-}
+ENTRY_HINTS = ("clock_court", "induction_forge", "last_station", "creative", "peaceful")
 VALUABLE = {
     "diamond_block", "gold_block", "emerald_block", "iron_block", "netherite_block",
     "lapis_block", "coal_block", "redstone_block", "raw_gold_block", "raw_iron_block",
@@ -126,9 +122,9 @@ def check_resources(archive, creatures, logic):
     """校验维度、入口、结构文件以及各版本专有资源"""
     files = set(archive.namelist())
     root = "data/sapphirelogic/"
-    functions = root + "function/resonance/"
+    functions = root + "function/"
     require(archive.testzip() is None, "压缩包不完整")
-    sanctum = root + "worldgen/structure/ruins/resonance_sanctum.json"
+    sanctum = root + "worldgen/structure/resonance_sanctum.json"
     require((sanctum in files) == creatures, "主世界遗迹只能进入组合版")
     require(root + "dimension/resonance.json" in files, "缺少维度定义")
     require(functions + "land.mcfunction" in files, "缺少地面入口")
@@ -143,6 +139,11 @@ def check_resources(archive, creatures, logic):
         check_messages(archive, path)
         if path.endswith(".nbt"):
             content = gzip.decompress(archive.read(path))
+            computer = path.startswith(root + "structure/computer/") or path == root + "structure/tide_court.nbt"
+            if not computer:
+                require(b"minecraft:sign" not in content, "非计算机场地仍有教学牌 " + path)
+            elif path.endswith("tide_court.nbt"):
+                require(b"sign.sapphirelogic.steps.1" in content, "演算庭缺少原有控制标签")
             if not logic:
                 # 原版箱子可以引用数据包自己的战利品表，只有方块 ID 需要保持原版
                 for chest in VALLEY + SURVEY + [WORKSHOP] + COTTAGES:
@@ -162,6 +163,7 @@ def check_resources(archive, creatures, logic):
     check_landmarks(archive, check_materials)
     check_clock(archive, creatures, logic)
     check_forge(archive, creatures)
+    check_station(Pack(), archive, creatures)
     check_chests(archive, creatures, logic)
     check_supplies(archive, logic)
     village = placements(archive, "echo_vale")
@@ -236,13 +238,15 @@ def check_names(archive):
             key = "biome.sapphirelogic." + region
             require(names.get(key) == pair[index], "群系名不符 " + language + " " + key)
         for structure, pair in STRUCTURE_NAMES.items():
-            key = "structure.sapphirelogic.ruins." + structure
+            key = "structure.sapphirelogic." + structure
             require(names.get(key) == pair[index], "建筑名不符 " + language + " " + key)
-            archive.read("data/sapphirelogic/worldgen/structure/ruins/" + structure + ".json")
-        # 自然生成的地标和进场时的标题共用名称，告示牌也要对应同一座建筑
-        for key, structure in PLACE_TITLES.items():
-            expected = STRUCTURE_NAMES[structure][index]
-            require(names.get(key) == expected, "地标标题不符 " + language + " " + key)
+            archive.read("data/sapphirelogic/worldgen/structure/" + structure + ".json")
+        # 计算机保留原来面板与标题。其他场地的开战说明只放在物品栏上方
+        title = STRUCTURE_NAMES["tide_court"][index]
+        require(names.get("notice.sapphirelogic.court") == title, "演算庭标题不符 " + language)
+        for venue in ENTRY_HINTS:
+            key = "arena.sapphirelogic_resonance." + venue
+            require(names.get(key), "缺少开战提示 " + language + " " + key)
         for animal in species:
             title = animal.chinese
             egg = title + "刷怪蛋"
@@ -252,7 +256,10 @@ def check_names(archive):
             entity_key = f"entity.{NAMESPACE}.{animal.path}"
             item_key = f"item.{NAMESPACE}.{animal.path}_spawn_egg"
             require(names.get(entity_key) == title, "生物名不符 " + language + " " + animal.path)
-            require(names.get(item_key) == egg, "刷怪蛋名称不符 " + language + " " + animal.path)
+            if animal.creative_egg:
+                require(names.get(item_key) == egg, "刷怪蛋名称不符 " + language + " " + animal.path)
+            else:
+                require(item_key not in names, "自然守卫不应带有刷怪蛋名称")
     print("Verified bilingual names:", len(REGION_NAMES), "biomes,", len(STRUCTURE_NAMES), "sites,", len(species), "species")
 
 
@@ -262,13 +269,17 @@ def check_species(archive):
     for animal in population():
         egg = animal.path + "_spawn_egg"
         folder = f"assets/{NAMESPACE}/"
-        image = archive.read(folder + "textures/item/" + egg + ".png")
-        require(image[16:24] == bytes.fromhex("0000001000000010"), "刷怪蛋图标不是 16 像素 " + egg)
-        require(image not in textures, "两种刷怪蛋外观相同 " + egg)
-        textures.add(image)
-        model = json.loads(archive.read(folder + "items/" + egg + ".json"))
-        require(model["model"]["model"] == NAMESPACE + ":item/" + egg, "刷怪蛋物品模型错误 " + egg)
-        require(f"data/{NAMESPACE}/recipe/{egg}.json" not in archive.namelist(), "刷怪蛋不参与生存合成")
+        if animal.creative_egg:
+            image = archive.read(folder + "textures/item/" + egg + ".png")
+            require(image[16:24] == bytes.fromhex("0000001000000010"), "刷怪蛋图标不是 16 像素 " + egg)
+            require(image not in textures, "两种刷怪蛋外观相同 " + egg)
+            textures.add(image)
+            model = json.loads(archive.read(folder + "items/" + egg + ".json"))
+            require(model["model"]["model"] == NAMESPACE + ":item/" + egg, "刷怪蛋物品模型错误 " + egg)
+            require(f"data/{NAMESPACE}/recipe/{egg}.json" not in archive.namelist(), "刷怪蛋不参与生存合成")
+        else:
+            for name in archive.namelist():
+                require(egg not in name, "自然守卫不能手动生成 " + name)
         if animal.model == "MerchantModels":
             folder = f"assets/{NAMESPACE}/textures/entity/apron/"
             for suffix in (".png", "_rest.png"):

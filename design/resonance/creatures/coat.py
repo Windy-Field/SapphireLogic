@@ -3,7 +3,7 @@ import random
 import struct
 import zlib
 
-from creatures import clockfinish
+from creatures import clockfinish, listener_finish
 from pipeline.manifest import NAMESPACE
 from pipeline.pixels import chunk
 
@@ -50,3 +50,4 @@ def materials(pack):
     pack.files[folder + "coat.png"] = coat(False)
     pack.files[folder + "bright.png"] = coat(True)
     clockfinish.write(pack, folder)
+    listener_finish.write(pack, folder)

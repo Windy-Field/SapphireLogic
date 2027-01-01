@@ -3,7 +3,7 @@ import math
 import random
 
 from pipeline import notices
-from pipeline.arrival import Arrival, function
+from pipeline.arrival import Arrival, function, landing
 from buildings import altar, farmstead, market
 from buildings.approach import railings
 from worldgen.botany import LEAVES, PETALS, bell_tree
@@ -184,16 +184,13 @@ def export_vale(pack):
     welcome = [
         "function sapphirelogic:resonance/treasure/echo_vale",
         "function sapphirelogic:resonance/treasure/upgrade_bridge",
-        "tp @s -13.5 68 10.5 -143 9",
-        "title @s subtitle " + notices.MILL,
-        "title @s title " + notices.VALE,
-        "tellraw @s " + notices.LEAVE
+        landing(pack, "valley", -13.5, 68, 10.5, -143, 9)
     ]
     if pack.species:
         market.setup_market(pack)
         welcome.insert(0, "function sapphirelogic:resonance/echo_vale/furnish")
         welcome.insert(1, "function sapphirelogic:resonance/echo_vale/residents")
-        welcome[-1] = "tellraw @s " + notices.RETURN
+        welcome.append("title @s actionbar " + notices.RETURN)
         prepare = [
             "execute unless dimension sapphirelogic:resonance run return fail",
             "execute unless data storage sapphirelogic:echo_vale ready run function sapphirelogic:resonance/echo_vale/build",

@@ -48,28 +48,28 @@ public final class ScenePainter {
     /** 从真实方块状态绘制模型和颜色 */
     void block(Scene.Cube cube) {
         pose.pushPose();
-        pose.translate(cube.x(), cube.y(), cube.z());
-        pose.scale(cube.width(), cube.height(), cube.depth());
+        pose.translate(cube.x, cube.y, cube.z);
+        pose.scale(cube.width, cube.height, cube.depth);
         // 压低展示台时只改变高度，不能让缩放后的法线把侧面也压暗
         pose.last().normal().identity();
         pose.translate(-0.5F, 0, -0.5F);
-        game.getBlockRenderer().renderSingleBlock(cube.state(), pose, buffers, LIGHT, OverlayTexture.NO_OVERLAY);
+        game.getBlockRenderer().renderSingleBlock(cube.state, pose, buffers, LIGHT, OverlayTexture.NO_OVERLAY);
         pose.popPose();
     }
 
     /** 让加工产物保持朝向读者 */
     void item(Scene.ModelItem item) {
         pose.pushPose();
-        pose.translate(item.x(), item.y(), item.z());
+        pose.translate(item.x, item.y, item.z);
         pose.mulPose(Axis.YP.rotationDegrees(-scene.yaw));
         pose.mulPose(Axis.XP.rotationDegrees(-scene.pitch));
         pose.last().normal().identity();
-        var model = game.getItemRenderer().getModel(item.stack(), game.level, null, 0);
+        var model = game.getItemRenderer().getModel(item.stack, game.level, null, 0);
         if (!model.usesBlockLight()) {
             pose.last().normal().rotate(Axis.XP.rotationDegrees(-90));
         }
-        pose.scale(item.size(), item.size(), item.size());
-        game.getItemRenderer().renderStatic(item.stack(), ItemDisplayContext.GUI, LIGHT,
+        pose.scale(item.size, item.size, item.size);
+        game.getItemRenderer().renderStatic(item.stack, ItemDisplayContext.GUI, LIGHT,
                 OverlayTexture.NO_OVERLAY, pose, buffers, game.level, 0);
         pose.popPose();
     }

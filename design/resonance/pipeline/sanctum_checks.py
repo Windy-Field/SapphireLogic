@@ -60,7 +60,7 @@ def check_return(pack, archive):
         opposite = altar.blocks.get((east, height, -south), "air")
         if block.partition("[")[0] != opposite.partition("[")[0]:
             raise ValueError("祭坛两侧不对称")
-    saved = archive.read(ROOT + "structure/resonance/return_altar.nbt")
+    saved = archive.read(ROOT + "structure/return_altar.nbt")
     if gzip.decompress(saved) != gzip.decompress(altar.encode()):
         raise ValueError("回程祭坛未正确写入安装包")
 
@@ -68,23 +68,23 @@ def check_return(pack, archive):
 def check_ruins(archive):
     """每种风化外观都只给碎片，不含成品门芯或现成振荡器"""
     check_member(archive, NAME, NAME)
-    entry = json.loads(archive.read(ROOT + "worldgen/structure/ruins/" + NAME + ".json"))
+    entry = json.loads(archive.read(ROOT + "worldgen/structure/" + NAME + ".json"))
     if entry.get("dimension") != "minecraft:overworld":
         raise ValueError("传送遗迹只能出现在主世界")
-    pool = json.loads(archive.read(ROOT + "worldgen/template_pool/ruins/" + NAME + ".json"))
+    pool = json.loads(archive.read(ROOT + "worldgen/template_pool/" + NAME + ".json"))
     available = set()
     for choice in pool["elements"]:
         available.add(choice["element"]["location"])
     for site in models():
         check_layout(site, PIT, 5, 8, False)
-        if "sapphirelogic:ruins/" + site.name not in available:
+        if "sapphirelogic:" + site.name not in available:
             raise ValueError("风化模板没有接入生成池")
         for block in site.blocks.values():
             if block.startswith(CLOCK) or block.startswith(CORE):
                 raise ValueError("遗迹不得生成成品传送器件")
         if site.block_entities.get(RELIQUARY.point) != RELIQUARY.metadata():
             raise ValueError("未放置正确的碎片铜箱")
-        saved = archive.read(ROOT + "structure/ruins/" + site.name + ".nbt")
+        saved = archive.read(ROOT + "structure/" + site.name + ".nbt")
         if gzip.decompress(saved) != gzip.decompress(site.encode()):
             raise ValueError("遗迹模板与安装包不一致 " + site.name)
 

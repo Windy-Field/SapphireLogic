@@ -4,19 +4,65 @@
 
 Install Fabric API for your Minecraft version and choose **one** SapphireLogic JAR. Basic includes circuits, the assembly bench, the tape reader, the adjustable delay and memory cells. Combined adds the Resonance dimension, machinery and power on 26.4. Back up existing worlds before upgrading. Keep using Combined for a world that already contains the Resonance.
 
-[Download SapphireLogic 1.19.0 for Fabric](https://github.com/Windy-Field/SapphireLogic/releases/tag/v1.19.0) · [Choose a JAR by Minecraft version](../README.md#安装与版本)
+[Download SapphireLogic 1.21.0 for Fabric](https://github.com/Windy-Field/SapphireLogic/releases/tag/v1.21.0) · [Choose a JAR by Minecraft version](../README.md#安装与版本)
 
 **Upgrading from 0.4.0 or earlier**
 
 Back up your world and record the endpoints of any old Signal Terminals. The terminals and their suspended cables have been removed. Reconnect those endpoints with a continuous line of Four-Bit Signal Posts. Use a converter to drive a redstone lamp from a sapphire circuit.
 
-Select **English (US)** in Minecraft. A server can host players who use different languages. The machine displays, hint text, new signs, journals and puzzle messages follow each player's language. Existing signs and books saved as plain text keep their original wording. The author line in new journals includes both languages.
+Select **English (US)** in Minecraft. A server can host players who use different languages. Machine displays, computer labels, guardian activation hints and journals follow each player's language. Only original tutorial signs are removed when older Resonance chunks load. A short activation hint appears above the hotbar until the guardian wakes. Existing signs and books saved as plain text keep their original wording. The author line in new journals includes both languages.
+
+## Playing together in 1.21.0
+
+Use the same Minecraft version, SapphireLogic edition and mod build on the server and on every client. Each player can choose their own language. The Resonance needs Combined on 26.4.
+
+At a shared assembly bench, each player's recipe and ingredients stay in their own window. Closing it returns their unused materials. A tape reader has one physical tape and one playhead. Anyone using that machine sees the same playback. Only the player who starts a changing tape earns the playback advancement.
+
+Walk through the altar together, even if you started from different gates. Each traveler has a separate charge and return point. Lifts remember each player's last choice at up to 64 controllers. A wired destination takes priority, and only one car travels in a shaft at a time.
+
+| [Copper Knight](screenshots/multiplayer/knight.png) | [Pendulum Colossus](screenshots/multiplayer/colossus.png) | [Signalman](screenshots/multiplayer/signalman.png) |
+| --- | --- | --- |
+| Draw the knight onto a cable while a partner switches it on. | Store an attack at a lit console. Strike together on the silent fourth beat. | Call out the letter and let one player send it. Two simultaneous replies interfere. |
+
+Each arena has one guardian with a shared health bar. The Signalman's 15 damage per round is a team limit. After 18 rounds the SOS phase begins automatically with 120 health and no per-round cap. Each living participant still in the arena earns the challenge. The guardian drops one set of rewards. Spectators sit out. When Survival or Adventure players are present, Creative observers stay off the target and reward lists.
+
+## Advancements and commands in 1.21.0
+
+Obtain a sapphire and press `L` to see the 14 circuit advancements. The 26.4 Combined Edition adds 12 more for the Resonance. Assemble all seven gate types, play a tape with both punched and unpunched beats, or inspect a four-bit register holding `1101` from clock to reset.
+
+[![Four Bits of Bad Luck awarded after inspecting a register](screenshots/progress/thirteen-en.png)](screenshots/progress/thirteen-en.png)
+
+Seven entries use the purple challenge frame. Complete **Certified Gatekeeper** or **Four Bits of Bad Luck** for 50 XP each. **Can I Expense This?** and **Cloud Computing** are worth 75 XP each. Defeat the Copper Knight and the Pendulum Colossus for **Watt a Knight!** and **Clean Its Clock**. Complete either ending at the Last Station for **That’s All, Dots!**. Each of these three challenges awards 100 XP.
+
+Use an empty hand on a cell to read its inputs and stored value. Registers up to 16 bits also show a decimal value. Longer rows show the 16 bits nearest the selected cell. Sneak-use a seam to join or split. If only one side fits, you can aim at the center.
+
+In the Resonance, try `/locate structure sapphirelogic:tide_court`. Creative players with permission can use `/function sapphirelogic:land`, `sapphirelogic:enter`, `sapphirelogic:computer` and `sapphirelogic:leave`. Only naturally generated structures count toward exploration advancements.
+
+## The Last Station
+
+In the Resonance, use `/locate structure sapphirelogic:last_station` to find a naturally generated station. Approach the Signalman on the lower level, or use an amethyst shard in Creative. It stays dormant on Peaceful. There is no spawn egg or summon option.
+
+Face the office and take either lift or staircase. Four consecutive lights mark the dash. Match the machine’s eight lights to a station and press its gold button within 16 seconds.
+
+| Station | Call | Signal |
+| --- | --- | --- |
+| Left | D · dash dot dot | `11110101` |
+| Rear | R · dot dash dot | `10111101` |
+| Right | U · dot dot dash | `10101111` |
+
+A matching reply opens the chest plates. Step to the copper edge and attack in melee. The party can deal up to 15 damage per round. If the plates close after 7 damage, deal the remaining 8 on the next opening. Expect a fresh call after 6 seconds of evasion.
+
+Watch the wrists lift. Both grapnels fire together and arrive in 1.1 seconds. One aims at your feet and the other cuts off your path. Change direction once they launch. A catch pulls you in for 6 damage, followed by 2 more after half a second and another 2 after a second. Move sideways more than 2.5 blocks or get behind cover to break free.
+
+Salvos launch every 6 to 8 seconds and land in 1.5 seconds. Dots scatter and dashes form lines. Up to three exposed players each get one pair of guided missiles. One cyan sight follows your feet. The other reads the movement of the first and aims ahead. Both lock after half a second. Turn away in the final second. Fixed shots and the two grapnels stay at their usual counts. A single salvo can only hurt you once, even in overlapping blasts.
+
+After 18 rounds the eyes flash SOS in red. Two center lights mark a dot, and all eight lights mark a dash. The core stays exposed. The remaining 120 health takes all normal attacks without the per-round cap. Finish the fight or check the office beneath R. Punch the eighth hole in the A tape from the manifest chest and play it at 10 ticks per beat. Both endings count for the same challenge.
 
 ## SapphireLogic Field Guide
 
 Place one sapphire and one book in any two crafting slots. Hold the guide and right-click to open it. Pausing a demonstration keeps it paused as you turn pages, change chapters or look up an item. Select **Play** or press Space to resume.
 
-The Basic guide has 23 pages. Combined has 49, including a working example of the calculator display. For division, read the quotient to the left of the colon and the remainder to the right. For example, `5 ÷ 6` displays `00 : 05`.
+The Basic guide has 23 pages. Combined has 50, including a working example of the calculator display. For division, read the quotient to the left of the colon and the remainder to the right. For example, `5 ÷ 6` displays `00 : 05`.
 
 [![Division on the lamp display](screenshots/handbook/division-en.png)](screenshots/handbook/division-en.png)
 
@@ -70,9 +116,9 @@ The Copper Knight's purple bar has 30 segments. Two shocks remove one segment.
 
 Right-click the **Pendulum Colossus** in the **Clock Court** with an amethyst shard. You keep the shard. The colossus stays asleep on Peaceful. The clock advances one marker per attack. Step off the blue diagonal, jump over the golden wave and move out of the violet circle. Each beat lasts 32 ticks, falling to 24 at the start of the next round after half health.
 
-At a lit station, press the button on gold before the blow lands. The memory cell catches one attack per round. It returns on the silent fourth beat for 18 damage. The colossus has 200 health and ignores ranged attacks. All players share a 15 damage limit over any 20 ticks of melee. The counter does not use that allowance. The court is protected. Its wiring is ready to use.
+At a lit station, press the button on gold before the blow lands. The memory cell catches one attack per round. It returns on the silent fourth beat for 18 damage. The colossus has 200 health and ignores ranged attacks. Melee uses normal Minecraft damage and hurt cooldowns. The counter still deals 18 damage separately. On beat three, look for violet marks under up to three players. A single hammer blow only hurts each player once. The court is protected. Its wiring is ready to use.
 
-The purple bar has four segments. At 150, 100 and 50 health, the colossus calls a wave of four to six Clockwork Soldiers. Watch for sparks on the outer ring before the first chime. They stop and raise their forks 10 ticks before they shock you. Step back or wear leather boots. At most six soldiers can fight at once. Defeat all but two to make room for the next wave.
+The purple bar has four segments. At 150, 100 and 50 health, the colossus calls four to six Clockwork Soldiers in solo play. With two or more fighters it doubles the roll to 8, 10 or 12. The court holds up to six soldiers solo or twelve in a group. Watch for sparks on the outer ring before the first chime. When the soldiers raise their forks, you have 10 ticks to step back. Leather boots block the shock.
 
 The tape dropped by the colossus repeats three beats on and one off. At ten ticks per beat, it drives the resonator's lens recipe.
 

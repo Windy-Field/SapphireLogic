@@ -7,10 +7,10 @@ import net.minecraft.server.level.ServerLevel;
 /** 把整村、独立建筑、空中站、演算庭和水工坊的通行路线放进同一次测试 */
 final class StairTrial implements TrialPlan {
     private static final String[] SITES = {
-            "ruins/echo_village", "ruins/loom_house", "ruins/bell_tower", "ruins/tide_weir",
-            "examples/waterworks", "ruins/tide_station", "ruins/tide_court",
-            "ruins/archive", "ruins/observatory", "ruins/relay", "ruins/needle", "ruins/outcrop",
-            "ruins/willow", "ruins/west_bridge", "ruins/south_bridge", "ruins/east_bridge", "ruins/tide_gate"
+            "echo_village", "loom_house", "bell_tower", "tide_weir",
+            "waterworks", "tide_station", "tide_court",
+            "archive", "observatory", "relay", "needle", "outcrop",
+            "willow", "west_bridge", "south_bridge", "east_bridge", "tide_gate"
     };
     private final FieldVisit visit;
     private final ServerLevel level;

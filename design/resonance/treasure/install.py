@@ -50,7 +50,7 @@ def station_rewards(pack, deck, centers):
     place = "execute store success storage " + SOLVED + " reply byte 1 " + FINALE.command((0, deck, 0))
     function(pack, "treasure/reply", [
         guard, ready, test, claimed, place,
-        "execute if data storage " + SOLVED + " {reply:1b} run tellraw @a[distance=..90] " + notices.CLICK
+        "execute if data storage " + SOLVED + " {reply:1b} run title @a[distance=..90] actionbar " + notices.CLICK
     ])
 
 

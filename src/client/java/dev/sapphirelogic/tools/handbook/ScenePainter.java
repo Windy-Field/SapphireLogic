@@ -67,7 +67,54 @@ public final class ScenePainter extends PictureInPictureRenderer<ScenePainter.Vi
     }
 
     /** 将本帧要画的内容和目标矩形一起交给游戏 */
-    record View(Scene scene, int x0, int y0, int x1, int y1, float scale) implements PictureInPictureRenderState {
+    static final class View implements PictureInPictureRenderState {
+        private final Scene scene;
+        private final int x0;
+        private final int y0;
+        private final int x1;
+        private final int y1;
+        private final float scale;
+
+        /** 记录本帧的演示内容、图框边界和缩放比例 */
+        View(Scene scene, int x0, int y0, int x1, int y1, float scale) {
+            this.scene = scene;
+            this.x0 = x0;
+            this.y0 = y0;
+            this.x1 = x1;
+            this.y1 = y1;
+            this.scale = scale;
+        }
+
+        /** 返回图框左边界 */
+        @Override
+        public int x0() {
+            return x0;
+        }
+
+        /** 返回图框上边界 */
+        @Override
+        public int y0() {
+            return y0;
+        }
+
+        /** 返回图框右边界 */
+        @Override
+        public int x1() {
+            return x1;
+        }
+
+        /** 返回图框下边界 */
+        @Override
+        public int y1() {
+            return y1;
+        }
+
+        /** 返回这一帧的显示比例 */
+        @Override
+        public float scale() {
+            return scale;
+        }
+
         /** 预览的范围由手册中的插图框限定 */
         @Override
         public ScreenRectangle bounds() {
@@ -104,7 +151,7 @@ public final class ScenePainter extends PictureInPictureRenderer<ScenePainter.Vi
     protected void renderToTexture(View view, PoseStack stack, SubmitNodeCollector target) {
         pose = stack;
         collector = target;
-        Scene scene = view.scene();
+        Scene scene = view.scene;
         yaw = scene.yaw;
         pitch = scene.pitch;
         stack.pushPose();
@@ -124,7 +171,7 @@ public final class ScenePainter extends PictureInPictureRenderer<ScenePainter.Vi
 
     /** 直接从当前资源包的方块状态模型读取面片，蓝晶粉沿用游戏里的开关颜色 */
     void block(Scene.Cube cube) {
-        var state = cube.state();
+        var state = cube.state;
         var models = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
         var parts = new ArrayList<BlockStateModelPart>();
         random.setSeed(0);
@@ -149,8 +196,8 @@ public final class ScenePainter extends PictureInPictureRenderer<ScenePainter.Vi
             color = 0xFF64A648;
         }
         pose.pushPose();
-        pose.translate(cube.x(), cube.y(), cube.z());
-        pose.scale(cube.width(), cube.height(), cube.depth());
+        pose.translate(cube.x, cube.y, cube.z);
+        pose.scale(cube.width, cube.height, cube.depth);
         pose.translate(-0.5F, 0, -0.5F);
         // 机壳与活动件都使用按面计算光照的绘制方式
         var atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
@@ -168,12 +215,12 @@ public final class ScenePainter extends PictureInPictureRenderer<ScenePainter.Vi
     void item(Scene.ModelItem item) {
         Minecraft game = Minecraft.getInstance();
         var model = new ItemStackRenderState();
-        game.getItemModelResolver().updateForTopItem(model, item.stack(), ItemDisplayContext.GUI, game.level, null, 0);
+        game.getItemModelResolver().updateForTopItem(model, item.stack, ItemDisplayContext.GUI, game.level, null, 0);
         pose.pushPose();
-        pose.translate(item.x(), item.y(), item.z());
+        pose.translate(item.x, item.y, item.z);
         pose.rotateDegrees(Axis.YP, -yaw);
         pose.rotateDegrees(Axis.XP, -pitch);
-        pose.scale(item.size(), item.size(), item.size());
+        pose.scale(item.size, item.size, item.size);
         pose.last().normal().identity();
         if (!model.usesBlockLight()) {
             // 平面物品的正面朝向读者，受光方向与展示台的上表面保持一致

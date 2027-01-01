@@ -18,6 +18,11 @@ public final class TapeCode {
         return TapeData.pattern(tape) & ALL_HOLES;
     }
 
+    /** 至少有一个孔和一处空白，循环播放时才会出现亮灭变化 */
+    public static boolean changes(int code) {
+        return code != 0 && code != ALL_HOLES;
+    }
+
     /** 计算某拍对应的数值，例如最左边是 128，最右边是 1 */
     public static int weight(int position) {
         if (position < 0 || position >= LENGTH) {

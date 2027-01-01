@@ -28,10 +28,14 @@ public final class GaleKite extends ValeMonster {
     private static final int REST = 74;
     private static final double DIVE_SPEED = 0.72;
     private static final double RANGE = 11;
+    private static final double MIN_HEIGHT = 2.3;
+    private static final double ORBIT_RADIUS = 5;
+    private static final double ORBIT_HEIGHT = 4;
     private final Flight flight = new Flight(this, 0.19);
     private int nextAttack;
     private int launchAt;
     private Vec3 aim;
+    private LivingEntity locked;
 
     /** 原版碰撞箱约束飞行，俯冲不会穿过墙壁 */
     public GaleKite(EntityType<GaleKite> type, Level level) {
@@ -65,14 +69,16 @@ public final class GaleKite extends ValeMonster {
             return;
         }
         var target = getTarget();
-        if (target == null || !target.isAlive() || !hasLineOfSight(target)) {
+        if (!visibleTarget(level, target)) {
             flight.wander(level, 5);
             return;
         }
-        if (tickCount < nextAttack || !closerThan(target, RANGE) || getY() < target.getY() + 2.3) {
+        if (tickCount < nextAttack || !closerThan(target, RANGE) || getY() < target.getY() + MIN_HEIGHT) {
             circle(target);
             return;
         }
+        // 队友接近或反击可能改变原版目标，已经预警的俯冲只属于原来的那一个
+        locked = target;
         aim = target.getBoundingBox().getCenter();
         launchAt = tickCount + WARNING;
         signal(true);
@@ -82,14 +88,16 @@ public final class GaleKite extends ValeMonster {
     /** 按游戏刻绕目标盘旋，避免一旦进入攻击范围就贴住玩家 */
     private void circle(LivingEntity target) {
         double angle = (tickCount + getId()) * 0.035;
-        Vec3 perch = target.position().add(Math.cos(angle) * 5, 4, Math.sin(angle) * 5);
+        double east = Math.cos(angle) * ORBIT_RADIUS;
+        double south = Math.sin(angle) * ORBIT_RADIUS;
+        Vec3 perch = target.position().add(east, ORBIT_HEIGHT, south);
         flight.approach(perch, 0.26);
     }
 
     /** 只在接触时结算一次伤害，错过原落点或视线被遮住就收招 */
     private void dive(ServerLevel level) {
         var target = getTarget();
-        if (target == null || !target.isAlive() || !canAttack(target) || !hasLineOfSight(target)) {
+        if (target != locked || !visibleTarget(level, target)) {
             recover();
             return;
         }
@@ -120,10 +128,19 @@ public final class GaleKite extends ValeMonster {
         }
     }
 
+    /** 预警和命中都要检查目标，玩家换维度或切换模式后立即停止追击 */
+    private boolean visibleTarget(ServerLevel level, LivingEntity target) {
+        if (target == null || target.level() != level || !target.isAlive()) {
+            return false;
+        }
+        return canAttack(target) && hasLineOfSight(target);
+    }
+
     /** 让玩家看清结束时机，也给隼留下重新爬升的时间 */
     private void recover() {
         signal(false);
         aim = null;
+        locked = null;
         nextAttack = tickCount + REST;
         flight.steer(new Vec3(0, 0.42, 0));
     }

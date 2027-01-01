@@ -2,12 +2,9 @@
 from buildings import forge_timer, foundry_frame, foundry_wires
 from buildings.approach import approach
 from buildings.masonry import COPPER, GREEN, LIGHT, TEAL, TRIM
-from buildings.names import STRUCTURE_NAMES
 from pipeline.inhabitants import Occupant
-from pipeline.inscriptions import lettering
 from pipeline.manifest import NAMESPACE
 from pipeline.structure import Structure
-from pipeline.world_text import SIGNS
 
 GROUND = -1
 WIDTH = 27
@@ -29,7 +26,6 @@ def build(vault=False, timed=True):
     foundry_wires.circuits(site, vault)
     if timed:
         forge_timer.install(site, vault)
-    notices(site)
     site.occupants.append(Occupant(NAMESPACE + ":copper_knight", (0.5, 2, 0.5)))
     return site
 
@@ -72,23 +68,3 @@ def floor(site):
                     site.put(x, 0, row, LIGHT)
                     site.put(x, 1, row, "light_blue_stained_glass")
     approach(site, 26, 1, 5, 1, GROUND)
-
-
-def notices(site):
-    """两块标牌提示断点、分区供电和铜甲的弱点"""
-    lead = SIGNS.lines("foundry.switch", [
-        STRUCTURE_NAMES["induction_forge"],
-        ("用蓝晶粉补一处缺口", "Fill a gap with"),
-        ("按同柜右侧蓝钮", "Sapphire Dust"),
-        ("唤醒铜甲骑士", "Press blue to go")
-    ])
-    controls = SIGNS.lines("foundry.control", [
-        ("柜顶灯亮时可用", "Lit panels only"),
-        ("十秒断电，换柜", "10s of power"),
-        ("揭开绝缘盖板", "Lift a cover"),
-        ("引骑士踩上裸线", "Lure him over it")
-    ])
-    for x, lines in ((-4, lead), (4, controls)):
-        site.put(x, 2, 22, "chiseled_tuff_bricks")
-        site.put(x, 3, 22, "dark_oak_sign[rotation=0]")
-        lettering(site, (x, 3, 22), lines, "yellow")

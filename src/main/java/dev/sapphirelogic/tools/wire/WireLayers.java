@@ -1,5 +1,6 @@
 package dev.sapphirelogic.tools.wire;
 
+import dev.sapphirelogic.tools.progress.CircuitProgress;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
@@ -125,6 +126,7 @@ public final class WireLayers implements UseBlockCallback, PlayerBlockBreakEvent
             return InteractionResult.FAIL;
         }
         WireNetwork.updateAround(level, pos);
+        CircuitProgress.award(player, "crossing");
         if (!player.isCreative()) {
             held.shrink(1);
         }

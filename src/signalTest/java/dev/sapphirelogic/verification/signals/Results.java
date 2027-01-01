@@ -12,6 +12,10 @@ import java.nio.file.Path;
 
 /** 每个测试服务器单独输出逐刻记录，保留能直接复现的绝对坐标 */
 final class Results {
+    private static final String LOCATION = "version,scenario,front,x,y,z";
+    private static final String SIGNAL_HEADER = LOCATION + ",chunks,probe,samples";
+    private static final String QUEUE_HEADER = LOCATION + ",pair,tick,order,"
+            + "firstDue,firstPriority,firstIndex,secondDue,secondPriority,secondIndex";
     private final String version = System.getProperty("signal.lab.version");
     private final Path folder = Path.of(System.getProperty("signal.lab.output"));
     private final BufferedWriter file;
@@ -24,9 +28,9 @@ final class Results {
             Files.deleteIfExists(folder.resolve("complete.txt"));
             file = Files.newBufferedWriter(folder.resolve("signals.csv"), StandardCharsets.UTF_8);
             queue = Files.newBufferedWriter(folder.resolve("queue.csv"), StandardCharsets.UTF_8);
-            queue.write("version,scenario,front,x,y,z,pair,tick,order,firstDue,firstPriority,firstIndex,secondDue,secondPriority,secondIndex");
+            queue.write(QUEUE_HEADER);
             queue.newLine();
-            file.write("version,scenario,front,x,y,z,chunks,probe,samples");
+            file.write(SIGNAL_HEADER);
             file.newLine();
         } catch (IOException error) {
             throw new UncheckedIOException(error);

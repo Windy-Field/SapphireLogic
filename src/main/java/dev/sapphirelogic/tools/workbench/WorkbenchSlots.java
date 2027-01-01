@@ -1,6 +1,6 @@
 package dev.sapphirelogic.tools.workbench;
 
-import dev.sapphirelogic.tools.menu.InventoryMenu;
+import dev.sapphirelogic.tools.menu.MachineMenu;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
@@ -9,7 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /** 让工作台装配逻辑与版本相关的背包布局、槽位构造方法分开维护 */
-abstract class WorkbenchSlots extends InventoryMenu {
+abstract class WorkbenchSlots extends MachineMenu {
     private boolean diagramOpen;
 
     /** 客户端切换视图时只改变工作区槽位的显示，不改动玩家背包 */
@@ -18,8 +18,8 @@ abstract class WorkbenchSlots extends InventoryMenu {
     }
 
     /** 初始化原版容器，实际槽位由工作台按配方数量配置 */
-    protected WorkbenchSlots(MenuType<?> type, int id) {
-        super(type, id);
+    protected WorkbenchSlots(MenuType<?> type, int id, Inventory inventory) {
+        super(type, id, inventory);
     }
 
     /** 背包左上角与工作台背景对齐 */

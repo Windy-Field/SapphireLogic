@@ -21,7 +21,7 @@ import java.util.UUID;
 final class ClockSquad {
     static final int SEGMENTS = 4;
     private static final int WAVES = SEGMENTS - 1;
-    private static final int MAX_ALIVE = 6;
+    private static final int TEAM_FACTOR = 2;
     private static final int MIN_SIZE = 4;
     private static final int MAX_SIZE = 6;
     private static final int HOURS = 12;
@@ -33,20 +33,26 @@ final class ClockSquad {
     private final List<UUID> recruits = new ArrayList<>();
     private final List<BlockPos> positions = new ArrayList<>();
     private int waves;
+    private int factor = 1;
 
     /** 第一拍在十二道刻线上均匀选点，提前用火花标出发条兵的落脚处 */
-    void warn(ServerLevel level, PendulumColossus boss) {
+    void warn(ServerLevel level, PendulumColossus boss, int participants) {
         positions.clear();
         // 以小节开始时的血量为准。即使一次跨过两条线，同一声钟也只召一队
         float threshold = boss.getMaxHealth() * (WAVES - waves) / SEGMENTS;
         if (waves >= WAVES || boss.getHealth() > threshold) {
             return;
         }
-        int capacity = Math.min(freeSlots(level), MAX_SIZE);
+        // 在亮起预警的那一拍决定整波人数，中途加入不会让未预警的位置突然出兵
+        factor = 1;
+        if (participants >= 2) {
+            factor = TEAM_FACTOR;
+        }
+        int capacity = Math.min(freeSlots(level) / factor, MAX_SIZE);
         if (capacity < MIN_SIZE) {
             return;
         }
-        int count = boss.getRandom().nextIntBetweenInclusive(MIN_SIZE, capacity);
+        int count = boss.getRandom().nextIntBetweenInclusive(MIN_SIZE, capacity) * factor;
         int first = boss.getRandom().nextInt(HOURS);
         float spacing = (float) HOURS / count;
         for (int index = 0; index < count; index = index + 1) {
@@ -56,7 +62,11 @@ final class ClockSquad {
                 positions.add(pos);
             }
         }
-        if (positions.size() < MIN_SIZE) {
+        // 有刻线被占用时仍按整组出兵，绝不挤进玩家或其他士兵所在的格子
+        while (positions.size() % factor != 0) {
+            positions.removeLast();
+        }
+        if (positions.size() < MIN_SIZE * factor) {
             positions.clear();
             return;
         }
@@ -82,7 +92,10 @@ final class ClockSquad {
         }
         positions.clear();
         // 落点被占用或其他模组阻止生成时，没凑足一队就留到下个小节重试
-        if (arrivals.size() < MIN_SIZE) {
+        while (arrivals.size() % factor != 0) {
+            arrivals.removeLast().discard();
+        }
+        if (arrivals.size() < MIN_SIZE * factor) {
             for (ClockworkSoldier soldier : arrivals) {
                 soldier.discard();
             }
@@ -144,7 +157,8 @@ final class ClockSquad {
                 recruits.remove(id);
             }
         }
-        return MAX_ALIVE - recruits.size();
+        // 队友退出时保留已经出场的士兵，等场上有空位再派出下一波
+        return Math.max(0, MAX_SIZE * factor - recruits.size());
     }
 
     /** 遇到堵塞的刻线沿圆周继续找，最多走一圈 */

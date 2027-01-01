@@ -1,8 +1,8 @@
 # 演算庭
 
-在 Java 版 26.4 使用 Fabric、Fabric API、蓝晶逻辑 1.18.0 组合版。打开随附存档即可操作。要自己探索，开启结构生成，执行 `/function sapphirelogic:resonance/land` 进入谐振界，再用 `/locate structure sapphirelogic:ruins/tide_court` 找到最近一座。跟着 X、Z 前往，在 Y=271 附近寻找双塔。定位点在建筑中部，操作台在大算盘的对面。
+在 Java 版 26.4 使用 Fabric、Fabric API、蓝晶逻辑 1.18.0 组合版。打开随附存档即可操作。要自己探索，开启结构生成，执行 `/function sapphirelogic:land` 进入谐振界，再用 `/locate structure sapphirelogic:tide_court` 找到最近一座。跟着 X、Z 前往，在 Y=271 附近寻找双塔。定位点在建筑中部，操作台在大算盘的对面。
 
-演算庭和整套潮汐站共用高空选址区。向远方探索时会继续遇到新建筑，位置和朝向由世界种子决定。已有区块不会补建，主世界和纯原版包里没有这座机器。想快速教学时，可另用 `/function sapphirelogic:resonance/computer` 前往固定教学站。它与自然建筑相互独立，首次放置后保留玩家改动。
+演算庭和整套潮汐站共用高空选址区。向远方探索时会继续遇到新建筑，位置和朝向由世界种子决定。已有区块不会补建，主世界和纯原版包里没有这座机器。想快速教学时，可另用 `/function sapphirelogic:computer` 前往固定教学站。它与自然建筑相互独立，首次放置后保留玩家改动。
 
 ## 下层演算室
 

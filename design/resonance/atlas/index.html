@@ -23,7 +23,7 @@
 <section id="computer">
 <small>演算庭　/　04 BIT　·　FABRIC 26.4</small>
 <h2>让蓝晶灯算出十三</h2>
-<p>从预建的演算庭存档进入，或在模组世界用 <code>/function sapphirelogic:resonance/computer</code>。从下层看台沿木梯上楼，关掉右侧的自动杆。按一次复位，再按四次单步，每次间隔约三秒。</p>
+<p>从预建的演算庭存档进入，或在模组世界用 <code>/function sapphirelogic:computer</code>。从下层看台沿木梯上楼，关掉右侧的自动杆。按一次复位，再按四次单步，每次间隔约三秒。</p>
 <div class="pair">
 <figure><a href="screenshots/Output.png"><img width="1824" height="1140" src="screenshots/Output.png" alt="显示 13 的主屏与下排二进制指示灯"></a><figcaption>上屏读十进制。下方的 8、4、1 亮着，加起来也是 13。屏幕正上方的蓝晶星亮起时，机器已停机。</figcaption></figure>
 <figure><a href="screenshots/Next.png"><img width="1824" height="1140" src="screenshots/Next.png" alt="装入 5 后第二行的行号灯亮起"></a><figcaption>第一条指令装入 5，两侧第二条灯同步亮起，下一步要执行第二行。再次运行前先关自动杆，再复位。</figcaption></figure>
@@ -88,7 +88,7 @@
 <figure><a href="screenshots/Shoals.png"><img width="2304" height="1440" loading="lazy" src="screenshots/Shoals.png" alt="观潮闸、白莲与水面"></a><figcaption>白莲浅滩 · 白莲之间有四个通航拱孔。<a href="plans/Weir.html">观潮闸施工图</a></figcaption></figure>
 <figure><a href="screenshots/Gauges.png"><img width="2304" height="1440" loading="lazy" src="screenshots/Gauges.png" alt="四根不同高度的水尺与桥面灯"></a><figcaption>从木码头登上桥面。四个拉杆控制 1、2、4、8 四根水尺的灯。试试把它们拨到 13。</figcaption></figure>
 </div>
-<p>用 <code>/locate structure sapphirelogic:ruins/bell_tower</code> 搜索钟楼。将最后一段换为 <code>loom_house</code> 或 <code>tide_weir</code> 可找工坊与水闸。记得先进入谐振界。</p>
+<p>用 <code>/locate structure sapphirelogic:bell_tower</code> 搜索钟楼。将最后一段换为 <code>loom_house</code> 或 <code>tide_weir</code> 可找工坊与水闸。记得先进入谐振界。</p>
 <p><a href="Concepts/Survey.png">查看三地概念图 ↗</a></p>
 </section>
 <section id="vale">
@@ -280,13 +280,13 @@
 <p><strong>新建原版世界</strong>　在创建世界时启用 EchoVale-Vanilla-26.4.zip，保留压缩格式。建议开启结构生成，使用种子 1324，视距和模拟距离均为 8 区块以上。</p>
 <p><strong>带生物、蓝晶电路和读带机</strong>　另建 26.4 Fabric 测试世界，安装 Fabric API 和蓝晶逻辑 {{RELEASE}} 组合版。组合版已含维度数据，请勿在同一世界叠加另外的回声谷数据包。</p>
 <p>新世界使用创造模式并允许命令。第一次进入请等待地形加载。</p>
-<p>进入谷地　<code>/function sapphirelogic:resonance/land</code></p>
-<p>野外村落　<code>/locate structure sapphirelogic:ruins/echo_village</code>　村庄各有五种商人、两块田和一座回程台。</p>
-<p>完整潮汐站　<code>/locate structure sapphirelogic:ruins/tide_station</code>　在 Y=268 附近找由三座桥相连的四座主岛。</p>
-<p>野外演算庭　进入谐振界，用 <code>/locate structure sapphirelogic:ruins/tide_court</code> 找到附近的一座。按返回的横向坐标飞到 Y=271，在双塔对面的看台落地。开启结构生成后，向远处探索可以遇到更多演算庭。</p>
-<p>固定教学站　<code>/function sapphirelogic:resonance/computer</code>　模组版另有一座与接线图坐标一致的演算庭。</p>
-<p>空中站区　<code>/function sapphirelogic:resonance/enter</code>　仅模组版</p>
-<p>回主世界　<code>/function sapphirelogic:resonance/leave</code>　抵达主世界原点上空 Y=240，请保持创造模式。</p>
+<p>进入谷地　<code>/function sapphirelogic:land</code></p>
+<p>野外村落　<code>/locate structure sapphirelogic:echo_village</code>　村庄各有五种商人、两块田和一座回程台。</p>
+<p>完整潮汐站　<code>/locate structure sapphirelogic:tide_station</code>　在 Y=268 附近找由三座桥相连的四座主岛。</p>
+<p>野外演算庭　进入谐振界，用 <code>/locate structure sapphirelogic:tide_court</code> 找到附近的一座。按返回的横向坐标飞到 Y=271，在双塔对面的看台落地。开启结构生成后，向远处探索可以遇到更多演算庭。</p>
+<p>固定教学站　<code>/function sapphirelogic:computer</code>　模组版另有一座与接线图坐标一致的演算庭。</p>
+<p>空中站区　<code>/function sapphirelogic:enter</code>　仅模组版</p>
+<p>回主世界　<code>/function sapphirelogic:leave</code>　抵达主世界原点上空 Y=240，请保持创造模式。</p>
 </section>
 </main>
 <footer><span>THE RESONANCE　/　26.4</span><a href="#top">回到顶部 ↑</a></footer>

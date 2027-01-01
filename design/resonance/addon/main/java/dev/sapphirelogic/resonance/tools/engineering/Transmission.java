@@ -9,9 +9,37 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.function.Consumer;
 
 /** 水轮可以通过同一直线上的轴带动多台机器，反向对顶时整条轴停下 */
-public record Transmission(boolean connected, int direction, boolean opposed) {
+public enum Transmission {
+    DISCONNECTED("connect", 0),
+    IDLE("idle", 0),
+    FORWARD("running", 1),
+    BACKWARD("running", -1),
+    OPPOSED("opposed", 0);
+
     public static final int REACH = 16;
-    private static final int MISSING = 2;
+    private final String status;
+    private final int direction;
+
+    /** 同一状态提供转向和提示，机器停转时仍能看出是缺轴、缺动力还是反向对顶 */
+    Transmission(String status, int direction) {
+        this.status = status;
+        this.direction = direction;
+    }
+
+    /** 返回传动情况对应的提示名 */
+    public String status() {
+        return status;
+    }
+
+    /** 以同一坐标轴的正向为基准，零表示轴没有转动 */
+    public int direction() {
+        return direction;
+    }
+
+    /** 发电机允许已连接的轴暂时停转，反向对顶则要先调整动力源 */
+    public boolean ready() {
+        return this != DISCONNECTED && this != OPPOSED;
+    }
 
     /** 轴杆与磨坊的轴孔方向不同，由机壳确定查询方向 */
     public static Transmission at(ServerLevel level, BlockPos pos, BlockState state) {
@@ -19,38 +47,21 @@ public record Transmission(boolean connected, int direction, boolean opposed) {
         return at(level, pos, block.axis(state));
     }
 
-    /** 返回传动情况对应的提示名 */
-    public String status() {
-        if (!connected) {
-            return "connect";
-        }
-        if (opposed) {
-            return "opposed";
-        }
-        if (direction == 0) {
-            return "idle";
-        }
-        return "running";
-    }
-
-    /** 从当前机壳向两端查找真实水轮，不以其他轴杆的旧转速作为动力 */
+    /** 分别查找两端的动力源。静止的一端不阻挡另一端带动整根轴 */
     public static Transmission at(ServerLevel level, BlockPos pos, Direction.Axis axis) {
         var forward = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
-        int first = readEnd(level, pos, forward);
-        int second = readEnd(level, pos, forward.getOpposite());
-        if (first == MISSING && second == MISSING) {
-            return new Transmission(false, 0, false);
+        Transmission first = readEnd(level, pos, forward);
+        Transmission second = readEnd(level, pos, forward.getOpposite());
+        if (first == DISCONNECTED) {
+            return second;
         }
-        if (first == MISSING || first == 0) {
-            if (second == MISSING) {
-                return new Transmission(true, 0, false);
-            }
-            return new Transmission(true, second, false);
+        if (second == DISCONNECTED || second == IDLE) {
+            return first;
         }
-        if (second != MISSING && second != 0 && first != second) {
-            return new Transmission(true, 0, true);
+        if (first == IDLE || first == second) {
+            return second;
         }
-        return new Transmission(true, first, false);
+        return OPPOSED;
     }
 
     /** 水轮启停或轴被拆下，只通知同轴且已经加载的机器 */
@@ -84,27 +95,27 @@ public record Transmission(boolean connected, int direction, boolean opposed) {
     }
 
     /** 遇到空隙、直角、未加载区块立即停止，不申请新的区块票 */
-    private static int readEnd(ServerLevel level, BlockPos origin, Direction side) {
+    private static Transmission readEnd(ServerLevel level, BlockPos origin, Direction side) {
         for (int step = 1; step <= REACH; step = step + 1) {
             BlockPos pos = origin.relative(side, step);
             if (!SapphireSignal.loaded(level, pos)) {
-                return MISSING;
+                return DISCONNECTED;
             }
             BlockState state = level.getBlockState(pos);
             if (!(state.getBlock() instanceof AxleBlock block) || block.axis(state) != side.getAxis()) {
-                return MISSING;
+                return DISCONNECTED;
             }
             if (block.drives()) {
                 int stage = state.getValue(MachineBlock.STAGE);
                 if (stage == MachineBlock.FORWARD) {
-                    return 1;
+                    return FORWARD;
                 }
                 if (stage == MachineBlock.BACKWARD) {
-                    return -1;
+                    return BACKWARD;
                 }
-                return 0;
+                return IDLE;
             }
         }
-        return MISSING;
+        return DISCONNECTED;
     }
 }

@@ -39,11 +39,40 @@ final class MemoryTrial implements TrialPlan {
 
     /** 只使用主世界，基础版与组合版的验证路径相同 */
     MemoryTrial(MinecraftServer server, boolean reviewing) {
-        visit = new FieldVisit(server, false);
+        this(server, reviewing, new FieldVisit(server, false));
+    }
+
+    /** 进度页试验复用同一座四位电路和同一份错误记录 */
+    MemoryTrial(MinecraftServer server, boolean reviewing, FieldVisit visit) {
+        this.visit = visit;
         level = server.overworld();
         wide = new WideRegister(visit, level, FIRST.below(9));
         this.reviewing = reviewing;
         EditionTrial.check(visit);
+    }
+
+    /** 让玩家站在台阶上俯看寄存器，先拨数据拉杆，再让时钟上升，最后空手读数 */
+    void demonstrate(int tick) {
+        if (tick == 15) {
+            platform();
+            BlockPos step = FIRST.offset(2, 0, 4);
+            level.setBlockAndUpdate(step, Blocks.SMOOTH_STONE.defaultBlockState());
+            level.setBlockAndUpdate(step.above(), Blocks.SMOOTH_STONE.defaultBlockState());
+            visit.player.connection.teleport(48.0, 183.0, 36.2, 180, 44);
+        }
+        if (tick == 35) {
+            buildRow();
+            writeInputs(false);
+        }
+        if (tick == 52) {
+            click(CLOCK, false, 0);
+        }
+        if (tick == 76) {
+            checkWord(false);
+            visit.checkProgress("thirteen", false);
+            click(FIRST.east(2), false, 0);
+            visit.checkProgress("thirteen", true);
+        }
     }
 
     /** 先用装配台制作一块，再操作四块横向拼接的实物 */

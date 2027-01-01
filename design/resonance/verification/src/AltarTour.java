@@ -31,7 +31,7 @@ final class AltarTour implements TrialPlan {
     @Override
     public boolean advance(int tick) {
         if (tick == 15) {
-            visit.command("function sapphirelogic:resonance/land");
+            visit.command("function sapphirelogic:land");
         }
         if (arrival == 0) {
             var state = server.getCommandStorage().get(Identifier.parse("sapphirelogic:echo_vale"));

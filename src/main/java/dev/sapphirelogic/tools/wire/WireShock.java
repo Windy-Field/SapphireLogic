@@ -1,5 +1,6 @@
 package dev.sapphirelogic.tools.wire;
 
+import com.google.common.collect.MapMaker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,7 +17,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /** 带电裸线的接触伤害，每个生物独立计时，踩在多格交界处也只计算一次 */
 public final class WireShock {
@@ -27,7 +27,8 @@ public final class WireShock {
     private static final int FULL_SUIT = 4;
     private static final int SPARKS = 9;
     private static final double SPARK_SPEED = 0.045;
-    private static final Map<LivingEntity, Integer> nextHit = new WeakHashMap<>();
+    // 重生会复用实体编号，按对象本身区分两条命。弱键不会让已离场的生物长期留在内存里
+    private static final Map<LivingEntity, Integer> nextHit = new MapMaker().weakKeys().makeMap();
 
     /** 每格线路都会收到接触通知，先检查绝缘和计时，再做比较费时的形状判断 */
     static void touch(ServerLevel level, BlockPos pos, BlockState wire, Entity entity) {
@@ -41,7 +42,10 @@ public final class WireShock {
 
     /** 电叉和裸线共用触电间隔，几只发条兵同时刺中也只结算一次 */
     public static boolean discharge(ServerLevel level, LivingEntity victim, float baseDamage) {
-        if (baseDamage <= 0 || !Float.isFinite(baseDamage) || !victim.isAlive() || !ready(victim)) {
+        if (baseDamage <= 0 || !Float.isFinite(baseDamage)) {
+            return false;
+        }
+        if (victim.level() != level || !victim.isAlive() || !ready(victim)) {
             return false;
         }
         return shock(level, victim, baseDamage);

@@ -25,6 +25,7 @@ final class ShockCheck {
     private static final int EXPECTED_INTERVAL = 10;
     private static final int EXPECTED_HITS = 6;
     private static final int END = 88;
+    private static final int NEW_CONTACT_LIMIT = 3;
     private final ServerLevel level;
     private final List<Line> lines = new ArrayList<>();
     private int age;
@@ -48,6 +49,7 @@ final class ShockCheck {
             lines.add(new Line("cover", 6, 0, 0, false));
             lines.add(new Line("air", 12, 0, 0, false));
             lines.add(new Line("fatal", 18, 1, 0, false));
+            lines.add(new Line("respawn", 24, 1, 0, false));
         }
         for (Line line : lines) {
             line.inspect();
@@ -60,7 +62,8 @@ final class ShockCheck {
     private final class Line {
         private final String name;
         private final Circuit board;
-        private final Mob mob;
+        private Mob mob;
+        private Mob original;
         private final Vec3 contact;
         private final float damage;
         private float health;
@@ -148,8 +151,14 @@ final class ShockCheck {
                 checkHit(health - current);
                 health = current;
             }
+            if (name.equals("respawn") && hits == 1 && original == null) {
+                replaceSubject();
+            }
             if (age == END) {
                 int expected = EXPECTED_HITS;
+                if (original != null) {
+                    expected = expected + 1;
+                }
                 if (damage == 0) {
                     expected = 0;
                 } else if (name.equals("fatal")) {
@@ -162,6 +171,20 @@ final class ShockCheck {
                 System.out.println("SHOCK CHECK " + name + " hits=" + hits + " damage=" + damage);
                 mob.discard();
                 board.clear();
+            }
+        }
+
+        /** 模拟重生时沿用旧编号。保留旧对象到试验结束，排除垃圾回收碰巧清空冷却的影响 */
+        private void replaceSubject() {
+            original = mob;
+            original.discard();
+            mob = GameBridge.subject(level, false);
+            mob.setId(original.getId());
+            mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
+            mob.setPos(contact.x, contact.y, contact.z);
+            health = mob.getHealth();
+            if (!level.addFreshEntity(mob)) {
+                throw new IllegalStateException("不能在旧位置加入同编号的新生物");
             }
         }
 
@@ -182,7 +205,11 @@ final class ShockCheck {
             if (age < POWER_AT || age >= STOP_AT || Math.abs(lost - damage) > 0.0001F) {
                 throw new IllegalStateException("触电伤害错误 " + name + " tick=" + age + " lost=" + lost);
             }
-            if (hits > 0 && age - previous != EXPECTED_INTERVAL) {
+            if (original != null && hits == 1) {
+                if (age - previous > NEW_CONTACT_LIMIT) {
+                    throw new IllegalStateException("同编号的新角色继承了旧触电冷却");
+                }
+            } else if (hits > 0 && age - previous != EXPECTED_INTERVAL) {
                 throw new IllegalStateException("触电间隔错误 " + name + " " + (age - previous));
             }
             previous = age;
