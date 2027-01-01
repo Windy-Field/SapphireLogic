@@ -12,7 +12,7 @@ call gradlew.bat buildAll
 set "result=%ERRORLEVEL%"
 if "%result%"=="0" (
     echo Basic installers:    "%CD%\build\releases\basic"
-    echo Combined installer: "%CD%\build\releases\combined"
+    echo Combined installers: "%CD%\build\releases\combined"
 ) else (
     echo Build failed. Check the errors above.
 )

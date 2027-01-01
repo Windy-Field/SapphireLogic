@@ -151,7 +151,8 @@ idea.module.excludeDirs.add(file('.tools'))
 
 // 两个版别和开发客户端都读取这些检查脚本，规则变化时需要重新验证安装包
 ext.archiveChecks = files('packaging/inspect_jar.py', 'packaging/archive_checks.py',
-        'packaging/wire_checks.py', 'packaging/basic_checks.py', 'packaging/progress_checks.py')
+        'packaging/wire_checks.py', 'packaging/basic_checks.py', 'packaging/progress_checks.py',
+        'packaging/resonance_checks.py')
 
 // 开发客户端和本地服务端自动带上同一版本的谐振界
 apply from: 'design/resonance/resonance.gradle'

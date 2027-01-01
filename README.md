@@ -1,6 +1,6 @@
 # 蓝晶逻辑 · SapphireLogic
 
-基于 Fabric 的 Minecraft Java 版数字电路模组。当前版本为 [1.21.0](https://github.com/Windy-Field/SapphireLogic/releases/tag/v1.21.0)。
+基于 Fabric 的 Minecraft Java 版数字电路模组。当前版本为 [1.21.1](https://github.com/Windy-Field/SapphireLogic/releases/tag/v1.21.1)。
 
 [下载与安装](#安装与版本) · [玩家指南](docs/Playing.md) · [多人联机](docs/Multiplayer.md) · [谐振界](design/resonance/README.md) · [更新记录](docs/Versions.md) · [English](docs/Compatibility.en.md)
 
@@ -10,9 +10,9 @@
 | :---: | :---: |
 | [![从左到右的四个存储单元和对应的蓝晶指示灯](docs/screenshots/memory/register.png)](docs/screenshots/memory/register.png) | [![双塔、算盘与中央电路板](docs/screenshots/arithmetic-court.png)](docs/screenshots/arithmetic-court.png) |
 
-1.21.0 在谐振界加入[末班站](design/resonance/listener/README.md)。乘吊篮到高台，对照报务员的八盏眼灯选择 D、R、U 三个呼号。十八轮后，机器会切换到红色求救信号。
+1.21.1 的六个组合版都能前往谐振界的[末班站](design/resonance/listener/README.md)。乘吊篮到高台，对照报务员的八盏眼灯选择 D、R、U 三个呼号。十八轮后，机器会切换到红色求救信号。
 
-拿到蓝宝石后按 `L` 打开[进度页](docs/Playing.md#进度)。给四位寄存器写入 `1101`，空手右键就能读出 `13`。组合版新增谐振界进度，定位演算庭可直接输入 `/locate structure sapphirelogic:tide_court`。
+拿到蓝宝石后按 `L` 打开[进度页](docs/Playing.md#进度)。给四位寄存器写入 `1101`，空手右键就能读出 `13`。组合版新增谐振界进度，定位演算庭可直接输入 `/locate structure sapphirelogic:tide_court`。在 1.18.2 中使用 `/locate sapphirelogic:tide_court`。
 
 ## 版本区别
 
@@ -20,8 +20,8 @@
 
 | 版本 | 支持游戏版本 | 内容 |
 | --- | --- | --- |
-| 基础版 | 1.18.2 – 26.4 | 蓝晶电路、逻辑门、存储器、读带机、接线柱、延时器、绝缘盖板与游戏内手册 |
-| 组合版 | 26.4 | 包含全部基础版内容，另加谐振界维度、村落、水力与电力机械、双层演算庭及三场 Boss 战 |
+| 基础版 | 1.18.2、1.19.2、1.19.4、1.20.1、1.21.1、26.4 | 蓝晶电路、逻辑门、存储器、读带机、接线柱、延时器、绝缘盖板与游戏内手册 |
+| 组合版 | 与基础版相同的六个版本 | 包含全部基础版内容，另加谐振界维度、村落、水力与电力机械、双层演算庭及三场 Boss 战 |
 
 ## 主要内容
 
@@ -37,7 +37,7 @@
 | :---: | :---: | :---: |
 | [![蓝晶粉接入与门两侧输入](docs/screenshots/wiring.png)](docs/screenshots/wiring.png) | [![蓝晶粉从盖板上方交叉通过](docs/screenshots/crossing.png)](docs/screenshots/crossing.png) | [![编译码器用 D 表示 13](docs/screenshots/codec.png)](docs/screenshots/codec.png) |
 
-### 谐振界（26.4 组合版）
+### 谐振界（组合版）
 
 在主世界平原、森林或热带草原找到四柱[共鸣遗迹](docs/Playing.md#共鸣祭坛)，用铜匣中的门芯碎片合成共鸣门芯并搭配紫晶振荡器启动，就能前往谐振界。
 
@@ -61,18 +61,20 @@
 
 ## 安装与版本
 
-想挑战报务员，请选择 **26.4 组合版**。联机时，服务端和每位玩家都安装同一份对应游戏版本的模组。
+想挑战报务员，请选择对应游戏版本的**组合版**。联机时，服务端和每位玩家都安装同一份对应游戏版本的模组。
 
-需要 [Fabric Loader](https://fabricmc.net/use/installer/) `0.20.1` 或更高版本，以及对应游戏版本的 [Fabric API](https://modrinth.com/mod/fabric-api/versions)。从下表或 [1.21.0 Release](https://github.com/Windy-Field/SapphireLogic/releases/tag/v1.21.0) 下载一个 JAR 放入 `mods` 目录：
+安装包文件名中，加号前是模组版本，加号后是 Minecraft 版本。可查看[旧版实机画面](versions/README.md#旧版组合版实机画面)和[六版构建说明](versions/README.md)。
+
+需要 [Fabric Loader](https://fabricmc.net/use/installer/) `0.20.1` 或更高版本，以及对应游戏版本的 [Fabric API](https://modrinth.com/mod/fabric-api/versions)。从下表或 [1.21.1 Release](https://github.com/Windy-Field/SapphireLogic/releases/tag/v1.21.1) 下载一个 JAR 放入 `mods` 目录。
 
 | Minecraft Java 版 | Java | 基础版 | 组合版 |
 | --- | --- | --- | --- |
-| 26.4 | 25 | [基础版 26.4](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-basic-1.21.0%2B26.4.jar) | [组合版 26.4](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-combined-1.21.0%2B26.4.jar) |
-| 1.21.1 | 21 | [基础版 1.21.1](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-basic-1.21.0%2B1.21.1.jar) | — |
-| 1.20.1 | 17 | [基础版 1.20.1](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-basic-1.21.0%2B1.20.1.jar) | — |
-| 1.19.4 | 17 | [基础版 1.19.4](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-basic-1.21.0%2B1.19.4.jar) | — |
-| 1.19.2 | 17 | [基础版 1.19.2](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-basic-1.21.0%2B1.19.2.jar) | — |
-| 1.18.2 | 17 | [基础版 1.18.2](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.0/sapphirelogic-basic-1.21.0%2B1.18.2.jar) | — |
+| 26.4 | 25 | [基础版 26.4](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.1/sapphirelogic-basic-1.21.1%2B26.4.jar) | [组合版 26.4](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.1/sapphirelogic-combined-1.21.1%2B26.4.jar) |
+| 1.21.1 | 21 | [基础版 1.21.1](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.1/sapphirelogic-basic-1.21.1%2B1.21.1.jar) | [组合版 1.21.1](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.1/sapphirelogic-combined-1.21.1%2B1.21.1.jar) |
+| 1.20.1 | 17 | [基础版 1.20.1](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.1/sapphirelogic-basic-1.21.1%2B1.20.1.jar) | [组合版 1.20.1](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.1/sapphirelogic-combined-1.21.1%2B1.20.1.jar) |
+| 1.19.4 | 17 | [基础版 1.19.4](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.1/sapphirelogic-basic-1.21.1%2B1.19.4.jar) | [组合版 1.19.4](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.1/sapphirelogic-combined-1.21.1%2B1.19.4.jar) |
+| 1.19.2 | 17 | [基础版 1.19.2](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.1/sapphirelogic-basic-1.21.1%2B1.19.2.jar) | [组合版 1.19.2](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.1/sapphirelogic-combined-1.21.1%2B1.19.2.jar) |
+| 1.18.2 | 17 | [基础版 1.18.2](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.1/sapphirelogic-basic-1.21.1%2B1.18.2.jar) | [组合版 1.18.2](https://github.com/Windy-Field/SapphireLogic/releases/download/v1.21.1/sapphirelogic-combined-1.21.1%2B1.18.2.jar) |
 
 **升级提醒**
 - 升级前请先备份存档，移出旧版 JAR 与独立的谐振界数据包；已进入过谐振界的存档需继续使用组合版。

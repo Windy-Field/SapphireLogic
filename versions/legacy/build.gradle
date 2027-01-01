@@ -131,6 +131,11 @@ apply from: '../legacy/itemResources.gradle'
 apply from: '../../gradle/handbook.gradle'
 apply from: '../legacy/names.gradle'
 
+// 各版工程默认只开发基础版，整套打包时再编译本版本的谐振界
+if (project.hasProperty('withResonance') || project.findProperty('edition') == 'combined') {
+    apply from: '../legacy/resonance/resonance.gradle'
+}
+
 // 独立编译回归检查，不把测试物品和检查代码放进发布包
 
 dependencies {

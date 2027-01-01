@@ -8,7 +8,7 @@
 .\gradlew.bat buildAll
 ```
 
-先构建 26.4 的两个版别，再按 [版本清单](../packaging/versions.json) 逐个构建旧版。全部通过后，`build/releases/basic` 中有六个基础版 JAR，`build/releases/combined` 中有一个 26.4 组合版。Gradle 只在验证成功后同步目录。不要在其中存放其他文件。
+先构建 26.4 的两个版别，再按 [版本清单](../packaging/versions.json) 逐个构建旧版。全部通过后，`build/releases/basic` 中有六个基础版 JAR，`build/releases/combined` 中有六个组合版 JAR。Gradle 只在验证成功后同步目录。不要在其中存放其他文件。
 
 准备 Python 3.10 或更新版本，使用 JDK 25 启动 Gradle，并安装 JDK 21 和 17 供旧版工具链使用。Windows 启动脚本会优先使用项目内的 `.tools/jdk-25`。首次构建需要联网下载依赖。整套安装包使用根目录 `gradle.properties` 中的 `version`，不会自动发布到 GitHub。
 
@@ -28,18 +28,24 @@
 
 [发布流程与本地检查](../packaging/README.md)
 
+## 旧版组合版实机画面
+
+| Minecraft 1.18.2 · 末班站与报务员 | Minecraft 1.21.1 · 回声谷水轮 |
+| :---: | :---: |
+| [![末班站中央的报务员与两侧廊桥](../docs/screenshots/compat/station-1.18.2.png)](../docs/screenshots/compat/station-1.18.2.png) | [![磨坊外的水轮与铜顶屋舍](../docs/screenshots/compat/valley-1.21.1.png)](../docs/screenshots/compat/valley-1.21.1.png) |
+
 ## 选择安装包
 
 26.4 使用 Java 25，1.21.1 使用 Java 21，其余四版使用 Java 17。测试环境使用 Fabric Loader 0.20.1。安装与游戏版本匹配的 Fabric API，只把对应版本的一个模组 JAR 放进 `mods`。Mod Menu 可选，用于从模组列表打开设置。
 
 | Minecraft | Fabric API 测试版本 | Mod Menu 测试版本 | 安装包 |
 | --- | --- | --- | --- |
-| 26.4 | 0.169.3+26.4 | 22.0.0-rc.2 | `sapphirelogic-basic-1.21.0+26.4.jar` 或 `sapphirelogic-combined-1.21.0+26.4.jar` |
-| 1.21.1 | 0.116.19+1.21.1 | 11.0.5 | `sapphirelogic-basic-1.21.0+1.21.1.jar` |
-| 1.20.1 | 0.92.13+1.20.1 | 7.2.2 | `sapphirelogic-basic-1.21.0+1.20.1.jar` |
-| 1.19.4 | 0.87.2+1.19.4 | 6.3.1 | `sapphirelogic-basic-1.21.0+1.19.4.jar` |
-| 1.19.2 | 0.77.0+1.19.2 | 4.1.2 | `sapphirelogic-basic-1.21.0+1.19.2.jar` |
-| 1.18.2 | 0.77.0+1.18.2 | 3.2.5 | `sapphirelogic-basic-1.21.0+1.18.2.jar` |
+| 26.4 | 0.169.3+26.4 | 22.0.0-rc.2 | `sapphirelogic-basic-1.21.1+26.4.jar` 或 `sapphirelogic-combined-1.21.1+26.4.jar` |
+| 1.21.1 | 0.116.19+1.21.1 | 11.0.5 | `sapphirelogic-basic-1.21.1+1.21.1.jar` 或 `sapphirelogic-combined-1.21.1+1.21.1.jar` |
+| 1.20.1 | 0.92.13+1.20.1 | 7.2.2 | `sapphirelogic-basic-1.21.1+1.20.1.jar` 或 `sapphirelogic-combined-1.21.1+1.20.1.jar` |
+| 1.19.4 | 0.87.2+1.19.4 | 6.3.1 | `sapphirelogic-basic-1.21.1+1.19.4.jar` 或 `sapphirelogic-combined-1.21.1+1.19.4.jar` |
+| 1.19.2 | 0.77.0+1.19.2 | 4.1.2 | `sapphirelogic-basic-1.21.1+1.19.2.jar` 或 `sapphirelogic-combined-1.21.1+1.19.2.jar` |
+| 1.18.2 | 0.77.0+1.18.2 | 3.2.5 | `sapphirelogic-basic-1.21.1+1.18.2.jar` 或 `sapphirelogic-combined-1.21.1+1.18.2.jar` |
 
 请用对应版本的新世界试用，不要用旧版游戏打开新版存档。已有世界中的蓝晶矿石需要去新生成的区块寻找。
 
@@ -72,6 +78,7 @@
 | [legacy/early](legacy/early) | 1.18.2、1.19.2 | 旧创造栏和按钮 |
 | [legacy/classic](legacy/classic) | 1.18.2、1.19.2、1.19.4 | 界面绘制和方块材质类型 |
 | [legacy/java17](legacy/java17) | 1.18.2 到 1.20.1 中的四版 | 旧版配方格式、接线包和存档接口 |
+| [legacy/resonance](legacy/resonance) | 五个旧版的组合版 | 共用谐振界内容及按版本转换的渲染、存档、结构和资源 |
 | [legacy/src](legacy/src) | 五个旧版 | 方块事件、粒子和矿石生成参数 |
 | [主工程 src](../src) | 以上目录未覆盖的内容 | 蓝晶线、触电、四位接线柱、配方和贴图 |
 
@@ -89,5 +96,23 @@
 ```
 
 第一条命令检查物品、配方、模块索引、矿石和装配台，生成的安装包在 `versions/1.20.1/build/libs`。带 `-sources` 的文件供阅读源码使用。第二条命令启动开发客户端，游戏数据在 `versions/1.20.1/run`。换版本时替换命令中的版本号即可。
+
+旧版单独开发默认运行基础版。添加 `-Pedition=combined` 可构建含谐振界的组合版，并自动从主工程生成所需的地形和模板。
+
+```powershell
+.\gradlew.bat -p versions\1.20.1 -Pedition=combined check build
+.\gradlew.bat -p versions\1.20.1 -Pedition=combined runClient
+```
+
+旧版组合版沿用同一套机器、守卫、手册和进度定义。缺少的原版建材会换成本版本可用的材料，例如老版本使用铁链和普通灯笼。1.18.2 和 1.19.2 的钟针使用独立的无碰撞实体。水轮、发电机和电机在背包里使用旧版支持的旋转角度，放置后仍由机械模型驱动。
+
+独立验证使用 `build/resonance/verification` 下的新世界，测试模组不会进入安装包。
+
+```powershell
+.\gradlew.bat -p versions\1.20.1 -Pedition=combined -PexpeditionCheck runServer
+.\gradlew.bat -p versions\1.20.1 -Pedition=combined -PexpeditionClient runClient
+```
+
+服务端检查回声谷建造、昼夜、能源接口、三座自然场地及其守卫。客户端检查普通世界进入谐振界的流程并保存三张截图，完成后自动退出。加上 `-PexpeditionTour` 可额外检查潮汐站、主世界回程和演算庭的按键与灯屏。给客户端命令加上 `-PexpeditionReopen`，会先退出再重进这个测试世界，检查时钟和原生守卫是否保持一致。加上 `-PexpeditionBattle`，测试玩家会在自然生成的末班站操作报台，验证重试、十八轮限伤、SOS 和击败进度。改为 `-PexpeditionRescue` 则会从名册箱取出纸带，补孔并通过读带机完成接回路线。
 
 26.4 的开发任务默认加载组合版，每次启动都使用独立的谐振界运行副本。基础版开发客户端使用 `run/basic-client`，服务器使用 `run/basic-server`。面向玩家的文件请从 `build/releases` 获取，`build/editions/shared` 和 `build/resonance` 中的 JAR 都是内部构建产物。

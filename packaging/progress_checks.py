@@ -36,26 +36,40 @@ def check_circuits(archive, suffix, game):
         require(target == "sapphirelogic:sapphire", "新版蓝宝石条件不符")
 
 
-def check_resonance(archive, languages):
+def location_target(player, game):
+    """按版本读取地点判定的字段，返回实际需要在地图上找到的对象"""
+    if game == "26.4":
+        location = player["predicate"]["minecraft:location"]
+    else:
+        location = player["location"]
+    require(location["dimension"] == "sapphirelogic:resonance", "探索进度使用了错误维度")
+    if game == "1.18.2" and "feature" in location:
+        return "configured_structure_feature", location["feature"]
+    if game in ("1.20.1", "1.19.4", "1.19.2", "1.18.2"):
+        if "structure" in location:
+            return "structure", location["structure"]
+        return "biome", location["biome"]
+    if "structures" in location:
+        return "structure", location["structures"]
+    return "biome", location["biomes"]
+
+
+def check_resonance(archive, languages, game, suffix):
     """到访条件必须对应实际生成的建筑与群系，防止改名后进度再也无法完成"""
-    nodes = check_page(archive, "", languages, RESONANCE, "resonance")
+    nodes = check_page(archive, suffix, languages, RESONANCE, "resonance")
     for entry in nodes.values():
         for condition in entry["criteria"].values():
             if condition["trigger"] != "minecraft:location":
                 continue
             player = condition["conditions"]["player"]
-            location = player["predicate"]["minecraft:location"]
-            require(location["dimension"] == "sapphirelogic:resonance", "探索进度使用了错误维度")
-            if "structures" in location:
-                check_destination(archive, "structure", location["structures"])
-            else:
-                check_destination(archive, "biome", location["biomes"])
+            kind, target = location_target(player, game)
+            check_destination(archive, kind, target)
     for entry in ("land", "leave", "enter", "computer"):
-        function = ROOT + "function/" + entry + ".mcfunction"
+        function = ROOT + "function" + suffix + "/" + entry + ".mcfunction"
         require(b"gamemode=creative" in archive.read(function), "传送入口缺少模式检查 " + entry)
     for path in archive.namelist():
-        for folder in ("worldgen/structure/", "worldgen/biome/", "worldgen/feature/"):
-            prefix = ROOT + folder
+        for folder in ("structure", "biome", "feature", "configured_feature", "configured_structure_feature"):
+            prefix = ROOT + "worldgen/" + folder + "/"
             if path.startswith(prefix) and path.endswith(".json"):
                 require("/" not in path[len(prefix):], "公开命令仍需输入目录 " + path)
 

@@ -1,4 +1,4 @@
-// 当前工作区默认开发组合版，旧版工程只加载已经移植的基础电路
+// 主工程默认开发组合版，旧版独立工程的公共 JAR 始终作为基础版参与组装
 def selected = 'basic'
 if (project.projectDir == project.viewerRoot) {
     selected = providers.gradleProperty('edition').getOrElse('combined')

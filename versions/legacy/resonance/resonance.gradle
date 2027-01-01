@@ -1,0 +1,132 @@
+// 旧版发行包沿用各自工程的映射和编译器，只有构建组合版时才引入谐振界
+def root = new File(project.viewerRoot, 'versions/legacy/resonance')
+def target = project.minecraft_version
+def output = layout.buildDirectory.dir('resonance').get().asFile
+def versions = [
+    '1.21.1': '4.1.0',
+    '1.20.1': '3.0.0',
+    '1.19.4': '3.0.0',
+    '1.19.2': '2.3.0',
+    '1.18.2': '2.3.0'
+]
+def energyVersion = versions[target]
+String coordinate = "teamreborn:energy:" + energyVersion
+
+// 早期原版把水轮面片和两个注册入口设为私有，只对 1.18.2 的组合版开放
+def access = new File(root, "sapphirelogic.caves.accesswidener")
+if (target == '1.18.2') {
+    loom.accessWidenerPath.set(access)
+}
+
+// 编译时由 Loom 转换能源库的方法名，分发时嵌入原始的官方 JAR
+repositories {
+    def localCache = new File(viewerRoot, '.tools/viewer-maven')
+    if (localCache.isDirectory()) {
+        maven {
+            url = localCache.toURI()
+            metadataSources { artifact() }
+            content { includeModule('teamreborn', 'energy') }
+        }
+    }
+}
+def energy = configurations.create('valeEnergy')
+dependencies.add(energy.name, coordinate) { transitive = false }
+dependencies.add('modImplementation', coordinate) { transitive = false }
+
+// 适配层和生成的源码只属于本版本的组合版，基础版的源码与注册索引保持独立
+def common = sourceSets.create('vale')
+common.java.setSrcDirs([new File(output, 'src/main/java')])
+common.compileClasspath = sourceSets.main.output + sourceSets.main.compileClasspath
+def client = sourceSets.create('valeClient')
+client.java.setSrcDirs([new File(output, 'src/client/java')])
+client.compileClasspath = common.output + common.compileClasspath + sourceSets.client.output.classesDirs
+client.compileClasspath = client.compileClasspath + sourceSets.client.compileClasspath
+
+// 生成文件以原始附加模组和当前版本的接口为准，不在源码目录制造副本
+def bridge = tasks.create('prepareValeSources', Exec)
+bridge.inputs.dir(new File(viewerRoot, 'design/resonance/addon'))
+bridge.inputs.dir(root)
+bridge.inputs.property('minecraft', target)
+bridge.outputs.dir(new File(output, 'src'))
+bridge.commandLine('python', '-B', new File(root, 'prepare.py'), target)
+tasks.getByName('compileValeJava').dependsOn(bridge)
+tasks.getByName('compileValeClientJava').dependsOn(bridge)
+
+def shared = new File(viewerRoot, 'build/resonance')
+def assets = new File(shared, 'Resonance-Resources.zip')
+def index = new File(shared, 'moduleIndex')
+def resources = tasks.create('convertValeResources', Exec)
+resources.dependsOn('generateHandbook')
+// 单独构建旧版时向主工程请求原始模板和模块清单，整套构建已在上级任务里生成
+if (!project.hasProperty('valePrepared')) {
+    def original = tasks.create('prepareSharedVale', GradleBuild)
+    original.dir = viewerRoot
+    original.buildName = 'sapphirelogic-vale-assets'
+    original.tasks = ['generateValeResources']
+    original.startParameter.projectProperties = [version: project.version.toString()]
+    resources.dependsOn(original)
+}
+resources.inputs.files(assets, fileTree(root) { include('*.py') })
+resources.inputs.properties([minecraft: target, release: project.version.toString(), energy: energyVersion])
+resources.outputs.dir(new File(output, 'resources'))
+resources.commandLine('python', '-B', new File(root, 'assets.py'), target, project.version.toString(), energyVersion)
+
+// 在 Loom 开发环境使用带名称的类，分发时才转换到游戏运行时的中间名
+def devJar = tasks.create('namedValeJar', Jar)
+devJar.dependsOn(resources, 'valeClasses', 'valeClientClasses')
+devJar.from(common.output)
+devJar.from(client.output)
+devJar.from(new File(output, 'resources'))
+devJar.from(layout.buildDirectory.dir('generated/handbook/resonance'))
+devJar.from(index)
+devJar.from(energy) {
+    into('META-INF/jars')
+}
+if (target == '1.18.2') {
+    devJar.from(access)
+}
+devJar.destinationDirectory.set(output)
+devJar.archiveFileName.set("resonance-dev.jar")
+
+def remapType = tasks.getByName('remapJar').class.classLoader.loadClass('net.fabricmc.loom.task.RemapJarTask')
+def remap = tasks.create('remapValeJar', remapType)
+remap.dependsOn(devJar)
+remap.inputFile.set(devJar.archiveFile)
+remap.classpath.from(client.compileClasspath)
+remap.addNestedDependencies.set(false)
+remap.includesClientOnlyClasses.set(true)
+remap.clientOnlySourceSetName.set(client.name)
+remap.destinationDirectory.set(output)
+remap.archiveFileName.set("sapphirelogic-resonance-${project.version}+${target}.jar")
+
+// 同一版电路只映射一次。外层 JAR 的版别说明和附加模组入口由统一打包器写入
+def basic = tasks.getByName('remapJar')
+def packaging = new File(viewerRoot, 'packaging')
+def combined = tasks.create('combinedJar', Exec)
+def archive = layout.buildDirectory.file("libs/sapphirelogic-combined-${project.version}+${target}.jar").get().asFile
+combined.group = 'build'
+combined.description = '生成和校验当前游戏版本的组合版安装包'
+combined.dependsOn(basic, remap)
+combined.inputs.files(basic.archiveFile, remap.archiveFile)
+combined.inputs.files(fileTree(packaging) { include('*.py') })
+combined.inputs.property('description', project.editionDescriptions.combined)
+combined.outputs.file(archive)
+combined.commandLine('python', '-B', new File(packaging, 'assemble.py'), 'combined',
+        project.editionDescriptions.combined, basic.archiveFile.get().asFile, archive, remap.archiveFile.get().asFile)
+tasks.getByName('assemble').dependsOn(combined)
+tasks.getByName('check').dependsOn(combined)
+
+// 运行时只把附加内容放入可选的组合版调试环境
+for (String name in ['runClient', 'runServer']) {
+    def launcher = tasks.getByName(name)
+    launcher.dependsOn(remap)
+    launcher.systemProperty('fabric.addMods', remap.archiveFile.get().asFile.absolutePath)
+}
+
+if (project.hasProperty('expeditionClient')) {
+    apply from: new File(root, 'verification/client.gradle')
+}
+
+if (project.hasProperty('expeditionCheck')) {
+    apply from: new File(root, 'verification/tests.gradle')
+}

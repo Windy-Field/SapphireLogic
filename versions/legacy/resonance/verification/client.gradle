@@ -1,0 +1,45 @@
+// 在独立游戏目录中验证实际客户端渲染和进入谐振界的玩家流程
+def folder = new File(viewerRoot, 'versions/legacy/resonance/verification')
+def output = layout.buildDirectory.dir('resonance/verification').get().asFile
+def game = new File(output, 'client')
+def sources = tasks.create('prepareValleyVisit', Exec)
+sources.inputs.dir(folder)
+sources.inputs.files(new File(viewerRoot, 'design/resonance/verification/src/ArithmeticPanel.java'),
+        new File(viewerRoot, 'design/resonance/verification/src/SiteFrame.java'),
+        new File(viewerRoot, 'design/resonance/verification/src/CircuitProbe.java'))
+sources.inputs.property('gameVersion', project.minecraft_version)
+sources.outputs.dir(new File(output, 'client-source'))
+sources.commandLine('python', '-B', new File(folder, 'source.py'), project.minecraft_version, output, 'client')
+
+def compile = tasks.create('compileValleyVisit', JavaCompile)
+compile.dependsOn(sources)
+compile.source(new File(output, 'client-source'))
+compile.classpath = sourceSets.valeClient.compileClasspath + sourceSets.valeClient.output
+compile.destinationDirectory.set(new File(output, 'client-classes'))
+compile.javaCompiler.set(tasks.getByName('compileClientJava').javaCompiler)
+compile.options.encoding = 'UTF-8'
+compile.options.compilerArgs.add('-proc:none')
+def visit = tasks.create('valleyVisit', Jar)
+visit.dependsOn(compile)
+visit.from(compile.destinationDirectory)
+visit.from(new File(folder, 'client/fabric.mod.json'))
+visit.archiveFileName.set('valley-visit.jar')
+visit.destinationDirectory.set(output)
+
+def launcher = tasks.getByName('runClient')
+def base = tasks.getByName('remapValeJar').archiveFile.get().asFile
+launcher.dependsOn(visit)
+def rescue = project.hasProperty('expeditionRescue')
+launcher.systemProperty('sapphirelogic.expeditionBattle', project.hasProperty('expeditionBattle') || rescue)
+launcher.systemProperty('sapphirelogic.expeditionRescue', rescue)
+launcher.systemProperty('sapphirelogic.expeditionReopen', project.hasProperty('expeditionReopen'))
+launcher.systemProperty('sapphirelogic.expeditionTour', project.hasProperty('expeditionTour'))
+launcher.systemProperty('fabric.addMods', base.absolutePath + File.pathSeparator + visit.archiveFile.get().asFile.absolutePath)
+launcher.jvmArgs('-XX:ActiveProcessorCount=6', '-Xmx4G')
+launcher.args('--width', '1040', '--height', '664')
+game.mkdirs()
+def options = new File(game, "options.txt")
+if (!options.isFile()) {
+    options.setText("onboardAccessibility:false\npauseOnLostFocus:false\nsoundCategory_master:0.0\nrenderDistance:6\nmaxFps:45\n", "UTF-8")
+}
+loom.runs.getByName('client').runDirectory.set(game)

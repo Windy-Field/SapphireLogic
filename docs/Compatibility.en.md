@@ -2,9 +2,9 @@
 
 [中文](Compatibility.md) · [Supported versions](../versions/README.md) · [Test setup](../src/compatTest/README.md)
 
-Install Fabric API for your Minecraft version and choose **one** SapphireLogic JAR. Basic includes circuits, the assembly bench, the tape reader, the adjustable delay and memory cells. Combined adds the Resonance dimension, machinery and power on 26.4. Back up existing worlds before upgrading. Keep using Combined for a world that already contains the Resonance.
+Install Fabric API for your Minecraft version and choose **one** SapphireLogic JAR. Basic includes circuits, the assembly bench, the tape reader, the adjustable delay and memory cells. Combined adds the Resonance dimension, machinery and power. SapphireLogic 1.21.1 supports both editions on all six listed Minecraft versions. Back up existing worlds before upgrading. Keep using Combined for a world that already contains the Resonance.
 
-[Download SapphireLogic 1.21.0 for Fabric](https://github.com/Windy-Field/SapphireLogic/releases/tag/v1.21.0) · [Choose a JAR by Minecraft version](../README.md#安装与版本)
+[Download SapphireLogic 1.21.1 for Fabric](https://github.com/Windy-Field/SapphireLogic/releases/tag/v1.21.1) · [Choose a JAR by Minecraft version](../README.md#安装与版本)
 
 **Upgrading from 0.4.0 or earlier**
 
@@ -12,9 +12,9 @@ Back up your world and record the endpoints of any old Signal Terminals. The ter
 
 Select **English (US)** in Minecraft. A server can host players who use different languages. Machine displays, computer labels, guardian activation hints and journals follow each player's language. Only original tutorial signs are removed when older Resonance chunks load. A short activation hint appears above the hotbar until the guardian wakes. Existing signs and books saved as plain text keep their original wording. The author line in new journals includes both languages.
 
-## Playing together in 1.21.0
+## Playing together
 
-Use the same Minecraft version, SapphireLogic edition and mod build on the server and on every client. Each player can choose their own language. The Resonance needs Combined on 26.4.
+Use the same Minecraft version, SapphireLogic edition and mod build on the server and on every client. Each player can choose their own language. Choose Combined to play in the Resonance.
 
 At a shared assembly bench, each player's recipe and ingredients stay in their own window. Closing it returns their unused materials. A tape reader has one physical tape and one playhead. Anyone using that machine sees the same playback. Only the player who starts a changing tape earns the playback advancement.
 
@@ -26,9 +26,9 @@ Walk through the altar together, even if you started from different gates. Each 
 
 Each arena has one guardian with a shared health bar. The Signalman's 15 damage per round is a team limit. After 18 rounds the SOS phase begins automatically with 120 health and no per-round cap. Each living participant still in the arena earns the challenge. The guardian drops one set of rewards. Spectators sit out. When Survival or Adventure players are present, Creative observers stay off the target and reward lists.
 
-## Advancements and commands in 1.21.0
+## Advancements and commands
 
-Obtain a sapphire and press `L` to see the 14 circuit advancements. The 26.4 Combined Edition adds 12 more for the Resonance. Assemble all seven gate types, play a tape with both punched and unpunched beats, or inspect a four-bit register holding `1101` from clock to reset.
+Obtain a sapphire and press `L` to see the 14 circuit advancements. The Combined Edition adds 12 more for the Resonance. Assemble all seven gate types, play a tape with both punched and unpunched beats, or inspect a four-bit register holding `1101` from clock to reset.
 
 [![Four Bits of Bad Luck awarded after inspecting a register](screenshots/progress/thirteen-en.png)](screenshots/progress/thirteen-en.png)
 
@@ -36,11 +36,13 @@ Seven entries use the purple challenge frame. Complete **Certified Gatekeeper** 
 
 Use an empty hand on a cell to read its inputs and stored value. Registers up to 16 bits also show a decimal value. Longer rows show the 16 bits nearest the selected cell. Sneak-use a seam to join or split. If only one side fits, you can aim at the center.
 
-In the Resonance, try `/locate structure sapphirelogic:tide_court`. Creative players with permission can use `/function sapphirelogic:land`, `sapphirelogic:enter`, `sapphirelogic:computer` and `sapphirelogic:leave`. Only naturally generated structures count toward exploration advancements.
+In the Resonance, try `/locate structure sapphirelogic:tide_court`. On Minecraft 1.18.2, omit `structure` and use `/locate sapphirelogic:tide_court`. Creative players with permission can use `/function sapphirelogic:land`, `sapphirelogic:enter`, `sapphirelogic:computer` and `sapphirelogic:leave`. Only naturally generated structures count toward exploration advancements.
+
+On your first visit to the teaching court, stay at the arrival point while the area loads. Earlier versions place the circuit in batches. When the deck is ready, the game moves you to the controls. Players share construction progress.
 
 ## The Last Station
 
-In the Resonance, use `/locate structure sapphirelogic:last_station` to find a naturally generated station. Approach the Signalman on the lower level, or use an amethyst shard in Creative. It stays dormant on Peaceful. There is no spawn egg or summon option.
+In the Resonance, use `/locate structure sapphirelogic:last_station` to find a naturally generated station. On 1.18.2, use `/locate sapphirelogic:last_station`. Approach the Signalman on the lower level, or use an amethyst shard in Creative. It stays dormant on Peaceful. There is no spawn egg or summon option.
 
 Face the office and take either lift or staircase. Four consecutive lights mark the dash. Match the machine’s eight lights to a station and press its gold button within 16 seconds.
 

@@ -1,6 +1,7 @@
 package dev.sapphirelogic.tools.wire;
 
 import dev.sapphirelogic.content.converter.SignalPost;
+import dev.sapphirelogic.tools.memory.MemoryBoard;
 import dev.sapphirelogic.tools.signal.SignalClock;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,29 @@ public final class WireNetwork {
     public static final int MAX_UPDATE_ROUNDS = 128;
     private static final WireNetwork INSTANCE = new WireNetwork();
     private static final Set<ServerLevel> updating = new HashSet<>();
+    private static final Set<ServerLevel> placing = new HashSet<>();
     private static final Map<ServerLevel, Set<BlockPos>> pending = new WeakHashMap<>();
+
+    /** 大型模板安放期间仍记录变化，在整批就位后交给本刻已有的线路更新队列 */
+    public static final class Placement implements AutoCloseable {
+        private final ServerLevel level;
+        private boolean owner;
+
+        /** 嵌套放置时只有最外层负责恢复正常传播 */
+        public Placement(ServerLevel level) {
+            this.level = level;
+            owner = placing.add(level);
+        }
+
+        /** 即使放置中途遇到错误，也不能让这个维度的其他电路停下来 */
+        @Override
+        public void close() {
+            if (owner) {
+                placing.remove(level);
+                owner = false;
+            }
+        }
+    }
 
     /** 所有维度共用事件入口，待处理的坐标按世界分开保存 */
     public static void initialize() {
@@ -39,7 +62,15 @@ public final class WireNetwork {
 
     /** 等方块放稳后再读电平，避免在放置过程中改写另一半门的状态 */
     public static void placed(ServerLevel level, BlockPos pos, BlockState state) {
-        if (SwitchSignals.needsInput(state)) {
+        // 模板分片可以跨刻安放。新来的端口即使电平没变，也必须通知另一片里已装好的线
+        if (state.getBlock() instanceof WirePort && placing.contains(level)) {
+            if (state.getBlock() instanceof MemoryBoard) {
+                SignalClock.registers(level).loaded(pos);
+            }
+            markAround(level, pos);
+            mark(level, pos.above());
+            mark(level, pos.below());
+        } else if (SwitchSignals.needsInput(state)) {
             mark(level, pos);
         }
     }
@@ -87,7 +118,7 @@ public final class WireNetwork {
             return;
         }
         ServerLevel server = (ServerLevel) level;
-        if (SignalClock.publishing(server) || !updating.add(server)) {
+        if (placing.contains(server) || SignalClock.publishing(server) || !updating.add(server)) {
             return;
         }
         try {

@@ -2,7 +2,7 @@
 
 [返回首页](../README.md) · [玩家指南](Playing.md) · [谐振界](../design/resonance/README.md) · [联机测试方法](../design/resonance/verification/README.md#多人联机)
 
-以下规则适用于 [SapphireLogic 1.21.0](https://github.com/Windy-Field/SapphireLogic/releases/tag/v1.21.0)。开服前先备份世界。服主和每位玩家都安装相同游戏版本的 Fabric API 和同一份 SapphireLogic JAR。基础版和组合版二选一。玩谐振界需要 Minecraft Java 版 26.4 的组合版，已有谐振界存档请继续用组合版。
+以下规则适用于 [SapphireLogic 1.21.1](https://github.com/Windy-Field/SapphireLogic/releases/tag/v1.21.1)。开服前先备份世界。服主和每位玩家都安装相同游戏版本的 Fabric API 和同一份 SapphireLogic JAR。基础版和组合版二选一。玩谐振界需要组合版，已有谐振界存档请继续用组合版。两个版别都支持[全部六个游戏版本](../versions/README.md#选择安装包)。
 
 ## 一起做电路
 

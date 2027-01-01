@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 
 /** 旧版在界面矩阵上绘制方块和物品，空间坐标与新版完全一致 */
 public final class ScenePainter {
-    private static final int LIGHT = 0xF000F0;
+    public static final int LIGHT = 0xF000F0;
     private final Minecraft game = Minecraft.getInstance();
     private final MultiBufferSource.BufferSource buffers = game.renderBuffers().bufferSource();
     private final PoseStack pose;
@@ -21,6 +21,16 @@ public final class ScenePainter {
     ScenePainter(PoseStack pose, Scene scene) {
         this.pose = pose;
         this.scene = scene;
+    }
+
+    /** 让组合版的手册模型沿用书页坐标，不另建相机 */
+    public PoseStack pose() {
+        return pose;
+    }
+
+    /** 同一页的方块、生物和水面共用这一帧的绘制缓冲 */
+    public MultiBufferSource buffers() {
+        return buffers;
     }
 
     /** 展示台按白天的方块光照绘制，关闭前恢复物品栏的灯光 */

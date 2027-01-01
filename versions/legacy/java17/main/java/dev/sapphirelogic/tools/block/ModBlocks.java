@@ -25,10 +25,15 @@ public final class ModBlocks {
         BlockCatalog catalog = BlockCatalog.load();
         for (BlockDefinition entry : catalog.getAll()) {
             ResourceLocation id = new ResourceLocation(SapphireLogic.MOD_ID, entry.id);
-            Block block = registerBlock(id, entry);
-            Item item = registerBlockItem(id, block, entry);
+            Item item = register(id, entry);
             tabs.add(entry.item, item);
         }
+    }
+
+    /** 本体和谐振界共用方块与背包物品的注册过程，保留各自的命名空间 */
+    public static Item register(ResourceLocation id, BlockDefinition entry) {
+        Block block = registerBlock(id, entry);
+        return registerBlockItem(id, block, entry);
     }
 
     /** 用方块 ID 和清单里的属性创建并注册世界中的方块 */

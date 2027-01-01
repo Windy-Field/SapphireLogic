@@ -9,6 +9,7 @@ def releaseVersion = project.version.toString()
 def versions = new JsonSlurper().parse(file('packaging/versions.json'))
 def gameVersions = versions.basic - [project.minecraft_version]
 def installFiles = [project.editionFiles.basic]
+def combinedFiles = [project.editionFiles.combined]
 def previousBuild = tasks.named('build')
 
 // 每个游戏版本使用独立的 Loom 工程，按顺序构建以限制内存占用
@@ -16,12 +17,18 @@ for (String gameVersion in gameVersions) {
     def folder = file("versions/${gameVersion}")
     def name = "buildFabric" + gameVersion.replace('.', '_')
     def dependency = previousBuild
+    def options = [version: releaseVersion]
+    if (versions.combined.contains(gameVersion)) {
+        options.withResonance = 'true'
+        options.valePrepared = 'true'
+        combinedFiles.add(new File(folder, "build/libs/sapphirelogic-combined-${releaseVersion}+${gameVersion}.jar"))
+    }
     def versionBuild = tasks.register(name, GradleBuild) {
-        dependsOn(dependency)
+        dependsOn(dependency, 'generateValeResources')
         dir = folder
         buildName = name
         tasks = ['build']
-        startParameter.projectProperties = [version: releaseVersion]
+        startParameter.projectProperties = options
     }
     previousBuild = versionBuild
     installFiles.add(new File(folder, "build/libs/sapphirelogic-basic-${releaseVersion}+${gameVersion}.jar"))
@@ -29,8 +36,7 @@ for (String gameVersion in gameVersions) {
 
 // 全部检查和打包成功后才更新安装目录，避免混入旧版和源码包
 def basicFiles = files(installFiles)
-def combinedFile = project.editionFiles.combined
-def expectedFiles = files(basicFiles, combinedFile)
+def expectedFiles = files(basicFiles, combinedFiles)
 def verifySet = tasks.create('verifyEditionSet', Exec)
 verifySet.group = 'verification'
 verifySet.dependsOn(previousBuild, 'buildEditions', 'verifyResonance')
@@ -41,7 +47,7 @@ def basic = copySpec()
 basic.from(basicFiles)
 basic.into('basic')
 def combined = copySpec()
-combined.from(combinedFile)
+combined.from(combinedFiles)
 combined.into('combined')
 
 def release = tasks.create('buildAll', Sync)

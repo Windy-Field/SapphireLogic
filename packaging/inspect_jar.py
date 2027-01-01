@@ -9,6 +9,7 @@ from archive_checks import CHINESE_TEXT, check_languages, item_name, read_json, 
 from basic_checks import check_basics
 from wire_checks import check_insulation
 from progress_checks import check_circuits, check_resonance
+from resonance_checks import check_energy, check_legacy
 
 LICENSE = Path(__file__).resolve().parents[1] / "LICENSE"
 RESONANCE = "sapphirelogic_resonance"
@@ -123,7 +124,7 @@ def check_addon_entries(addon, inner):
     check_volume(addon, ASSETS, 27)
 
 
-def check_challenges(addon, inner, languages):
+def check_challenges(addon, inner, languages, game, suffix):
     """从实际嵌入的模组检查场地保护、自然生成模板和守卫的中英文名称"""
     config = "sapphirelogic.challenges.json"
     require(config in inner.get("mixins", []), "挑战区保护没有随模组加载")
@@ -131,6 +132,10 @@ def check_challenges(addon, inner, languages):
     require(bars in inner["mixins"], "守卫血条没有在组合版登记")
     display = read_json(addon, bars)
     overlays = ["GuardianBarMixin", "ArenaHintMixin"]
+    if game != "26.4":
+        overlays.append("WheelFaces")
+    if game == "1.18.2":
+        overlays.append("ExtensiblePartMixin")
     require(display.get("client") == overlays and not display.get("mixins"), "守卫血条与开战说明只能在客户端加载")
     for mixin in overlays:
         path = display["package"].replace(".", "/") + "/" + mixin + ".class"
@@ -146,7 +151,8 @@ def check_challenges(addon, inner, languages):
         require(location in addon.namelist(), "挑战区保护缺少实现 " + location)
     for name in ("clock_court", "induction_forge", "induction_forge_vault",
                  "induction_forge_timed", "induction_forge_vault_timed", "last_station"):
-        require(addon.read("data/sapphirelogic/structure/" + name + ".nbt"), "缺少地标 " + name)
+        template = "data/sapphirelogic/structure" + suffix + "/" + name + ".nbt"
+        require(addon.read(template), "缺少地标 " + name)
     for name in ("clockwork", "clockwork_open", "listener", "listener_open", "listener_lights"):
         require(addon.read(ASSETS + "textures/entity/" + name + ".png"), "守卫缺少铜甲材质 " + name)
     for words in languages.values():
@@ -200,29 +206,42 @@ def check_reader(archive, suffix, game):
     require("item." + RESONANCE + ".punched_tape" in languages["en_us"], "缺少纸带译名")
 
 
-def check_passage(addon):
+def check_passage(addon, game, suffix):
     """对内嵌的实际成品核对两端入口、背包物品、采掘工具和碎片来源"""
     files = set(addon.namelist())
-    ruins = read_json(addon, SANCTUM)
+    path = SANCTUM
+    if game == "1.18.2":
+        path = path.replace("/structure/", "/configured_structure_feature/")
+    ruins = read_json(addon, path)
+    if game == "1.18.2":
+        ruins = ruins["config"]
     require(ruins.get("dimension") == "minecraft:overworld", "共鸣遗迹必须生成在主世界")
-    require("data/sapphirelogic/structure/return_altar.nbt" in files, "组合版缺少回程祭坛")
-    corners = read_json(addon, RESOURCE + "tags/block/altar_corners.json")
+    require("data/sapphirelogic/structure" + suffix + "/return_altar.nbt" in files, "组合版缺少回程祭坛")
+    corners = read_json(addon, RESOURCE + "tags/block" + suffix + "/altar_corners.json")
     require(len(corners["values"]) == 8, "切制铜块的氧化或涂蜡状态有遗漏")
+    model_folder = "items/"
+    if game != "26.4":
+        model_folder = "models/item/"
     for name in ("resonance_core", "core_fragment"):
-        read_json(addon, ASSETS + "items/" + name + ".json")
+        read_json(addon, ASSETS + model_folder + name + ".json")
     read_json(addon, ASSETS + "blockstates/resonance_core.json")
-    tools = read_json(addon, "data/minecraft/tags/block/mineable/pickaxe.json")
+    tools = read_json(addon, "data/minecraft/tags/block" + suffix + "/mineable/pickaxe.json")
     require(CORE in tools["values"], "镐无法回收门芯")
     # 生成时已验证遗迹的逐格布局，这里检查打包后有没有额外配方绕过遗迹
-    loot = read_json(addon, "data/sapphirelogic/loot_table/chests/resonance/resonance_sanctum.json")
+    loot = read_json(addon, "data/sapphirelogic/loot_table" + suffix + "/chests/resonance/resonance_sanctum.json")
     pool = loot["pools"][0]
     require(pool["rolls"] == 1 and len(pool["entries"]) == 1, "碎片需要单独的保底战利品池")
-    require(pool["entries"][0]["name"] == FRAGMENT and "condition" not in pool, "遗迹没有必出的碎片")
-    main_recipe = RESOURCE + "recipe/resonance_core.json"
+    require(pool["entries"][0]["name"] == FRAGMENT and "condition" not in pool and not pool.get("conditions"),
+            "遗迹没有必出的碎片")
+    folder = "recipe" + suffix + "/"
+    main_recipe = RESOURCE + folder + "resonance_core.json"
     recipe = read_json(addon, main_recipe)
-    require(item_name(recipe["result"]) == CORE and FRAGMENT in recipe["key"].values(), "共鸣门芯缺少碎片")
+    materials = []
+    for part in recipe["key"].values():
+        materials.append(item_name(part))
+    require(item_name(recipe["result"]) == CORE and FRAGMENT in materials, "共鸣门芯缺少碎片")
     for path in files:
-        if "/recipe/" in path and path.endswith(".json") and path != main_recipe:
+        if "/" + folder in path and path.endswith(".json") and path != main_recipe:
             result = read_json(addon, path).get("result", {})
             if isinstance(result, (dict, str)):
                 require(item_name(result) not in (CORE, FRAGMENT), "配方绕过遗迹探索 " + path)
@@ -250,7 +269,7 @@ def check_optional_mods(archive, info):
         require(not filename.startswith(forbidden), "成品混入第三方库或联动试验 " + filename)
 
 
-def check_combined(archive, info, version, game):
+def check_combined(archive, info, version, game, suffix):
     """打开组合版实际嵌入的谐振界，核对机器、世界和能源接口"""
     require(len(info["jars"]) == 1, "组合版必须包含且只包含一份谐振界")
     content = archive.read(info["jars"][0]["file"])
@@ -259,24 +278,27 @@ def check_combined(archive, info, version, game):
         require(inner["id"] == RESONANCE, "内部模块不匹配")
         require(inner["version"] == version + "+" + game, "谐振界版本不一致")
         require(DIMENSION in addon.namelist(), "组合版缺少谐振界")
-        check_passage(addon)
+        if game != "26.4":
+            check_legacy(addon, inner, game, suffix)
+        check_passage(addon, game, suffix)
         check_addon_entries(addon, inner)
         languages = check_languages(addon, ASSETS)
-        check_challenges(addon, inner, languages)
-        check_resonance(addon, languages)
+        check_challenges(addon, inner, languages, game, suffix)
+        check_resonance(addon, languages, game, suffix)
         for labels in languages.values():
             for station in ("stone_mill", "resonance_kiln"):
                 title = labels.get("emi.category.sapphirelogic." + station)
                 require(title and title == labels["block." + RESONANCE + "." + station], "工作站分类名称不同步")
         for name in ("mill/grain", "mill/gravel"):
-            tag = read_json(addon, RESOURCE + "tags/item/" + name + ".json")
+            tag = read_json(addon, RESOURCE + "tags/item" + suffix + "/" + name + ".json")
             require("minecraft:flint" not in tag["values"], "加工标签混入测试用的冲突原料")
         require(ASSETS + "blockstates/tape_reader.json" not in addon.namelist(), "谐振界重复注册读带机")
         for name in ("sapphire_dynamo", "sapphire_motor", "water_wheel", "drive_shaft"):
             read_json(addon, ASSETS + "blockstates/" + name + ".json")
+        require(len(inner.get("jars", [])) == 1, "谐振界必须自带一份能源接口")
         energy = addon.read(inner["jars"][0]["file"])
         with ZipFile(BytesIO(energy)) as library:
-            require(read_json(library, METADATA)["id"] == "team_reborn_energy", "缺少能源接口")
+            check_energy(library, inner)
 
 
 def check_edition(path, edition, version, game):
@@ -313,7 +335,7 @@ def check_edition(path, edition, version, game):
         check_insulation(archive, suffix, game, languages)
         check_survival(archive, suffix)
         if edition == "combined":
-            check_combined(archive, info, version, game)
+            check_combined(archive, info, version, game, suffix)
         else:
             require(not info.get("jars") and RESONANCE not in info["depends"], "基础版依赖谐振界")
 
